@@ -43,8 +43,4 @@ Guests: 2
 
 Expect Delta Air Lines, DL 204, January 21 at 00:05, and two guests. The reader uses common airline codes and English or Spanish labels. For connecting trips, use a screenshot of the final leg. Review every field, especially ambiguous dates, times and passenger counts. Enter manually restores the fields from before the import.
 
-### Comment translation
-
-After typing a comment, choose English to Spanish (default) or Spanish to English. Translate uses the browser's Translator API when available. The first translation may require downloading a language pack. If automatic translation is unavailable, guests can type their own translation. The guest must check the inclusion box before Cala appends a labeled translation to the original in the single comments field. Editing the original clears the preview.
-
-Run `npm run test:jest` for parsing and translation tests. The Chrome suite exercises document reading with synthetic fixtures.
+Run `npm run test:jest` for parsing and form tests. The Chrome suite exercises document reading and upload validation with synthetic fixtures.

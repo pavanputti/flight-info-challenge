@@ -1,4 +1,3 @@
-import { CommentTranslation } from './comment-translation';
 import { FlightImport } from './flight-import';
 import type { Extracted } from './confirmation';
 import { Title } from '@angular/platform-browser';
@@ -14,7 +13,6 @@ import {
 import { AbstractControl } from '@angular/forms';
 import {
   Component,
-  viewChild,
   inject,
   signal,
   ElementRef,
@@ -35,7 +33,6 @@ import { Session } from './session';
   selector: 'app-flight',
   imports: [
     FlightImport,
-    CommentTranslation,
     ReactiveFormsModule,
     RouterLink,
     UpperCasePipe,
@@ -76,7 +73,6 @@ export class Flight {
   }
 
   readonly reading = signal(false);
-  private readonly translation = viewChild(CommentTranslation);
   beforeImport?: ReturnType<Flight['form']['getRawValue']>;
   prefill(draft: Extracted | null) {
     this.attempted.set(false);
@@ -284,8 +280,6 @@ export class Flight {
         }
         return;
       }
-      details.comments =
-        this.translation()?.forSubmission(details.comments) ?? details.comments;
       const accepted = await this.api.send(details);
       if (accepted === true) {
         this.trips.record(uid, details);

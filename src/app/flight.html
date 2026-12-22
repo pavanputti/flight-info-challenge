@@ -384,9 +384,6 @@
             <span>{{ t('(optional)', '(opcional)') }}</span></label
           >
           <textarea rows="2" id="notes" formControlName="comments"></textarea>
-          @if (!editId) {
-            <app-comment-translation [original]="c.comments.value" />
-          }
           @if (error()) {
             <p id="delivery-error" tabindex="-1" class="notice">
               {{ error() }}
