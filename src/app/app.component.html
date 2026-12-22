@@ -1,3 +1,9 @@
+<a
+  class="skip"
+  href="#main"
+  (click)="$event.preventDefault(); content.focus()"
+  >{{ t('Skip to main content', 'Saltar al contenido principal') }}</a
+>
 <header>
   <nav class="wrap" [attr.aria-label]="t('Main', 'Principal')">
     <a routerLink="/" class="brand">Cala</a>
@@ -79,7 +85,7 @@
     </div>
   </nav>
 </header>
-<main class="wrap"><router-outlet /></main>
+<main #content tabindex="-1" id="main" class="wrap"><router-outlet /></main>
 <footer>
   <div class="wrap">
     <div class="footline">

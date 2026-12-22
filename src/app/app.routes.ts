@@ -30,7 +30,7 @@ export const routes: Routes = [
     path: 'flight',
     canActivate: [requireGuest],
     loadComponent: () => import('./flight').then((m) => m.Flight),
-    title: 'Flight details | Cala',
+    title: 'Add itinerary | Cala',
   },
   { path: '**', redirectTo: 'login' },
 ];

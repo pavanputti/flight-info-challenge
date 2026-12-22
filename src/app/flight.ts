@@ -1,9 +1,18 @@
+import { Title } from '@angular/platform-browser';
 import { Language } from './language';
 import { Itineraries } from './itineraries';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, NavigationSkipped, RouterLink } from '@angular/router';
 import { AbstractControl } from '@angular/forms';
-import { Component, inject, signal, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  effect,
+} from '@angular/core';
 import {
   ReactiveFormsModule,
   NonNullableFormBuilder,
@@ -67,7 +76,86 @@ export class Flight {
     comments: [''],
   });
   readonly c = this.form.controls;
+  private readonly injector = inject(Injector);
+  private readonly title = inject(Title);
+  readonly attempted = signal(false);
+  readonly requiredFields = [
+    'airline',
+    'flightNumber',
+    'arrivalDate',
+    'arrivalTime',
+    'numOfGuests',
+  ] as const;
+  get issues() {
+    return this.attempted()
+      ? this.requiredFields.filter((key) => this.c[key].invalid)
+      : [];
+  }
+  get missing() {
+    return this.issues.some(
+      (key) =>
+        this.c[key].hasError('required') ||
+        !String(this.c[key].value ?? '').trim(),
+    );
+  }
+  message(key: (typeof this.requiredFields)[number]) {
+    switch (key) {
+      case 'airline':
+        return this.t(
+          'Enter the airline name.',
+          'Indica el nombre de la aerolínea.',
+        );
+      case 'flightNumber':
+        return this.t(
+          'Enter a flight number, such as DL 204.',
+          'Indica un número de vuelo, por ejemplo DL 204.',
+        );
+      case 'arrivalDate':
+        return this.c.arrivalDate.value
+          ? this.t(
+              'Check the date. Use the arrival date on your current ticket.',
+              'Revisa la fecha de llegada de tu billete actual.',
+            )
+          : this.t('Enter your arrival date.', 'Indica la fecha de llegada.');
+      case 'arrivalTime':
+        return this.t(
+          'Enter your local arrival time.',
+          'Indica la hora local de llegada.',
+        );
+      case 'numOfGuests':
+        return this.t(
+          'Enter a whole number of guests, at least one.',
+          'Indica un número entero de huéspedes, como mínimo uno.',
+        );
+    }
+  }
+  focus(id: string) {
+    this.host.nativeElement.querySelector<HTMLElement>('#' + id)?.focus();
+  }
+  private focusAfterRender(id: string) {
+    afterNextRender(() => this.focus(id), { injector: this.injector });
+  }
+  addAnother() {
+    this.attempted.set(false);
+    this.form.reset();
+    this.error.set('');
+    this.receipt.set(null);
+    this.focusAfterRender('entry-title');
+    window.scrollTo(0, 0);
+  }
   constructor() {
+    effect(() =>
+      this.title.setTitle(
+        (this.receipt()
+          ? this.t('Itinerary received', 'Itinerario recibido')
+          : this.t('Add itinerary', 'Añadir itinerario')) + ' | Cala',
+      ),
+    );
+    this.focusAfterRender('entry-title');
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.form.valid) this.attempted.set(false);
+      this.error.set('');
+    });
     // The receipt and the entry form share /flight.
     inject(Router)
       .events.pipe(takeUntilDestroyed())
@@ -77,9 +165,7 @@ export class Flight {
           event.url === '/flight' &&
           this.receipt()
         ) {
-          this.form.reset();
-          this.receipt.set(null);
-          window.scrollTo(0, 0);
+          this.addAnother();
         }
       });
   }
@@ -91,13 +177,12 @@ export class Flight {
   async submit() {
     if (this.busy() || this.receipt()) return;
     this.error.set('');
-    this.form.markAllAsTouched();
     if (this.form.invalid) {
-      this.host.nativeElement
-        .querySelector<HTMLInputElement>('input.ng-invalid')
-        ?.focus();
+      this.attempted.set(true);
+      this.focusAfterRender('issues');
       return;
     }
+    this.attempted.set(false);
     const details = this.form.getRawValue();
     this.busy.set(true);
     try {
@@ -110,6 +195,7 @@ export class Flight {
       if (accepted === true) {
         this.trips.record(uid, details);
         this.receipt.set(details);
+        this.focusAfterRender('receipt-title');
         window.scrollTo(0, 0);
       } else
         this.error.set(
@@ -127,6 +213,7 @@ export class Flight {
       );
     } finally {
       this.busy.set(false);
+      if (this.error()) this.focusAfterRender('delivery-error');
     }
   }
 }

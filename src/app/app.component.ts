@@ -1,4 +1,11 @@
-import { Component, HostListener, inject } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  inject,
+  Injector,
+  afterNextRender,
+  ElementRef,
+} from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -22,6 +29,8 @@ export class AppComponent {
   readonly t = this.lang.text;
   menu = '';
   constructor() {
+    const injector = inject(Injector);
+    const host = inject(ElementRef<HTMLElement>);
     void this.session.authenticated();
     inject(Router)
       .events.pipe(takeUntilDestroyed())
@@ -29,6 +38,15 @@ export class AppComponent {
         if (e instanceof NavigationEnd) {
           this.menu = '';
           window.scrollTo(0, 0);
+          if (e.urlAfterRedirects !== '/flight') {
+            afterNextRender(
+              () =>
+                host.nativeElement
+                  .querySelector('main')
+                  ?.focus({ preventScroll: true }),
+              { injector },
+            );
+          }
         }
       });
   }

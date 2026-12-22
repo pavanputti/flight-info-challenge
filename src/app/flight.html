@@ -1,10 +1,25 @@
 <article>
-  @if(receipt();as trip){
-  <section role="status">
-    <h1>{{t('You’re all set.','¡Todo listo!')}}</h1>
-    <p>
-      {{t('We received your flight details. You don’t need to do anything
-      else.','Recibimos los datos de tu vuelo. No necesitas hacer nada más.')}}
+  @if (receipt(); as trip) {
+  <section aria-labelledby="receipt-title">
+    <svg class="check" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="23" fill="#e4f3eb" />
+      <path
+        d="m14 24 7 7 13-15"
+        fill="none"
+        stroke="#175b45"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <h1 id="receipt-title" tabindex="-1" aria-describedby="thanks">
+      {{t('We received your flight details.','Recibimos los datos de tu
+      vuelo.')}}
+    </h1>
+    <p id="thanks">
+      {{t('You’re all set. Have a safe flight. We look forward to welcoming you
+      to Cala!','¡Todo listo! Que tengas un buen vuelo. ¡Te esperamos en
+      Cala!')}}
     </p>
     <div class="summary">
       <strong>{{trip.airline}} · {{trip.flightNumber | uppercase}}</strong
@@ -15,27 +30,79 @@
       {{trip.numOfGuests===1?t('guest','huésped'):t('guests','huéspedes')}}
     </div>
     <a routerLink="/itineraries">{{t('View itineraries','Ver itinerarios')}}</a>
-    <button class="primary" (click)="session.logout()">
-      {{t('Finish and sign out','Finalizar y cerrar sesión')}}
-    </button>
+    <h2 id="another">
+      {{t('Would you like to add another itinerary?','¿Quieres añadir otro
+      itinerario?')}}
+    </h2>
+    <div class="actions" role="group" aria-labelledby="another">
+      <a
+        class="cancel"
+        routerLink="/"
+        [attr.aria-label]="t('Cancel and return home','Cancelar y volver al inicio')"
+        >{{t('Cancel','Cancelar')}}</a
+      >
+      <button class="primary" type="button" (click)="addAnother()">
+        {{t('Add itinerary','Añadir itinerario')}}
+      </button>
+    </div>
   </section>
-  }@else{
-  <h1>{{t('Flight details','Datos del vuelo')}}</h1>
+  } @else {
+  <h1 id="entry-title" tabindex="-1">
+    {{t('Add itinerary','Añadir itinerario')}}
+  </h1>
   <p>
     {{t('If you’re connecting, use the last flight into your destination.','Si
     tienes conexiones, indica el último vuelo hasta tu destino.')}}
   </p>
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <p class="legend">
+    <span class="star" aria-hidden="true">*</span> {{t('Required fields','Campos
+    obligatorios')}}
+  </p>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    aria-labelledby="entry-title"
+  >
+    @if (issues.length) {
+    <div
+      class="notice"
+      id="issues"
+      tabindex="-1"
+      role="group"
+      aria-labelledby="issue-title"
+      aria-describedby="issue-list"
+    >
+      <strong id="issue-title"
+        >{{ missing ? t('Please fill in all required fields.','Completa todos
+        los campos obligatorios.') : t('Please check the following
+        details.','Revisa los siguientes datos.') }}</strong
+      >
+      <ul id="issue-list">
+        @for(key of issues; track key){
+        <li>
+          <button type="button" (click)="focus(key)">{{message(key)}}</button>
+        </li>
+        }
+      </ul>
+    </div>
+    }
     <fieldset [disabled]="busy()">
       <div class="pair">
         <div>
-          <label for="airline">{{t('Airline','Aerolínea')}}</label>
+          <label for="airline"
+            >{{t('Airline','Aerolínea')}}
+            <span class="star" aria-hidden="true">*</span></label
+          >
           <input
             id="airline"
             formControlName="airline"
             list="airlines"
             [placeholder]="t('e.g. Delta Air Lines','Ej. Delta Air Lines')"
             required
+            [attr.aria-invalid]="attempted() && c.airline.invalid ? 'true' : null"
+            [attr.aria-describedby]="attempted() && c.airline.invalid ? 'airline-error' : null"
           />
           <datalist id="airlines">
             @for(airline of ['Air Canada','American Airlines','British
@@ -44,71 +111,86 @@
             <option [value]="airline"></option>
             }
           </datalist>
-          @if(c.airline.invalid && c.airline.touched){
-          <div class="error" role="alert">
-            {{t('Enter the airline name.','Indica el nombre de la aerolínea.')}}
-          </div>
+          @if(attempted() && c.airline.invalid){
+          <div class="error" id="airline-error">{{message('airline')}}</div>
           }
         </div>
         <div>
-          <label for="flight">{{t('Flight number','Número de vuelo')}}</label
-          ><input
-            id="flight"
+          <label for="flightNumber"
+            >{{t('Flight number','Número de vuelo')}}
+            <span class="star" aria-hidden="true">*</span></label
+          >
+          <input
+            id="flightNumber"
             formControlName="flightNumber"
             [placeholder]="t('e.g. DL 204','Ej. DL 204')"
             autocapitalize="characters"
             required
+            [attr.aria-invalid]="attempted() && c.flightNumber.invalid ? 'true' : null"
+            [attr.aria-describedby]="attempted() && c.flightNumber.invalid ? 'flightNumber-error' : null"
           />
-          @if(c.flightNumber.invalid && c.flightNumber.touched){
-          <div class="error" role="alert">
-            {{t('Use a flight number like DL 204.','Usa un número de vuelo como
-            DL 204.')}}
+          @if(attempted() && c.flightNumber.invalid){
+          <div class="error" id="flightNumber-error">
+            {{message('flightNumber')}}
           </div>
           }
         </div>
       </div>
       <h2>{{t('When do you land?','¿Cuándo aterrizas?')}}</h2>
-      <p>
+      <p id="arrival-hint">
         {{t('Use the local date and time at the arrival airport shown on your
         ticket.','Usa la fecha y hora local del aeropuerto de llegada que
         figuran en tu billete.')}}
       </p>
       <div class="pair">
         <div>
-          <label for="date">{{t('Arrival date','Fecha de llegada')}}</label
-          ><input
-            id="date"
+          <label for="arrivalDate"
+            >{{t('Arrival date','Fecha de llegada')}}
+            <span class="star" aria-hidden="true">*</span></label
+          >
+          <input
+            id="arrivalDate"
             type="date"
             formControlName="arrivalDate"
             required
+            [attr.aria-invalid]="attempted() && c.arrivalDate.invalid ? 'true' : null"
+            [attr.aria-describedby]="attempted() && c.arrivalDate.invalid ? 'arrival-hint arrivalDate-error' : 'arrival-hint'"
           />
-          @if(c.arrivalDate.invalid && c.arrivalDate.touched){
-          <div class="error" role="alert">
-            {{t('Check the arrival date on your ticket.','Comprueba la fecha de
-            llegada en tu billete.')}}
+          @if(attempted() && c.arrivalDate.invalid){
+          <div class="error" id="arrivalDate-error">
+            {{message('arrivalDate')}}
           </div>
           }
         </div>
         <div>
-          <label for="time">{{t('Arrival time','Hora de llegada')}}</label
-          ><input
-            id="time"
+          <label for="arrivalTime"
+            >{{t('Arrival time','Hora de llegada')}}
+            <span class="star" aria-hidden="true">*</span></label
+          >
+          <input
+            id="arrivalTime"
             type="time"
             formControlName="arrivalTime"
             required
+            [attr.aria-invalid]="attempted() && c.arrivalTime.invalid ? 'true' : null"
+            [attr.aria-describedby]="attempted() && c.arrivalTime.invalid ? 'arrival-hint arrivalTime-error' : 'arrival-hint'"
           />
-          @if(c.arrivalTime.invalid && c.arrivalTime.touched){
-          <div class="error" role="alert">
-            {{t('Enter your arrival time.','Indica tu hora de llegada.')}}
+          @if(attempted() && c.arrivalTime.invalid){
+          <div class="error" id="arrivalTime-error">
+            {{message('arrivalTime')}}
           </div>
           }
         </div>
       </div>
       <div class="row guests">
         <div>
-          <label for="guests"
-            >{{t('Guests on this flight','Huéspedes en este vuelo')}}</label
-          >{{t('Include yourself.','Inclúyete en el total.')}}
+          <label for="numOfGuests"
+            >{{t('Guests on this flight','Huéspedes en este vuelo')}}
+            <span class="star" aria-hidden="true">*</span></label
+          >
+          <span id="guest-hint"
+            >{{t('Include yourself.','Inclúyete en el total.')}}</span
+          >
         </div>
         <div class="step">
           <button
@@ -117,14 +199,18 @@
             [disabled]="c.numOfGuests.value<=1"
             (click)="changeGuests(-1)"
           >
-            −</button
-          ><input
-            id="guests"
+            −
+          </button>
+          <input
+            id="numOfGuests"
             type="number"
             formControlName="numOfGuests"
             min="1"
             required
-          /><button
+            [attr.aria-invalid]="attempted() && c.numOfGuests.invalid ? 'true' : null"
+            [attr.aria-describedby]="attempted() && c.numOfGuests.invalid ? 'guest-hint numOfGuests-error' : 'guest-hint'"
+          />
+          <button
             [attr.aria-label]="t('Add guest','Añadir huésped')"
             type="button"
             (click)="changeGuests(1)"
@@ -133,11 +219,8 @@
           </button>
         </div>
       </div>
-      @if(c.numOfGuests.invalid && c.numOfGuests.touched){
-      <div role="alert">
-        {{t('Enter a whole number of guests, at least one.','Indica un número
-        entero de huéspedes, como mínimo uno.')}}
-      </div>
+      @if(attempted() && c.numOfGuests.invalid){
+      <div class="error" id="numOfGuests-error">{{message('numOfGuests')}}</div>
       }
       <label for="notes"
         >{{t('Comments','Comentarios')}}
@@ -145,13 +228,27 @@
       >
       <textarea rows="2" id="notes" formControlName="comments"></textarea>
       @if(error()){
-      <div role="alert">{{error()}}</div>
+      <p id="delivery-error" tabindex="-1" class="notice">{{error()}}</p>
       }
-      <button class="primary" [disabled]="busy()">
-        {{busy()?t('Sending…','Enviando…'):t('Submit flight details','Enviar
-        datos del vuelo')}}
-      </button>
+      <div class="actions">
+        <button
+          type="button"
+          class="cancel"
+          [attr.aria-label]="t('Cancel and return home','Cancelar y volver al inicio')"
+          routerLink="/"
+        >
+          {{t('Cancel','Cancelar')}}
+        </button>
+        <button class="primary" type="submit">
+          {{busy()?t('Sending…','Enviando…'):t('Submit flight details','Enviar
+          datos del vuelo')}}
+        </button>
+      </div>
     </fieldset>
+    <span class="sr" role="status"
+      >{{busy()?t('Sending flight details…','Enviando datos del
+      vuelo…'):''}}</span
+    >
   </form>
   }
 </article>

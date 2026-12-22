@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import * as axe from 'axe-core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -18,6 +19,7 @@ describe('Guest arrivals', () => {
     numOfGuests: 2,
     comments: '  ',
   };
+  let fixture: ComponentFixture<Flight>;
   let flight: Flight;
   let http: HttpTestingController;
   let signedIn: boolean;
@@ -38,7 +40,8 @@ describe('Guest arrivals', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    flight = TestBed.createComponent(Flight).componentInstance;
+    fixture = TestBed.createComponent(Flight);
+    flight = fixture.componentInstance;
     flight.trips.select('guest1');
     flight.trips.list.set([]);
     flight.form.setValue(trip);
@@ -46,6 +49,62 @@ describe('Guest arrivals', () => {
   afterEach(() => {
     flight.trips.select();
     http.verify();
+  });
+
+  async function audit() {
+    fixture.detectChanges();
+    const report = await axe.run(fixture.nativeElement as HTMLElement, {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+      },
+    });
+    expect(
+      report.violations.map((v) => [v.id, ...v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+  }
+  it('waits for submission, then connects errors to the right fields', async () => {
+    flight.form.reset();
+    flight.c.airline.markAsTouched();
+    await audit();
+    const el = fixture.nativeElement;
+    expect(el.querySelectorAll('input[required]').length).toBe(5);
+    expect(el.querySelector('#issues')).toBeNull();
+    expect(el.querySelector('[aria-invalid="true"]')).toBeNull();
+    await flight.submit();
+    await audit();
+    expect(el.querySelectorAll('#issues button').length).toBe(4);
+    expect(el.querySelector('#airline').getAttribute('aria-describedby')).toBe(
+      'airline-error',
+    );
+    el.querySelector('#issues button').click();
+    expect(document.activeElement).toBe(el.querySelector('#airline'));
+    flight.c.airline.setValue('Delta');
+    fixture.detectChanges();
+    expect(el.querySelector('#airline-error')).toBeNull();
+    expect(
+      el.querySelector('#airline').hasAttribute('aria-invalid'),
+    ).toBeFalse();
+    flight.form.setValue(trip);
+    fixture.detectChanges();
+    expect(el.querySelector('#issues')).toBeNull();
+  });
+  it('starts a clean form after confirmation without losing history', async () => {
+    fixture.detectChanges();
+    const pending = flight.submit();
+    await Promise.resolve();
+    http.expectOne((r) => r.method === 'POST').flush(true);
+    await pending;
+    await audit();
+    expect(fixture.nativeElement.querySelector('#receipt-title')).toBeTruthy();
+    fixture.nativeElement.querySelector('.actions .primary').click();
+    fixture.detectChanges();
+    expect(flight.receipt()).toBeNull();
+    expect(flight.form.pristine).toBeTrue();
+    expect(flight.c.airline.value).toBe('');
+    expect(flight.c.numOfGuests.value).toBe(1);
+    expect(flight.trips.list().length).toBe(1);
+    expect(fixture.nativeElement.querySelector('#issues')).toBeNull();
   });
   it('clears history on account changes and ignores late responses', () => {
     flight.trips.record('guest1', trip);
