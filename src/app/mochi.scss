@@ -9,7 +9,7 @@ dialog {
 .launch {
   position: absolute;
   right: 0;
-  bottom: var(--mochi-bottom, -76px);
+  bottom: -76px;
   z-index: 2;
   display: flex;
   align-items: center;

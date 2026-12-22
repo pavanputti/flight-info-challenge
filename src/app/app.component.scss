@@ -10,7 +10,7 @@
 main {
   position: relative;
   flex: 1;
-  margin-block: 14px 42px;
+  margin-block: 14px 54px;
 }
 header {
   background: white;
@@ -191,21 +191,6 @@ footer nav {
   top: 12px;
 }
 
-/* Anchor the greeting to the photo, even with a tall viewport. */
-main.home {
-  flex: none;
-}
-main.home + footer {
-  margin-top: auto;
-}
-
-/* The launcher's top edge stays below the entire form, including errors. */
-main:not(.home) {
-  margin-bottom: 54px;
-}
-main.home app-mochi {
-  --mochi-bottom: -32px;
-}
 main:has(form :focus, fieldset:disabled) app-mochi {
   --greeting-display: none;
 }

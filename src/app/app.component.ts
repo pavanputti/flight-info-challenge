@@ -28,28 +28,27 @@ export class AppComponent {
   readonly session = inject(Session);
   readonly lang = inject(Language);
   readonly t = this.lang.text;
-  home = false;
   menu = '';
   constructor() {
     const injector = inject(Injector);
     const host = inject(ElementRef<HTMLElement>);
     void this.session.authenticated();
+    let initialLoad = true;
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((e) => {
         if (e instanceof NavigationEnd) {
-          this.home = e.urlAfterRedirects.split(/[?#]/)[0] === '/';
           this.menu = '';
-          window.scrollTo(0, 0);
-          if (e.urlAfterRedirects !== '/flight') {
-            afterNextRender(
-              () =>
-                host.nativeElement
-                  .querySelector('main')
-                  ?.focus({ preventScroll: true }),
-              { injector },
-            );
+          if (initialLoad) {
+            initialLoad = false;
+            return;
           }
+          window.scrollTo(0, 0);
+          afterNextRender(() => {
+            const main = host.nativeElement.querySelector('main');
+            const target = main?.querySelector<HTMLElement>('#entry-title') ?? main;
+            target?.focus({ preventScroll: true });
+          }, { injector });
         }
       });
   }

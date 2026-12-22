@@ -34,7 +34,6 @@ describe('AppComponent', () => {
     ).componentInstance;
     expect(page.querySelector('.greeting')).toBeNull();
     mochi.greeting.set(true);
-    fixture.componentInstance.home = true;
     fixture.detectChanges();
     const launch = page.querySelector<HTMLElement>('main .launch')!;
     expect(getComputedStyle(launch).position).toBe('absolute');
@@ -44,8 +43,6 @@ describe('AppComponent', () => {
     expect(bubble.right).toBeLessThan(icon.left);
     expect(icon.width).toBe(68);
     expect(icon.height).toBe(68);
-    fixture.componentInstance.home = false;
-    fixture.detectChanges();
     const main = page.querySelector('main')!;
     for (const width of [304, 625, 1160]) {
       main.style.width = width + 'px';
