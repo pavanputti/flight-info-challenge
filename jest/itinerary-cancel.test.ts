@@ -46,13 +46,13 @@ describe('Cancel itinerary changes', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  async function clickLink(selector: string) {
-    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>(selector);
-    expect(link).not.toBeNull();
+  async function clickControl(selector: string) {
+    const control = harness.routeNativeElement!.querySelector<HTMLElement>(selector);
+    expect(control).not.toBeNull();
     const navigation = firstValueFrom(
       router.events.pipe(filter(event => event instanceof NavigationEnd)),
     );
-    link!.click();
+    control!.click();
     await navigation;
     harness.detectChanges();
   }
@@ -62,14 +62,14 @@ describe('Cancel itinerary changes', () => {
     ['/itineraries/trip-1', 'article'],
   ])('returns to %s without saving the draft', async (origin, container) => {
     await harness.navigateByUrl(origin);
-    await clickLink(container + ' a[href*="/edit"]');
+    await clickControl(container + ' a[href*="/edit"]');
     expect(router.url.split('?')[0]).toBe('/itineraries/trip-1/edit');
 
     const notes = harness.routeNativeElement!.querySelector<HTMLTextAreaElement>('#notes')!;
     expect(notes.value).toBe(trip.comments);
     notes.value = 'Unsaved change';
     notes.dispatchEvent(new Event('input'));
-    await clickLink('a.cancel');
+    await clickControl('form button.cancel');
 
     expect(router.url).toBe(origin);
     expect(store.update).not.toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe('Cancel itinerary changes', () => {
 
   it('returns home when canceling a new itinerary', async () => {
     await harness.navigateByUrl('/flight', Flight);
-    await clickLink('a.cancel');
+    await clickControl('form button.cancel');
     expect(router.url).toBe('/');
     expect(TestBed.inject(FlightService).send).not.toHaveBeenCalled();
   });
