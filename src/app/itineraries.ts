@@ -5,7 +5,6 @@ export type Arrival = FlightInfoPayload & { id: string };
 export type SortKey =
   'airline' | 'flightNumber' | 'arrivalDate' | 'arrivalTime';
 const defaults = {
-  search: '',
   date: '',
   time: '',
   key: 'arrivalDate' as SortKey,

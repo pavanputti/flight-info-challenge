@@ -14,15 +14,7 @@
     >
   </p>
   @if(store.list().length){
-  <div role="search" class="filters">
-    <label
-      >{{t('Airline or flight number','Aerolínea o número de vuelo')}}<input
-        #query
-        type="search"
-        [value]="filters().search"
-        (input)="filter('search',query.value)"
-        [placeholder]="t('Search flights','Buscar vuelos')"
-    /></label>
+  <div role="group" [attr.aria-label]="t('Arrival filters','Filtros de llegada')" class="filters">
     <label
       >{{columns()[2].label}}<input
         type="date"

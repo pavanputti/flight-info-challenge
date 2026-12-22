@@ -87,11 +87,11 @@ describe('Itinerary management', () => {
         key === 'arrivalDate' ? 'DL 2' : 'DL 10',
       );
     }
-    list.filter('search', 'dl10');
+    expect(harness.routeNativeElement!.querySelector('input[type="search"]')).toBeNull();
     list.filter('date', trip.arrivalDate);
     list.filter('time', trip.arrivalTime);
     expect(list.rows().length).toBe(1);
-    list.filter('search', 'Canada');
+    list.filter('time', '00:01');
     expect(list.rows().length).toBe(0);
     store.resetFilters();
     expect(list.rows().length).toBe(2);

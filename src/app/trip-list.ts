@@ -42,8 +42,7 @@ export class TripList {
       ] as const,
   );
   readonly rows = computed(() => {
-    const { search, date, time, key, descending } = this.filters();
-    const query = search.toLowerCase().replace(/\s/g, '');
+    const { date, time, key, descending } = this.filters();
     const compare = new Intl.Collator(this.t('en', 'es'), {
       numeric: true,
       sensitivity: 'base',
@@ -53,10 +52,7 @@ export class TripList {
       .filter(
         (row) =>
           (!date || row.arrivalDate === date) &&
-          (!time || row.arrivalTime === time) &&
-          [row.airline, row.flightNumber].some((value) =>
-            value.toLowerCase().replace(/\s/g, '').includes(query),
-          ),
+          (!time || row.arrivalTime === time),
       )
       .sort((a, b) => {
         const order =
@@ -74,7 +70,7 @@ export class TripList {
       descending: f.key === key && !f.descending,
     }));
   }
-  filter(field: 'search' | 'date' | 'time', value: string) {
+  filter(field: 'date' | 'time', value: string) {
     this.filters.update((f) => ({ ...f, [field]: value }));
     this.deleted.set('');
   }
