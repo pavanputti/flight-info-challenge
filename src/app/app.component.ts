@@ -31,7 +31,7 @@ export class AppComponent {
   menu = '';
   constructor() {
     const injector = inject(Injector);
-    const host = inject(ElementRef<HTMLElement>);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
     void this.session.authenticated();
     let initialLoad = true;
     inject(Router)
