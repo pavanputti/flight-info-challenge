@@ -114,6 +114,9 @@
           }}
         </p>
       }
+      @if (!editId) {
+        <app-flight-import [disabled]="busy()" (loading)="reading.set($event)" (prefill)="prefill($event)" />
+      }
       <p class="legend">
         <span class="star" aria-hidden="true">*</span>
         {{
@@ -164,7 +167,7 @@
             </ul>
           </div>
         }
-        <fieldset [disabled]="busy()">
+        <fieldset [disabled]="busy() || reading()">
           <div class="pair">
             <div>
               <label for="airline"
@@ -381,6 +384,9 @@
             <span>{{ t('(optional)', '(opcional)') }}</span></label
           >
           <textarea rows="2" id="notes" formControlName="comments"></textarea>
+          @if (!editId) {
+            <app-comment-translation [original]="c.comments.value" />
+          }
           @if (error()) {
             <p id="delivery-error" tabindex="-1" class="notice">
               {{ error() }}
@@ -405,7 +411,9 @@
                   ? t('Save changes', 'Guardar cambios')
                   : busy()
                     ? t('Sending…', 'Enviando…')
-                    : t(
+                    : beforeImport
+                      ? t('Confirm and submit', 'Confirmar y enviar')
+                      : t(
                         'Submit flight details',
                         'Enviar
           datos del vuelo'

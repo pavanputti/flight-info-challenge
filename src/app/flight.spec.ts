@@ -56,7 +56,8 @@ describe('Guest arrivals', () => {
     try {
       jasmine.clock().mockDate(new Date(2030, 0, 1, 23, 59));
       fixture.detectChanges();
-      const input: HTMLInputElement = fixture.nativeElement.querySelector('#arrivalDate');
+      const input: HTMLInputElement =
+        fixture.nativeElement.querySelector('#arrivalDate');
       input.focus();
       fixture.detectChanges();
       expect(input.min).toBe('2030-01-01');
@@ -73,6 +74,16 @@ describe('Guest arrivals', () => {
     } finally {
       jasmine.clock().uninstall();
     }
+  });
+
+  it('lets the guest review, retry, or restore manual details without posting', () => {
+    flight.prefill({ flightNumber: 'AA 210', arrivalTime: '09:15' });
+    expect(flight.c.airline.value).toBe('');
+    expect(flight.c.flightNumber.value).toBe('AA 210');
+    flight.prefill({ flightNumber: 'BA 22' });
+    expect(flight.c.arrivalTime.value).toBe('');
+    flight.prefill(null);
+    expect(flight.form.getRawValue()).toEqual(trip);
   });
 
   async function audit() {

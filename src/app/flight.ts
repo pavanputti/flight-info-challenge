@@ -1,3 +1,6 @@
+import { CommentTranslation } from './comment-translation';
+import { FlightImport } from './flight-import';
+import type { Extracted } from './confirmation';
 import { Title } from '@angular/platform-browser';
 import { Language } from './language';
 import { Itineraries } from './itineraries';
@@ -11,6 +14,7 @@ import {
 import { AbstractControl } from '@angular/forms';
 import {
   Component,
+  viewChild,
   inject,
   signal,
   ElementRef,
@@ -29,7 +33,13 @@ import { Session } from './session';
 
 @Component({
   selector: 'app-flight',
-  imports: [ReactiveFormsModule, RouterLink, UpperCasePipe],
+  imports: [
+    FlightImport,
+    CommentTranslation,
+    ReactiveFormsModule,
+    RouterLink,
+    UpperCasePipe,
+  ],
   templateUrl: './flight.html',
   styleUrl: './flight.scss',
 })
@@ -63,6 +73,31 @@ export class Flight {
   refreshDateLimit() {
     this.minArrivalDate = this.today();
     this.c.arrivalDate.updateValueAndValidity({ emitEvent: false });
+  }
+
+  readonly reading = signal(false);
+  private readonly translation = viewChild(CommentTranslation);
+  beforeImport?: ReturnType<Flight['form']['getRawValue']>;
+  prefill(draft: Extracted | null) {
+    this.attempted.set(false);
+    if (draft) {
+      this.beforeImport ??= this.form.getRawValue();
+      this.form.patchValue({
+        airline: '',
+        flightNumber: '',
+        arrivalDate: '',
+        arrivalTime: '',
+        numOfGuests: this.beforeImport.numOfGuests,
+        ...draft,
+      });
+    } else {
+      if (this.beforeImport) {
+        const { comments, ...fields } = this.beforeImport;
+        this.form.patchValue(fields);
+      }
+      this.beforeImport = undefined;
+      this.focus('airline');
+    }
   }
 
   readonly busy = signal(false);
@@ -165,6 +200,7 @@ export class Flight {
     afterNextRender(() => this.focus(id), { injector: this.injector });
   }
   addAnother() {
+    this.beforeImport = undefined;
     this.attempted.set(false);
     this.form.reset();
     this.error.set('');
@@ -173,14 +209,13 @@ export class Flight {
     window.scrollTo(0, 0);
   }
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed())
-      .subscribe((params) => {
-        this.editId = params.get('id');
-        if (this.editId) {
-          this.attempted.set(false);
-          this.form.reset(this.editing ?? {});
-        }
-      });
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.editId = params.get('id');
+      if (this.editId) {
+        this.attempted.set(false);
+        this.form.reset(this.editing ?? {});
+      }
+    });
     effect(() =>
       this.title.setTitle(
         (this.receipt()
@@ -223,7 +258,7 @@ export class Flight {
     );
   }
   async submit() {
-    if (this.busy() || this.receipt()) return;
+    if (this.reading() || this.busy() || this.receipt()) return;
     this.error.set('');
     this.refreshDateLimit();
     if (this.form.invalid) {
@@ -249,6 +284,8 @@ export class Flight {
         }
         return;
       }
+      details.comments =
+        this.translation()?.forSubmission(details.comments) ?? details.comments;
       const accepted = await this.api.send(details);
       if (accepted === true) {
         this.trips.record(uid, details);
