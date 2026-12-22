@@ -1,9 +1,23 @@
-header, main {
-  width: min(42rem, 100% - 2rem);
-  margin-inline: auto;
+header,
+main {
+  width: min(1160px, 94%);
+  margin: auto;
 }
 header {
-  padding-block: 1.5rem;
-  font-weight: 700;
-  border-bottom: 1px solid #cadad8;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+}
+strong {
+  font: 38px Georgia;
+  letter-spacing: -2px;
+}
+span {
+  border-left: 1px solid #b6c4bb;
+  padding-left: 20px;
+  font-size: 14px;
+}
+main {
+  margin-bottom: 36px;
 }

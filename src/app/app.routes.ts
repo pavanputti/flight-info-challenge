@@ -1,3 +1,6 @@
 import { Routes } from '@angular/router';
-
-export const routes: Routes = [];
+import { Login } from './login';
+export const routes: Routes = [
+  { path: 'login', component: Login, title: 'Sign in | Cala' },
+  { path: '**', redirectTo: 'login' },
+];
