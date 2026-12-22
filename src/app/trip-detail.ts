@@ -47,6 +47,7 @@ import { Itineraries } from './itineraries';
             }}</a><a
               class="primary"
               [routerLink]="['/itineraries', row.id, 'edit']"
+              [queryParams]="{ from: 'details' }"
               >{{ t('Edit', 'Editar') }}</a
             >
           </div>

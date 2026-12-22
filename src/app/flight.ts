@@ -41,7 +41,16 @@ export class Flight {
   private readonly api = inject(FlightService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   editId: string | null = null;
+
+  get cancelLink() {
+    if (!this.editId) return ['/'];
+    return this.route.snapshot.queryParamMap.get('from') === 'details'
+      ? ['/itineraries', this.editId]
+      : ['/itineraries'];
+  }
+
   get editing() {
     return this.trips.list().find((item) => item.id === this.editId);
   }
@@ -164,8 +173,7 @@ export class Flight {
     window.scrollTo(0, 0);
   }
   constructor() {
-    inject(ActivatedRoute)
-      .paramMap.pipe(takeUntilDestroyed())
+    this.route.paramMap.pipe(takeUntilDestroyed())
       .subscribe((params) => {
         this.editId = params.get('id');
         if (this.editId) {

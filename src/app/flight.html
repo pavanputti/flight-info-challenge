@@ -395,7 +395,7 @@
                   ? t('Cancel', 'Cancelar')
                   : t('Cancel and return home', 'Cancelar y volver al inicio')
               "
-              [routerLink]="editId ? ['/itineraries', editId] : ['/']"
+              [routerLink]="cancelLink"
             >
               {{ t('Cancel', 'Cancelar') }}
             </button>
