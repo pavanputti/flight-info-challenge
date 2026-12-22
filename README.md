@@ -27,3 +27,24 @@ The read-only itinerary page rotates through ten bilingual city guides in `src/a
 ### Mochi
 
 Mochi is a bilingual, menu-driven assistant. Flight lookups run in the current signed-in tab. The most recent flight is the last one added, independent of table sorting. No chat text or itinerary data goes to an AI service. The support form validates sample contact details and previews the confirmation. It does not store or send requests. Guests can follow the contact link for resort support. The optional rating stays in the current conversation and is cleared when the chat closes.
+
+### Importing a flight
+
+On Add itinerary, choose or drop a single PDF, DOCX, TXT, JPG, PNG or WebP file up to 10 MB. The reader runs locally and processes the first three PDF pages. Image recognition loads English and Spanish language files from the same site on demand. Cala sends only the reviewed form fields when the guest confirms. The attachment and raw text stay in the browser.
+
+For a quick check, save the following as a text file or take a screenshot of it.
+
+```text
+Flight DL 204
+Departure January 20, 2030 9:12 PM
+Arrival January 21, 2030 12:05 AM
+Guests: 2
+```
+
+Expect Delta Air Lines, DL 204, January 21 at 00:05, and two guests. The reader uses common airline codes and English or Spanish labels. For connecting trips, use a screenshot of the final leg. Review every field, especially ambiguous dates, times and passenger counts. Enter manually restores the fields from before the import.
+
+### Comment translation
+
+After typing a comment, choose English to Spanish (default) or Spanish to English. Translate uses the browser's Translator API when available. The first translation may require downloading a language pack. If automatic translation is unavailable, guests can type their own translation. The guest must check the inclusion box before Cala appends a labeled translation to the original in the single comments field. Editing the original clears the preview.
+
+Run `npm run test:jest` for parsing and translation tests. The Chrome suite exercises document reading with synthetic fixtures.
