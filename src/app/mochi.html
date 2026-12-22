@@ -1,4 +1,4 @@
-<button class="launch" (click)="open()" aria-haspopup="dialog">
+<button [attr.aria-label]="t('Hi, I’m Mochi. How can I help?', 'Hola, soy Mochi. ¿En qué puedo ayudarte?')" class="launch" (click)="open()" aria-haspopup="dialog">
   <span class="greeting"
     ><strong>{{ t('Hi, I’m Mochi', 'Hola, soy Mochi') }}</strong
     >{{ t('How can I help?', '¿En qué puedo ayudarte?') }}</span

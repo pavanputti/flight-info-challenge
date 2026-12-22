@@ -28,6 +28,7 @@ export class AppComponent {
   readonly session = inject(Session);
   readonly lang = inject(Language);
   readonly t = this.lang.text;
+  home = false;
   menu = '';
   constructor() {
     const injector = inject(Injector);
@@ -37,6 +38,7 @@ export class AppComponent {
       .events.pipe(takeUntilDestroyed())
       .subscribe((e) => {
         if (e instanceof NavigationEnd) {
+          this.home = e.urlAfterRedirects.split(/[?#]/)[0] === '/';
           this.menu = '';
           window.scrollTo(0, 0);
           if (e.urlAfterRedirects !== '/flight') {

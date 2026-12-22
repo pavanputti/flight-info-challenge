@@ -28,6 +28,18 @@ describe('AppComponent', () => {
       );
     expect(links().length).toBe(0);
     expect(page.querySelector('main .launch')?.textContent).toContain('Mochi');
+    fixture.componentInstance.home = true;
+    fixture.detectChanges();
+    const launch = page.querySelector<HTMLElement>('main .launch')!;
+    expect(getComputedStyle(launch).position).toBe('absolute');
+    const bubble = launch.querySelector('.greeting')!.getBoundingClientRect();
+    const icon = launch.querySelector('svg')!.getBoundingClientRect();
+    expect(bubble.height).toBeGreaterThan(0);
+    expect(bubble.bottom).toBeLessThan(icon.top);
+    expect(icon.right).toBeCloseTo(
+      page.querySelector('main')!.getBoundingClientRect().right,
+      0,
+    );
     user.set({ uid: 'guest' });
     fixture.detectChanges();
     expect(links().length).toBe(2);

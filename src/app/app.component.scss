@@ -8,6 +8,7 @@
   margin-inline: auto;
 }
 main {
+  position: relative;
   flex: 1;
   margin-block: 14px 42px;
 }
@@ -188,4 +189,26 @@ footer nav {
 }
 .skip:focus {
   top: 12px;
+}
+
+/* Anchor the greeting to the photo, even with a tall viewport. */
+main.home {
+  flex: none;
+}
+main.home + footer {
+  margin-top: auto;
+}
+main.home app-mochi {
+  --mochi-position: absolute;
+  --mochi-right: 0px;
+  --mochi-bottom: -32px;
+}
+@media (max-width: 1180px) {
+  main:not(.home) app-mochi {
+    --mochi-position: absolute;
+    --mochi-right: 0px;
+    --mochi-bottom: -53px;
+    --mochi-size: 56px;
+    --mochi-label: none;
+  }
 }

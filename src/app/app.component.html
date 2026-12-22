@@ -87,7 +87,7 @@
     </div>
   </nav>
 </header>
-<main #content tabindex="-1" id="main" class="wrap">
+<main [class.home]="home" #content tabindex="-1" id="main" class="wrap">
   <app-mochi /><router-outlet />
 </main>
 <footer>

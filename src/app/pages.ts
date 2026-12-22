@@ -77,6 +77,12 @@ import { Language } from './language';
     details p {
       margin-bottom: 0;
     }
+    @media (max-width: 520px) {
+      .hero {
+        align-items: flex-start;
+        padding-bottom: 118px;
+      }
+    }
     @media (max-width: 620px) {
       .hero {
         background-image:
