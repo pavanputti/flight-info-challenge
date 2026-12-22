@@ -18,6 +18,14 @@ export class Language {
     } catch {}
   }
   text = (english: string, spanish: string) => (this.es() ? spanish : english);
+  time(value: string) {
+    const [h, m] = value.split(':').map(Number);
+    return new Intl.DateTimeFormat(this.es() ? 'es-ES' : 'en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: 'UTC',
+    }).format(Date.UTC(2000, 0, 1, h, m));
+  }
   date(value: string) {
     return new Intl.DateTimeFormat(this.es() ? 'es-ES' : 'en-US', {
       dateStyle: 'long',

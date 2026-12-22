@@ -15,15 +15,7 @@ export interface FlightInfoPayload {
 export class FlightService {
   private readonly http = inject(HttpClient);
   send(input: FlightInfoPayload) {
-    const comments = input.comments?.trim();
-    const body: FlightInfoPayload = {
-      airline: input.airline.trim(),
-      flightNumber: input.flightNumber.trim().toUpperCase(),
-      arrivalDate: input.arrivalDate,
-      arrivalTime: input.arrivalTime,
-      numOfGuests: input.numOfGuests,
-      ...(comments ? { comments } : {}),
-    };
+    const body = normalizeFlight(input);
     return firstValueFrom(
       this.http
         .post<boolean>(
@@ -40,4 +32,16 @@ export class FlightService {
         .pipe(timeout(20000)),
     );
   }
+}
+
+export function normalizeFlight(input: FlightInfoPayload): FlightInfoPayload {
+  const comments = input.comments?.trim();
+  return {
+    airline: input.airline.trim(),
+    flightNumber: input.flightNumber.trim().toUpperCase(),
+    arrivalDate: input.arrivalDate,
+    arrivalTime: input.arrivalTime,
+    numOfGuests: input.numOfGuests,
+    ...(comments ? { comments } : {}),
+  };
 }

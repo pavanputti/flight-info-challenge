@@ -55,7 +55,7 @@ export class Session {
           this.update(user);
           if (
             !user &&
-            /^\/(flight|profile|itineraries)(?:[?#]|$)/.test(this.router.url)
+            /^\/(flight|profile|itineraries)(?:[/?#]|$)/.test(this.router.url)
           )
             void this.router.navigateByUrl('/login', { replaceUrl: true });
         });
