@@ -52,8 +52,8 @@ import type { Extracted } from './confirmation';
     </div>
     <small>{{
       t(
-        'PDF (first 3 pages), DOCX, TXT, JPG, PNG or WebP · 10 MB max',
-        'PDF (primeras 3 páginas), DOCX, TXT, JPG, PNG o WebP · Máx. 10 MB'
+        'PDF (first 3 pages), DOCX, TXT, JPG/JPEG, PNG or WebP · 10 MB max',
+        'PDF (primeras 3 páginas), DOCX, TXT, JPG/JPEG, PNG o WebP · Máx. 10 MB'
       )
     }}</small>
     <div role="status">
@@ -162,6 +162,51 @@ export class FlightImport {
     this.count.set(0);
     this.prefill.emit(null);
   }
+  private fileError(error: unknown): string {
+    if (error instanceof Error && error.name === 'PasswordException') {
+      return this.t(
+        'This PDF is password protected. Choose an unlocked copy or a screenshot.',
+        'Este PDF está protegido con contraseña. Elige una copia sin contraseña o una captura de pantalla.',
+      );
+    }
+    switch (error instanceof Error ? error.message : '') {
+      case 'unsupported':
+        return this.t(
+          'Unsupported file type. Choose a PDF, DOCX, TXT, JPG, JPEG, PNG or WebP file.',
+          'Tipo de archivo no admitido. Elige un archivo PDF, DOCX, TXT, JPG, JPEG, PNG o WebP.',
+        );
+      case 'blank':
+        return this.t(
+          'This file is empty. Choose a file with your flight details.',
+          'El archivo está vacío. Elige un archivo con los datos de tu vuelo.',
+        );
+      case 'size':
+        return this.t(
+          'This file is too large. Choose a file of 10 MB or less.',
+          'El archivo es demasiado grande. Elige uno de 10 MB o menos.',
+        );
+      case 'invalid':
+        return this.t(
+          'This file may be damaged or have the wrong extension. Export a new copy or try a screenshot.',
+          'El archivo puede estar dañado o tener una extensión incorrecta. Exporta otra copia o prueba con una captura de pantalla.',
+        );
+      case 'empty':
+        return this.t(
+          'No flight details found. Try a clearer confirmation or enter the details manually.',
+          'No encontramos datos del vuelo. Prueba con una confirmación más clara o introduce los datos manualmente.',
+        );
+      case 'segments':
+        return this.t(
+          'Several flights found. Choose a screenshot of just your final flight.',
+          'Hay varios vuelos. Elige una captura del último vuelo.',
+        );
+      default:
+        return this.t(
+          'We couldn’t read this file. Try another copy or enter your details manually.',
+          'No pudimos leer este archivo. Prueba otra copia o introduce los datos manualmente.',
+        );
+    }
+  }
   async read(files?: FileList | null) {
     if (this.disabled() || this.reading() || !files?.length) return;
     this.error.set('');
@@ -195,23 +240,7 @@ export class FlightImport {
       this.prefill.emit(draft);
     } catch (e) {
       if (job.signal.aborted) return;
-      const code = e instanceof Error ? e.message : '';
-      this.error.set(
-        code === 'segments'
-          ? this.t(
-              'Several flights found. Choose a screenshot of just your final flight.',
-              'Hay varios vuelos. Elige una captura del último vuelo.',
-            )
-          : code === 'size'
-            ? this.t(
-                'Choose a nonempty file up to 10 MB.',
-                'Elige un archivo no vacío de hasta 10 MB.',
-              )
-            : this.t(
-                'We couldn’t read this file. Try a clearer copy or enter details manually.',
-                'No pudimos leer el archivo. Prueba una copia más clara o introduce los datos.',
-              ),
-      );
+      this.error.set(this.fileError(e));
     } finally {
       clearTimeout(timeout);
       if (!job.signal.aborted) {

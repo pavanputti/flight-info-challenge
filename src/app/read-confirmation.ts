@@ -78,13 +78,32 @@ async function readWord(file: File) {
 }
 
 export async function readConfirmation(file: File, signal: AbortSignal) {
-  if (!file.size || file.size > 10 * 1024 * 1024) throw new Error('size');
-  const ext = file.name.split('.').pop()?.toLowerCase();
+  const ext = /\.(pdf|docx|txt|jpg|jpeg|png|webp)$/i
+    .exec(file.name)?.[1]
+    .toLowerCase();
+  if (!ext) throw new Error('unsupported');
+  if (!file.size) throw new Error('blank');
+  if (file.size > 10 * 1024 * 1024) throw new Error('size');
+
+  // A renamed file can bypass the picker's extension filter.
+  const header = String.fromCharCode(
+    ...new Uint8Array(await file.slice(0, 1024).arrayBuffer()),
+  );
+  const matches: Record<string, boolean> = {
+    pdf: header.includes('%PDF-'),
+    docx: header.startsWith('PK\x03\x04'),
+    txt: !header.includes('\x00') && !header.startsWith('%PDF-'),
+    jpg: header.startsWith('\xff\xd8\xff'),
+    jpeg: header.startsWith('\xff\xd8\xff'),
+    png: header.startsWith('\x89PNG\r\n\x1a\n'),
+    webp: header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP',
+  };
+  if (!matches[ext]) throw new Error('invalid');
   let text: string;
   if (ext === 'pdf') text = await readPdf(file, signal);
   else if (ext === 'txt') text = await file.text();
   else if (ext === 'docx') text = await readWord(file);
-  else if (['jpg', 'jpeg', 'png', 'webp'].includes(ext ?? '')) {
+  else {
     const image = await createImageBitmap(file);
     const canvas = document.createElement('canvas');
     const scale = Math.min(2, 2400 / Math.max(image.width, image.height));
@@ -96,7 +115,7 @@ export async function readConfirmation(file: File, signal: AbortSignal) {
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     image.close();
     text = await recognize(canvas, signal);
-  } else throw new Error('unsupported');
+  }
   signal.throwIfAborted();
   const result = extractFlight(text.slice(0, 100000));
   if (!Object.keys(result).length) throw new Error('empty');
