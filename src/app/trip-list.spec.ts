@@ -1,3 +1,4 @@
+import { destinations } from './destinations';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideRouter } from '@angular/router';
@@ -87,7 +88,9 @@ describe('Itinerary management', () => {
         key === 'arrivalDate' ? 'DL 2' : 'DL 10',
       );
     }
-    expect(harness.routeNativeElement!.querySelector('input[type="search"]')).toBeNull();
+    expect(
+      harness.routeNativeElement!.querySelector('input[type="search"]'),
+    ).toBeNull();
     list.filter('date', trip.arrivalDate);
     list.filter('time', trip.arrivalTime);
     expect(list.rows().length).toBe(1);
@@ -95,6 +98,25 @@ describe('Itinerary management', () => {
     expect(list.rows().length).toBe(0);
     store.resetFilters();
     expect(list.rows().length).toBe(2);
+  });
+  it('rotates inspiration between visits without changing the flight', async () => {
+    expect(Object.keys(destinations).length).toBe(10);
+    const path = '/itineraries/' + store.list()[1].id;
+    const first = await harness.navigateByUrl(path, TripDetail);
+    const city = first.guide.city;
+    expect(
+      harness.routeNativeElement!.querySelectorAll('aside li').length,
+    ).toBe(2);
+    first.lang.set(true);
+    harness.detectChanges();
+    expect(
+      harness.routeNativeElement!.querySelector('aside h2')!.textContent,
+    ).toContain(city[1]);
+    first.lang.set(false);
+    await harness.navigateByUrl('/itineraries', TripList);
+    const second = await harness.navigateByUrl(path, TripDetail);
+    expect(second.guide.city).not.toEqual(city);
+    expect(second.trip()?.flightNumber).toBe(trip.flightNumber);
   });
   it('shows read-only comments, edits a single copy and preserves exact minutes without a POST', async () => {
     const id = store.list()[1].id;
