@@ -1,97 +1,192 @@
 <section>
   <div class="bar">
-    <h1 id="list">{{t('List of itineraries','Lista de itinerarios')}}</h1>
+    <h1 id="list">{{ t('List of itineraries', 'Lista de itinerarios') }}</h1>
     <a class="primary" routerLink="/flight"
-      >+ {{t('Add itinerary','Añadir itinerario')}}</a
+      >+ {{ t('Add itinerary', 'Añadir itinerario') }}</a
     >
   </div>
-  <p>
-    {{t('This list clears when you sign out or close this tab. Edits and
-    deletions only affect your copy.','La lista se borra al cerrar la sesión o
-    la pestaña. Los cambios y eliminaciones solo afectan a tu copia.')}}
-    <a routerLink="/support"
-      >{{t('How to update the resort','Cómo avisar al hotel')}}</a
-    >
-  </p>
   <p role="status" tabindex="-1" id="result">
-    @if(deleted()){ {{deleted()}} {{t('removed from your list.','eliminado de tu
-    lista.')}} } @if(!store.list().length){ {{t('No itineraries yet. Add your
-    first flight to see it here.','Todavía no hay itinerarios. Añade tu primer
-    vuelo para verlo aquí.')}} } @else {
-    {{t('Times are local to the arrival airport.','Hora local del aeropuerto de
-    llegada.')}} }
+    @if (deleted()) {
+      {{ deleted() }}
+      {{
+        t(
+          'removed from your list.',
+          'eliminado de tu
+    lista.'
+        )
+      }}
+    }
+    @if (!store.list().length) {
+      {{
+        t(
+          'No itineraries yet. Add your
+    first flight to see it here.',
+          'Todavía no hay itinerarios. Añade tu primer
+    vuelo para verlo aquí.'
+        )
+      }}
+    } @else {
+      {{
+        t(
+          'Times are local to the arrival airport.',
+          'Hora local del aeropuerto de
+    llegada.'
+        )
+      }}
+    }
   </p>
-  @if(rows().length){
-  <div class="scroll" tabindex="0" role="region" aria-labelledby="list">
-    <table aria-labelledby="list">
-      <thead>
-        <tr>
-          @for(col of columns();track col.key){
-          <th
-            scope="col"
-            [attr.aria-sort]="sorting().key===col.key?(sorting().descending?'descending':'ascending'):null"
-          >
-            <button (click)="sort(col.key)">
-              {{col.label}}
-              <span aria-hidden="true"
-                >{{sorting().key===col.key?(sorting().descending?'↓':'↑'):'↕'}}</span
-              >
-            </button>
-          </th>
-          }
-          <th scope="col">{{t('Guests','Huéspedes')}}</th>
-          <th scope="col">{{t('Comments','Comentarios')}}</th>
-          <th scope="col">{{t('Actions','Acciones')}}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for(row of rows();track row.id){
-        <tr>
-          <td [attr.data-label]="columns()[0].label">
-            <a
-              class="open"
-              [routerLink]="['/itineraries',row.id]"
-              [attr.aria-label]="row.airline+' '+row.flightNumber+' · '+lang.date(row.arrivalDate)"
-              >{{row.airline}}</a
+  @if (rows().length) {
+    <div class="compact">
+      <label class="sort"
+        >{{ t('Sort by', 'Ordenar por') }}
+        <select #order (change)="chooseSort(order.value)">
+          @for (col of columns(); track col.key) {
+            <option
+              [value]="col.key + ':asc'"
+              [selected]="sorting().key === col.key && !sorting().descending"
             >
-          </td>
-          <td [attr.data-label]="columns()[1].label">
-            {{row.flightNumber}}
-          </td>
-          <td [attr.data-label]="columns()[2].label">
-            {{lang.date(row.arrivalDate)}}
-          </td>
-          <td [attr.data-label]="columns()[3].label">
-            {{lang.time(row.arrivalTime)}}
-          </td>
-          <td [attr.data-label]="t('Guests','Huéspedes')">
-            {{row.numOfGuests}}
-          </td>
-          <td class="notes" [attr.data-label]="t('Comments','Comentarios')">
-            {{row.comments || '—'}}
-          </td>
-          <td>
-            <div class="actions">
-              <a
-                [routerLink]="['/itineraries',row.id,'edit']"
-                [attr.aria-label]="t('Edit ','Editar ')+row.flightNumber"
-                >{{t('Edit','Editar')}}</a
-              >
-              <button
-                class="danger"
-                (click)="ask(row,confirmBox)"
-                [attr.aria-label]="t('Delete ','Eliminar ')+row.flightNumber"
-              >
-                {{t('Delete','Eliminar')}}
-              </button>
+              {{ col.label }} ·
+              {{
+                col.key === 'airline' || col.key === 'flightNumber'
+                  ? 'A–Z'
+                  : t('Earliest first', 'Más temprano')
+              }}
+            </option>
+            <option
+              [value]="col.key + ':desc'"
+              [selected]="sorting().key === col.key && sorting().descending"
+            >
+              {{ col.label }} ·
+              {{
+                col.key === 'airline' || col.key === 'flightNumber'
+                  ? 'Z–A'
+                  : t('Latest first', 'Más tarde')
+              }}
+            </option>
+          }
+        </select>
+      </label>
+      @for (row of rows(); track row.id) {
+        <article>
+          <a class="flight" [routerLink]="['/itineraries', row.id]">
+            <div class="identity">
+              <strong>{{ row.airline }}</strong
+              ><span>{{ row.flightNumber }}</span>
             </div>
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+            <div class="arrival">
+              <time [attr.datetime]="row.arrivalDate">{{
+                lang.date(row.arrivalDate)
+              }}</time
+              ><strong>{{ lang.time(row.arrivalTime) }}</strong>
+            </div>
+            @if (row.comments) {
+              <div class="comment">{{ row.comments }}</div>
+            }
+          </a>
+          <div class="bottom">
+            <span
+              >{{ row.numOfGuests }}
+              {{
+                row.numOfGuests === 1
+                  ? t('guest', 'huésped')
+                  : t('guests', 'huéspedes')
+              }}</span
+            >
+            <ng-container
+              *ngTemplateOutlet="actions; context: { $implicit: row }"
+            />
+          </div>
+        </article>
+      }
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="list">
+      <table aria-labelledby="list">
+        <thead>
+          <tr>
+            @for (col of columns(); track col.key) {
+              <th
+                scope="col"
+                [attr.aria-sort]="
+                  sorting().key === col.key
+                    ? sorting().descending
+                      ? 'descending'
+                      : 'ascending'
+                    : null
+                "
+              >
+                <button (click)="sort(col.key)">
+                  {{ col.label }}
+                  <span aria-hidden="true">{{
+                    sorting().key === col.key
+                      ? sorting().descending
+                        ? '↓'
+                        : '↑'
+                      : '↕'
+                  }}</span>
+                </button>
+              </th>
+            }
+            <th scope="col">{{ t('Guests', 'Huéspedes') }}</th>
+            <th scope="col">{{ t('Comments', 'Comentarios') }}</th>
+            <th scope="col">{{ t('Actions', 'Acciones') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <td>
+                <a
+                  class="open"
+                  [routerLink]="['/itineraries', row.id]"
+                  [attr.aria-label]="
+                    row.airline +
+                    ' ' +
+                    row.flightNumber +
+                    ' · ' +
+                    lang.date(row.arrivalDate)
+                  "
+                  >{{ row.airline }}</a
+                >
+              </td>
+              <td>
+                {{ row.flightNumber }}
+              </td>
+              <td>
+                {{ lang.date(row.arrivalDate) }}
+              </td>
+              <td>
+                {{ lang.time(row.arrivalTime) }}
+              </td>
+              <td>
+                {{ row.numOfGuests }}
+              </td>
+              <td class="notes">
+                {{ row.comments || '—' }}
+              </td>
+              <td>
+                <ng-container
+                  *ngTemplateOutlet="actions; context: { $implicit: row }"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
+  <p class="note">
+    {{
+      t(
+        'This list clears when you sign out or close this tab. Edits and
+    deletions only affect your copy.',
+        'La lista se borra al cerrar la sesión o
+    la pestaña. Los cambios y eliminaciones solo afectan a tu copia.'
+      )
+    }}
+    <a routerLink="/support">{{
+      t('How to update the resort', 'Cómo avisar al hotel')
+    }}</a>
+  </p>
 </section>
 <dialog
   #confirmBox
@@ -99,23 +194,48 @@
   aria-describedby="delete-info"
   (close)="pending.set(null)"
 >
-  <h2 id="delete-title">{{t('Delete itinerary?','¿Eliminar itinerario?')}}</h2>
+  <h2 id="delete-title">
+    {{ t('Delete itinerary?', '¿Eliminar itinerario?') }}
+  </h2>
   <p id="delete-info">
     <strong
-      >{{pending()?.airline}} · {{pending()?.flightNumber}} @if(pending();as
-      trip){ · {{lang.date(trip.arrivalDate)}} · {{lang.time(trip.arrivalTime)}}
+      >{{ pending()?.airline }} · {{ pending()?.flightNumber }}
+      @if (pending(); as trip) {
+        · {{ lang.date(trip.arrivalDate) }} · {{ lang.time(trip.arrivalTime) }}
       }</strong
     ><br />
-    {{t('This removes the itinerary from your list only. The resort will still
-    have your original flight details.','Solo se eliminará de tu lista. El hotel
-    conservará los datos originales del vuelo.')}}
+    {{
+      t(
+        'This removes the itinerary from your list only. The resort will still
+    have your original flight details.',
+        'Solo se eliminará de tu lista. El hotel
+    conservará los datos originales del vuelo.'
+      )
+    }}
   </p>
   <div class="actions">
     <button autofocus (click)="confirmBox.close()">
-      {{t('Cancel','Cancelar')}}
+      {{ t('Cancel', 'Cancelar') }}
     </button>
     <button class="danger" (click)="confirm(confirmBox)">
-      {{t('Delete itinerary','Eliminar itinerario')}}
+      {{ t('Delete itinerary', 'Eliminar itinerario') }}
     </button>
   </div>
 </dialog>
+
+<ng-template #actions let-row>
+  <div class="actions">
+    <a
+      [routerLink]="['/itineraries', row.id, 'edit']"
+      [attr.aria-label]="t('Edit ', 'Editar ') + row.flightNumber"
+      >{{ t('Edit', 'Editar') }}</a
+    >
+    <button
+      class="danger"
+      (click)="ask(row, confirmBox)"
+      [attr.aria-label]="t('Delete ', 'Eliminar ') + row.flightNumber"
+    >
+      {{ t('Delete', 'Eliminar') }}
+    </button>
+  </div>
+</ng-template>

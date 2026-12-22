@@ -88,10 +88,26 @@ describe('Itinerary management', () => {
         key === 'arrivalDate' ? 'DL 2' : 'DL 10',
       );
     }
-    expect(
-      harness.routeNativeElement!.querySelector('input'),
-    ).toBeNull();
+    expect(harness.routeNativeElement!.querySelector('input')).toBeNull();
     expect(list.rows().length).toBe(2);
+  });
+  it('shows compact cards with working sort controls at small widths', async () => {
+    const list = await harness.navigateByUrl('/itineraries', TripList);
+    const host = harness.routeNativeElement!;
+    for (const width of [640, 304]) {
+      host.style.width = width + 'px';
+      expect(host.querySelector('table')!.offsetWidth).toBe(0);
+      expect(host.querySelectorAll('.compact article').length).toBe(2);
+      expect(host.scrollWidth).toBeLessThanOrEqual(width);
+    }
+    const order = host.querySelector('select')!;
+    order.value = 'arrivalDate:desc';
+    order.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    expect(list.rows()[0].flightNumber).toBe('DL 2');
+    expect(host.querySelector('.flight')!.textContent).toContain('DL 2');
+    expect(host.querySelector('article a[href$="/edit"]')).toBeTruthy();
+    await audit();
   });
   it('rotates inspiration between visits without changing the flight', async () => {
     expect(Object.keys(destinations).length).toBe(10);

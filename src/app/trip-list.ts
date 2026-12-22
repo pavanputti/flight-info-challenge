@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -13,7 +14,7 @@ import { Language } from './language';
 
 @Component({
   selector: 'app-trip-list',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   templateUrl: './trip-list.html',
   styleUrl: './trip-list.scss',
 })
@@ -59,6 +60,12 @@ export class TripList {
         return descending ? -order : order;
       });
   });
+  chooseSort(value: string) {
+    const [key, order] = value.split(':');
+    const column = this.columns().find((c) => c.key === key);
+    if (column)
+      this.sorting.set({ key: column.key, descending: order === 'desc' });
+  }
   sort(key: SortKey) {
     this.sorting.update((f) => ({
       ...f,
