@@ -1,0 +1,82 @@
+article {
+  max-width: 690px;
+  background: white;
+  margin: auto;
+  padding: clamp(22px, 4vw, 48px);
+  border-top: 3px solid #174e43;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.row,
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+h2 {
+  font: 26px Georgia;
+  margin: 26px 0 0;
+  border-top: 1px solid #dee2de;
+  padding-top: 22px;
+}
+p {
+  margin-bottom: 0;
+}
+.guests {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.guests label,
+.step input {
+  margin: 0;
+}
+.step {
+  border: 1px solid #98a8a4;
+  border-radius: 5px;
+  gap: 0;
+}
+.step input,
+.step button {
+  border: 0;
+  background: white;
+  padding: 4px;
+  width: 44px;
+  text-align: center;
+  border-radius: 5px;
+}
+.step button {
+  font-size: 22px;
+}
+.step input::-webkit-inner-spin-button {
+  appearance: none;
+}
+textarea {
+  resize: vertical;
+}
+span {
+  font-weight: 400;
+}
+.summary {
+  background: #f4f6f3;
+  margin-top: 24px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .pair {
+    display: block;
+  }
+  .link {
+    white-space: nowrap;
+  }
+}

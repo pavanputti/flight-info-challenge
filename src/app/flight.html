@@ -1,0 +1,135 @@
+<article>
+  @if(receipt();as trip){
+  <section role="status">
+    <h1>You're all set.</h1>
+    <p>We received your flight details. You don’t need to do anything else.</p>
+    <div class="summary">
+      <strong>{{trip.airline}} · {{trip.flightNumber | uppercase}}</strong
+      ><br />
+      {{trip.arrivalDate | date:'EEEE, MMMM d, y'}} at {{trip.arrivalTime}}
+      local time<br />
+      {{trip.numOfGuests}} {{trip.numOfGuests===1?'guest':'guests'}}
+    </div>
+    <button class="primary" (click)="session.logout()">
+      Finish and sign out
+    </button>
+  </section>
+  }@else{
+  <div class="row">
+    <h1>Flight details</h1>
+    <button class="link" [disabled]="busy()" (click)="session.logout()">
+      Sign out
+    </button>
+  </div>
+  <p>If you’re connecting, use the last flight into your destination.</p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset [disabled]="busy()">
+      <div class="pair">
+        <div>
+          <label for="airline">Airline</label>
+          <input
+            id="airline"
+            formControlName="airline"
+            list="airlines"
+            placeholder="e.g. Delta Air Lines"
+            required
+          />
+          <datalist id="airlines">
+            @for(airline of ['Air Canada','American Airlines','British
+            Airways','Delta Air Lines','JetBlue','Southwest Airlines','United
+            Airlines','WestJet'];track airline){
+            <option [value]="airline"></option>
+            }
+          </datalist>
+          @if(c.airline.invalid && c.airline.touched){
+          <div class="error" role="alert">Enter the airline name.</div>
+          }
+        </div>
+        <div>
+          <label for="flight">Flight number</label
+          ><input
+            id="flight"
+            formControlName="flightNumber"
+            placeholder="e.g. DL 204"
+            autocapitalize="characters"
+            required
+          />
+          @if(c.flightNumber.invalid && c.flightNumber.touched){
+          <div class="error" role="alert">Use a flight number like DL 204.</div>
+          }
+        </div>
+      </div>
+      <h2>When do you land?</h2>
+      <p>
+        Use the local date and time at the arrival airport shown on your ticket.
+      </p>
+      <div class="pair">
+        <div>
+          <label for="date">Arrival date</label
+          ><input
+            id="date"
+            type="date"
+            formControlName="arrivalDate"
+            required
+          />
+          @if(c.arrivalDate.invalid && c.arrivalDate.touched){
+          <div class="error" role="alert">
+            Check the arrival date on your ticket.
+          </div>
+          }
+        </div>
+        <div>
+          <label for="time">Arrival time</label
+          ><input
+            id="time"
+            type="time"
+            formControlName="arrivalTime"
+            required
+          />
+          @if(c.arrivalTime.invalid && c.arrivalTime.touched){
+          <div class="error" role="alert">Enter your arrival time.</div>
+          }
+        </div>
+      </div>
+      <div class="row guests">
+        <div>
+          <label for="guests">Guests on this flight</label>Include yourself.
+        </div>
+        <div class="step">
+          <button
+            aria-label="Remove guest"
+            type="button"
+            [disabled]="c.numOfGuests.value<=1"
+            (click)="changeGuests(-1)"
+          >
+            −</button
+          ><input
+            id="guests"
+            type="number"
+            formControlName="numOfGuests"
+            min="1"
+            required
+          /><button
+            aria-label="Add guest"
+            type="button"
+            (click)="changeGuests(1)"
+          >
+            +
+          </button>
+        </div>
+      </div>
+      @if(c.numOfGuests.invalid && c.numOfGuests.touched){
+      <div role="alert">Enter a whole number of guests, at least one.</div>
+      }
+      <label for="notes">Comments <span>(optional)</span></label>
+      <textarea rows="2" id="notes" formControlName="comments"></textarea>
+      @if(error()){
+      <div role="alert">{{error()}}</div>
+      }
+      <button class="primary" [disabled]="busy()">
+        {{busy()?'Sending…':'Submit flight details'}}
+      </button>
+    </fieldset>
+  </form>
+  }
+</article>
