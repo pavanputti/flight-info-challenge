@@ -131,8 +131,14 @@ article {
 .line > * {
   margin: 0;
 }
-.line .primary {
-  width: auto;
+form input {
+  margin: 0;
+}
+form .primary {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  overflow-wrap: normal;
   padding: 10px 16px;
 }
 .line .option {

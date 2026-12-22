@@ -42,6 +42,42 @@ describe('Mochi', () => {
     chat.close();
     chat.store.select();
   });
+  it('keeps search actions on a single line below each field in both languages', () => {
+    const panel = el.querySelector('dialog')!;
+    const original = chat.lang.es();
+    try {
+      for (const spanish of [false, true]) {
+        chat.lang.es.set(spanish);
+        for (const mode of [
+          'airline',
+          'flightNumber',
+          'arrivalDate',
+        ] as const) {
+          chat.select(mode);
+          fixture.detectChanges();
+          const field = panel.querySelector<HTMLInputElement>('#lookup')!;
+          const button = panel.querySelector<HTMLButtonElement>('form button')!;
+          expect(button.innerText.trim()).toBe(
+            spanish ? 'Buscar vuelos' : 'Find flights',
+          );
+          // Dialog widths at 679px and 320px viewports.
+          for (const width of [386, 296]) {
+            panel.style.width = width + 'px';
+            const label = document.createRange();
+            label.selectNodeContents(button);
+            expect(label.getClientRects().length).toBe(1);
+            expect(button.offsetWidth).toBe(field.offsetWidth);
+            expect(button.getBoundingClientRect().top).toBeGreaterThan(
+              field.getBoundingClientRect().bottom,
+            );
+            expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+          }
+        }
+      }
+    } finally {
+      chat.lang.es.set(original);
+    }
+  });
   async function audit() {
     fixture.detectChanges();
     const report = await axe.run(el.querySelector('dialog')!, {

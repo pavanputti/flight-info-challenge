@@ -145,18 +145,15 @@
                   ? t('Arrival date', 'Fecha de llegada')
                   : t('Flight number', 'Número de vuelo')
             }}</label>
-            <div class="line">
-              <input
-                #term
-                id="lookup"
-                required
-                [type]="key === 'arrivalDate' ? 'date' : 'text'"
-                (input)="query.set(''); invalid.set(false); rating.set(null)"
-                [attr.aria-invalid]="invalid()"
-                [attr.aria-describedby]="invalid() ? 'empty' : null"
-              />
-              <button class="primary">{{ t('Find', 'Buscar') }}</button>
-            </div>
+            <input
+              #term
+              id="lookup"
+              required
+              [type]="key === 'arrivalDate' ? 'date' : 'text'"
+              (input)="query.set(''); invalid.set(false); rating.set(null)"
+              [attr.aria-invalid]="invalid()"
+              [attr.aria-describedby]="invalid() ? 'empty' : null"
+            />
             @if (invalid()) {
               <p id="empty" role="alert">
                 {{
@@ -164,6 +161,9 @@
                 }}
               </p>
             }
+            <button type="submit" class="primary">
+              {{ t('Find flights', 'Buscar vuelos') }}
+            </button>
           </form>
         }
         @if (key === 'recent' || query()) {
@@ -263,8 +263,10 @@
         </p>
         <div class="line">
           <button class="option" (click)="select(null)">
-            {{ t('Yes, show options', 'Sí, ver opciones') }}</button
-          ><button class="option" (click)="finish()">
+            {{ t('Yes, show options', 'Sí, ver opciones') }}</button><button
+            class="option"
+            (click)="finish()"
+          >
             {{ t('No, thanks', 'No, gracias') }}
           </button>
         </div>
