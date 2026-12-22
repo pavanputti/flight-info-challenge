@@ -1,11 +1,48 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, HostListener, inject } from '@angular/core';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Session } from './session';
+import { Language } from './language';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
+  readonly session = inject(Session);
+  readonly lang = inject(Language);
+  readonly t = this.lang.text;
+  menu = '';
+  constructor() {
+    void this.session.authenticated();
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((e) => {
+        if (e instanceof NavigationEnd) {
+          this.menu = '';
+          window.scrollTo(0, 0);
+        }
+      });
+  }
+  toggle(key: string) {
+    this.menu = this.menu === key ? '' : key;
+  }
+  @HostListener('document:keydown.escape')
+  close() {
+    if (this.menu) document.getElementById(this.menu)?.focus();
+    this.menu = '';
+  }
+  @HostListener('document:click', ['$event'])
+  @HostListener('document:focusin', ['$event'])
+  outside(event: Event) {
+    if (!(event.target as Element)?.closest?.('.dropdown')) this.menu = '';
+  }
 }

@@ -1,3 +1,4 @@
+import { Language } from './language';
 import { FirebaseError } from 'firebase/app';
 import { Component, inject, signal } from '@angular/core';
 import { Session } from './session';
@@ -8,8 +9,15 @@ import { Session } from './session';
     <div class="welcome">
       <div class="coast" aria-hidden="true"></div>
       <section>
-        <h1>Welcome to Cala</h1>
-        <p>Sign in to let the resort know when your flight arrives.</p>
+        <h1>{{ t('Welcome to Cala', 'Te damos la bienvenida a Cala') }}</h1>
+        <p>
+          {{
+            t(
+              'Sign in to let the resort know when your flight arrives.',
+              'Accede para informar al hotel de la llegada de tu vuelo.'
+            )
+          }}
+        </p>
         <button
           type="button"
           class="google"
@@ -17,15 +25,21 @@ import { Session } from './session';
           (click)="googleLogin()"
         >
           {{
-            method() === 'google' ? 'Opening Google…' : 'Continue with Google'
+            method() === 'google'
+              ? t('Opening Google…', 'Abriendo Google…')
+              : t('Continue with Google', 'Continuar con Google')
           }}
         </button>
-        <div class="divider">or sign in with email</div>
+        <div class="divider">
+          {{ t('or sign in with email', 'o accede con tu correo') }}
+        </div>
         <form
           ngNativeValidate
           (submit)="login($event, email.value, password.value)"
         >
-          <label for="email">Email address</label>
+          <label for="email">{{
+            t('Email address', 'Correo electrónico')
+          }}</label>
           <input
             #email
             id="email"
@@ -34,7 +48,7 @@ import { Session } from './session';
             required
             autocomplete="username"
           />
-          <label for="password">Password</label>
+          <label for="password">{{ t('Password', 'Contraseña') }}</label>
           <div class="password">
             <input
               #password
@@ -48,16 +62,24 @@ import { Session } from './session';
               class="link"
               type="button"
               (click)="visible = !visible"
-              [attr.aria-label]="visible ? 'Hide password' : 'Show password'"
+              [attr.aria-label]="
+                visible
+                  ? t('Hide password', 'Ocultar contraseña')
+                  : t('Show password', 'Mostrar contraseña')
+              "
             >
-              {{ visible ? 'Hide' : 'Show' }}
+              {{ visible ? t('Hide', 'Ocultar') : t('Show', 'Mostrar') }}
             </button>
           </div>
           @if (error()) {
             <p role="alert">{{ error() }}</p>
           }
           <button class="primary" [disabled]="busy()">
-            {{ method() === 'email' ? 'Signing in…' : 'Sign in' }}
+            {{
+              method() === 'email'
+                ? t('Signing in…', 'Accediendo…')
+                : t('Sign in', 'Acceder')
+            }}
           </button>
         </form>
       </section>
@@ -129,6 +151,7 @@ import { Session } from './session';
 })
 export class Login {
   private readonly session = inject(Session);
+  readonly t = inject(Language).text;
   visible = false;
   method = signal<'email' | 'google' | null>(null);
   busy = () => this.method() !== null;
@@ -159,8 +182,14 @@ export class Login {
       if (method === 'google') {
         this.error.set(
           code === 'auth/popup-blocked'
-            ? 'Allow pop-ups for this site or sign in with email.'
-            : 'Google sign-in didn’t finish. Try again or use email.',
+            ? this.t(
+                'Allow pop-ups for this site or sign in with email.',
+                'Permite las ventanas emergentes o accede con tu correo.',
+              )
+            : this.t(
+                'Google sign-in didn’t finish. Try again or use email.',
+                'No se completó el acceso con Google. Vuelve a intentarlo o usa tu correo.',
+              ),
         );
         return;
       }
@@ -171,8 +200,14 @@ export class Login {
           'auth/user-not-found',
           'auth/invalid-email',
         ].includes(code)
-          ? 'Check your email and password and try again.'
-          : 'Sign-in is unavailable right now. Please try again shortly.',
+          ? this.t(
+              'Check your email and password and try again.',
+              'Comprueba el correo y la contraseña e inténtalo de nuevo.',
+            )
+          : this.t(
+              'Sign-in is unavailable right now. Please try again shortly.',
+              'El acceso no está disponible. Inténtalo de nuevo en unos minutos.',
+            ),
       );
     } finally {
       this.method.set(null);

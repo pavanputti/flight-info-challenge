@@ -1,2 +1,132 @@
-<header><strong>Cala</strong><span>Guest services</span></header>
-<main><router-outlet /></main>
+<header>
+  <nav class="wrap" [attr.aria-label]="t('Main', 'Principal')">
+    <a routerLink="/" class="brand">Cala</a>
+    <div class="left">
+      <a
+        routerLink="/itineraries"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ t('Itineraries', 'Itinerarios') }}</a
+      >
+      <a
+        routerLink="/flight"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ t('Add itinerary', 'Añadir itinerario') }}</a
+      >
+    </div>
+    <div class="right">
+      <a
+        routerLink="/support"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ t('Support', 'Ayuda') }}</a
+      >
+      <div class="dropdown">
+        <button
+          id="language"
+          (click)="toggle('language')"
+          [attr.aria-label]="t('Language: English', 'Idioma: español')"
+          [attr.aria-expanded]="menu === 'language'"
+        >
+          {{ lang.es() ? '🇪🇸 ES' : '🇺🇸 EN' }} <i></i>
+        </button>
+        @if (menu === 'language') {
+          <div class="panel">
+            <button
+              lang="en"
+              (click)="lang.set(false); close()"
+              [attr.aria-pressed]="!lang.es()"
+            >
+              🇺🇸 EN · English
+            </button>
+            <button
+              lang="es"
+              (click)="lang.set(true); close()"
+              [attr.aria-pressed]="lang.es()"
+            >
+              🇪🇸 ES · Español
+            </button>
+          </div>
+        }
+      </div>
+      @if (session.user()) {
+        <div class="dropdown">
+          <button
+            id="profile"
+            (click)="toggle('profile')"
+            [attr.aria-expanded]="menu === 'profile'"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21v-2a8 6 0 0 1 16 0v2" /></svg
+            >{{ t('Profile', 'Perfil') }} <i></i>
+          </button>
+          @if (menu === 'profile') {
+            <div class="panel">
+              <a routerLink="/profile" (click)="menu = ''">{{
+                t('View profile', 'Ver perfil')
+              }}</a>
+              <button (click)="menu = ''; session.logout()">
+                {{ t('Sign out', 'Cerrar sesión') }}
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login">{{ t('Sign in', 'Acceder') }}</a>
+      }
+    </div>
+  </nav>
+</header>
+<main class="wrap"><router-outlet /></main>
+<footer>
+  <div class="wrap">
+    <div class="footline">
+      <a class="brand" routerLink="/">Cala</a>
+      <div class="social">
+        <span>{{ t('Share Cala', 'Comparte Cala') }}</span>
+        <a
+          href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcala-guest-arrivals.web.app%2F"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="t('Share on Facebook', 'Compartir en Facebook')"
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M14 22v-9h3l.6-3.5H14V7c0-1 .5-1.8 2-1.8h2V2.1L15 2c-3.4 0-5.1 2-5.1 5v2.5H7V13h2.9v9Z"
+            /></svg
+        ></a>
+        <a
+          href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fcala-guest-arrivals.web.app%2F"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="t('Share on X', 'Compartir en X')"
+          ><svg viewBox="0 0 24 24">
+            <path
+              fill-rule="evenodd"
+              d="M2 3h6.4l5.1 6.9L19.4 3H22l-7.3 8.4L22 21h-6.4l-5.4-7.2L4 21H1.5L9 12.3Zm3.6 1.8 11 14.4h1.9L7.4 4.8Z"
+            /></svg
+        ></a>
+        <a
+          href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcala-guest-arrivals.web.app%2F"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="t('Share on LinkedIn', 'Compartir en LinkedIn')"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="5" cy="5" r="2.3" />
+            <path
+              d="M3 9h4v12H3zm6 0h4v1.6C15 7 21 8 21 14v7h-4v-7c0-3-4-3-4 .3V21H9Z"
+            /></svg
+        ></a>
+      </div>
+    </div>
+    <h2>{{ t('Our company', 'Nuestra empresa') }}</h2>
+    <nav [attr.aria-label]="t('Company', 'Empresa')">
+      <a routerLink="/">{{ t('Overview', 'Resumen') }}</a><a
+        routerLink="/about"
+        >{{ t('About', 'Quiénes somos') }}</a
+      ><a routerLink="/blog">Blog</a
+      ><a routerLink="/contact">{{ t('Contact us', 'Contacto') }}</a>
+    </nav>
+  </div>
+</footer>

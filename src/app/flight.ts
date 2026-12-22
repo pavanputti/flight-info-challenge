@@ -1,3 +1,7 @@
+import { Language } from './language';
+import { Itineraries } from './itineraries';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, NavigationSkipped, RouterLink } from '@angular/router';
 import { AbstractControl } from '@angular/forms';
 import { Component, inject, signal, ElementRef } from '@angular/core';
 import {
@@ -5,17 +9,20 @@ import {
   NonNullableFormBuilder,
   Validators,
 } from '@angular/forms';
-import { DatePipe, UpperCasePipe } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 import { FlightService, FlightInfoPayload } from './flight.service';
 import { Session } from './session';
 
 @Component({
   selector: 'app-flight',
-  imports: [ReactiveFormsModule, DatePipe, UpperCasePipe],
+  imports: [ReactiveFormsModule, RouterLink, UpperCasePipe],
   templateUrl: './flight.html',
   styleUrl: './flight.scss',
 })
 export class Flight {
+  readonly lang = inject(Language);
+  readonly t = this.lang.text;
+  readonly trips = inject(Itineraries);
   readonly session = inject(Session);
   private readonly api = inject(FlightService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -60,6 +67,22 @@ export class Flight {
     comments: [''],
   });
   readonly c = this.form.controls;
+  constructor() {
+    // The receipt and the entry form share /flight.
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (
+          event instanceof NavigationSkipped &&
+          event.url === '/flight' &&
+          this.receipt()
+        ) {
+          this.form.reset();
+          this.receipt.set(null);
+          window.scrollTo(0, 0);
+        }
+      });
+  }
   changeGuests(delta: number) {
     this.c.numOfGuests.setValue(
       Math.max(1, Math.floor(this.c.numOfGuests.value || 0) + delta),
@@ -82,17 +105,25 @@ export class Flight {
         await this.session.logout();
         return;
       }
+      const uid = this.session.user()?.uid;
       const accepted = await this.api.send(details);
       if (accepted === true) {
+        this.trips.record(uid, details);
         this.receipt.set(details);
         window.scrollTo(0, 0);
       } else
         this.error.set(
-          'Your flight details weren’t accepted. Check your entries and try again.',
+          this.t(
+            'Your flight details weren’t accepted. Check your entries and try again.',
+            'No se aceptaron los datos del vuelo. Revísalos e inténtalo de nuevo.',
+          ),
         );
     } catch {
       this.error.set(
-        'We couldn’t confirm delivery. Your entries are still here. Check your connection before trying again.',
+        this.t(
+          'We couldn’t confirm delivery. Your entries are still here. Check your connection before trying again.',
+          'No pudimos confirmar el envío. Tus datos siguen aquí. Comprueba tu conexión antes de volver a intentarlo.',
+        ),
       );
     } finally {
       this.busy.set(false);

@@ -1,4 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { Itineraries } from './itineraries';
+import type { User } from 'firebase/auth';
 import { CanActivateFn, Router } from '@angular/router';
 import { initializeApp } from 'firebase/app';
 import {
@@ -37,13 +39,24 @@ async function startAuth() {
 @Injectable({ providedIn: 'root' })
 export class Session {
   private readonly router = inject(Router);
+  readonly user = signal<User | null>(null);
+  private trips = inject(Itineraries);
+  private update(user: User | null) {
+    this.trips.select(user?.uid);
+    this.user.set(user);
+  }
   private pending?: ReturnType<typeof startAuth>;
 
   private auth() {
     return (this.pending ??= startAuth()
       .then((auth) => {
+        this.update(auth.currentUser);
         onAuthStateChanged(auth, (user) => {
-          if (!user && this.router.url === '/flight')
+          this.update(user);
+          if (
+            !user &&
+            /^\/(flight|profile|itineraries)(?:[?#]|$)/.test(this.router.url)
+          )
             void this.router.navigateByUrl('/login', { replaceUrl: true });
         });
         return auth;
@@ -57,12 +70,20 @@ export class Session {
   async googleLogin() {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    await signInWithPopup(await this.auth(), provider);
+    this.update((await signInWithPopup(await this.auth(), provider)).user);
     await this.router.navigateByUrl('/flight', { replaceUrl: true });
   }
 
   async login(email: string, password: string) {
-    await signInWithEmailAndPassword(await this.auth(), email.trim(), password);
+    this.update(
+      (
+        await signInWithEmailAndPassword(
+          await this.auth(),
+          email.trim(),
+          password,
+        )
+      ).user,
+    );
     await this.router.navigateByUrl('/flight', { replaceUrl: true });
   }
   async authenticated() {
@@ -74,6 +95,7 @@ export class Session {
   }
   async logout() {
     await signOut(await this.auth());
+    this.update(null);
     await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

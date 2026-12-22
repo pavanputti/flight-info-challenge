@@ -1,0 +1,146 @@
+@if(page===''){
+<section class="hero">
+  <div>
+    <h1>{{t('Plan your arrival','Prepara tu llegada')}}</h1>
+    <p>
+      {{t('Share your flight details so the resort knows when to expect
+      you.','Comparte los datos de tu vuelo para que el hotel sepa cuándo
+      llegas.')}}
+    </p>
+    <a class="primary" routerLink="/flight"
+      >{{session.user()?t('Add itinerary','Añadir itinerario'):t('Sign in to add
+      a flight','Accede para añadir un vuelo')}}</a
+    >
+  </div>
+</section>
+}@else{
+<article>
+  @switch(page){ @case('itineraries'){
+  <h1>{{t('Itineraries','Itinerarios')}}</h1>
+  <p>
+    {{t('Confirmed flights from this tab appear here until you sign out or close
+    the tab.','Aquí aparecen los vuelos confirmados en esta pestaña hasta que
+    cierres la sesión o la pestaña.')}}
+  </p>
+  <ul>
+    @for(trip of trips.list();track $index){
+    <li>
+      <strong>{{trip.airline}} · {{trip.flightNumber.toUpperCase()}}</strong>
+      <span
+        >{{lang.date(trip.arrivalDate)}} · {{trip.arrivalTime}} {{t('local
+        time','hora local')}}</span
+      >
+      <span
+        >{{trip.numOfGuests}}
+        {{trip.numOfGuests===1?t('guest','huésped'):t('guests','huéspedes')}}</span
+      >
+    </li>
+    }@empty{
+    <li>
+      {{t('No flights submitted in this session.','No has enviado vuelos en esta
+      sesión.')}}
+    </li>
+    }
+  </ul>
+  <a class="primary" routerLink="/flight"
+    >{{t('Add itinerary','Añadir itinerario')}}</a
+  >
+  } @case('profile'){
+  <h1>{{t('Your profile','Tu perfil')}}</h1>
+  @if(session.user();as user){
+  <dl>
+    @if(user.displayName){
+    <dt>{{t('Name','Nombre')}}</dt>
+    <dd>{{user.displayName}}</dd>
+    }
+    <dt>{{t('Email address','Correo electrónico')}}</dt>
+    <dd>{{user.email}}</dd>
+    <dt>{{t('Language','Idioma')}}</dt>
+    <dd>{{t('English','Español')}}</dd>
+  </dl>
+  <a routerLink="/itineraries">{{t('View itineraries','Ver itinerarios')}}</a>}
+  } @case('support'){
+  <h1>{{t('How can we help?','¿Cómo podemos ayudarte?')}}</h1>
+  <p>
+    {{t('Common questions about sharing your arrival details.','Preguntas
+    frecuentes sobre los datos de llegada.')}}
+  </p>
+  <details>
+    <summary>
+      {{t('Which flight should I enter?','¿Qué vuelo debo indicar?')}}
+    </summary>
+    <p>
+      {{t('For a connecting trip, enter the last flight that lands near your
+      resort. Use the date and local arrival time on your ticket.','Si tienes
+      conexiones, indica el último vuelo que aterriza cerca del hotel. Usa la
+      fecha y la hora local de llegada del billete.')}}
+    </p>
+  </details>
+  <details>
+    <summary>{{t('Who counts as a guest?','¿A quién incluyo?')}}</summary>
+    <p>
+      {{t('Include yourself and everyone from your reservation arriving on this
+      flight.','Inclúyete y cuenta a todas las personas de tu reserva que llegan
+      en este vuelo.')}}
+    </p>
+  </details>
+  <details>
+    <summary>
+      {{t('How do I correct a submitted flight?','¿Cómo corrijo un vuelo
+      enviado?')}}
+    </summary>
+    <p>
+      {{t('Reply to your resort’s original email with your updated details to
+      avoid duplicate submissions.','Responde al correo original del hotel con
+      los datos corregidos para evitar envíos duplicados.')}}
+    </p>
+  </details>
+  <h2>{{t('Still need help?','¿Necesitas más ayuda?')}}</h2>
+  <a routerLink="/contact">{{t('Contact us','Contacto')}}</a>
+  } @case('about'){
+  <h1>{{t('About Cala','Sobre Cala')}}</h1>
+  <p>
+    {{t('Cala helps guests share arrival details with their resort. One person
+    can submit a flight for everyone on the same reservation arriving
+    together.','Cala permite a los huéspedes compartir sus datos de llegada con
+    el hotel. Una persona puede enviar el vuelo de todos los viajeros de la
+    misma reserva que llegan juntos.')}}
+  </p>
+  <a routerLink="/support">{{t('Guest support','Ayuda para huéspedes')}}</a>
+  } @case('blog'){
+  <h1>Blog</h1>
+  <h2>
+    {{t('Flying overnight? Check the date you land','¿Vuelas de noche? Comprueba
+    la fecha de llegada')}}
+  </h2>
+  <p>
+    {{t('A flight leaving Monday night may land on Tuesday morning. Look for a
+    +1 beside the arrival time. Enter Tuesday’s date and the time printed next
+    to the destination airport.','Un vuelo que sale el lunes por la noche puede
+    llegar el martes por la mañana. Busca un +1 junto a la hora de llegada.
+    Indica la fecha del martes y la hora del aeropuerto de destino.')}}
+  </p>
+  <h2>
+    {{t('Finding your flight number','Cómo encontrar el número de vuelo')}}
+  </h2>
+  <p>
+    {{t('Look for the airline code followed by digits, such as DL 204. Your
+    booking reference and seat number are separate.','Busca el código de la
+    aerolínea seguido de cifras, como DL 204. El localizador de la reserva y el
+    número de asiento son datos distintos.')}}
+  </p>
+  } @case('contact'){
+  <h1>{{t('Contact us','Contacto')}}</h1>
+  <p>
+    {{t('For help with your arrival, reply to the email that invited you to
+    Cala. If you no longer have it, use the resort phone number on your booking
+    confirmation.','Para recibir ayuda con tu llegada, responde al correo de
+    invitación a Cala. Si ya no lo tienes, llama al número del hotel que figura
+    en la confirmación de tu reserva.')}}
+  </p>
+  <a routerLink="/support"
+    >{{t('Read common questions','Ver preguntas frecuentes')}}</a
+  >
+  } }
+</article>
+}

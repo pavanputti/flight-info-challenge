@@ -28,14 +28,35 @@ describe('Guest arrivals', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: Session, useValue: { authenticated: async () => signedIn } },
+        {
+          provide: Session,
+          useValue: {
+            user: () => ({ uid: 'guest1' }),
+            authenticated: async () => signedIn,
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
     flight = TestBed.createComponent(Flight).componentInstance;
+    flight.trips.select('guest1');
+    flight.trips.list.set([]);
     flight.form.setValue(trip);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    flight.trips.select();
+    http.verify();
+  });
+  it('clears history on account changes and ignores late responses', () => {
+    flight.trips.record('guest1', trip);
+    expect(flight.trips.list().length).toBe(1);
+    flight.trips.select('guest2');
+    flight.trips.record('guest1', trip);
+    expect(flight.trips.list()).toEqual([]);
+    flight.trips.record('guest2', trip);
+    flight.trips.select();
+    expect(flight.trips.list()).toEqual([]);
+  });
   it('redirects a signed-out guest before opening the form', async () => {
     signedIn = false;
     const result = await TestBed.runInInjectionContext(() =>
@@ -70,6 +91,8 @@ describe('Guest arrivals', () => {
     req.flush(true);
     await pending;
     expect(flight.receipt()).toBeTruthy();
+    expect(flight.trips.list().length).toBe(1);
+    expect('comments' in flight.trips.list()[0]).toBeFalse();
   });
   for (const failure of ['false', 'http error']) {
     it('retains comments on ' + failure, async () => {
@@ -82,6 +105,7 @@ describe('Guest arrivals', () => {
       else req.flush('Unavailable', { status: 503, statusText: 'Unavailable' });
       await pending;
       expect(flight.receipt()).toBeNull();
+      expect(flight.trips.list()).toEqual([]);
       expect(flight.error()).toBeTruthy();
       expect(flight.busy()).toBeFalse();
       expect(flight.c.comments.value).toBe('Late arrival');
