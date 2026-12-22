@@ -1,0 +1,292 @@
+<div class="dock">
+  @if (hint()) {
+    <button class="hint" (click)="open()">
+      {{
+        t(
+          'Hi, I’m Mochi! How can I help you?',
+          '¡Hola! Soy Mochi. ¿En qué puedo ayudarte?'
+        )
+      }}
+    </button>
+  }
+  <button
+    class="launch"
+    (click)="open()"
+    aria-haspopup="dialog"
+    [attr.aria-label]="t('Chat with Mochi', 'Hablar con Mochi')"
+  >
+    <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+      <path
+        fill="#fff5df"
+        d="M4 26C4 14 12 7 24 7s20 7 20 19c0 9-7 13-19 13l-10 5 1-6C8 37 4 33 4 26Z"
+      />
+      <g fill="#16493f">
+        <circle cx="17" cy="23" r="2" />
+        <circle cx="31" cy="23" r="2" />
+      </g>
+      <path
+        d="M21 27q3 4 6 0"
+        stroke="#16493f"
+        stroke-width="2"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <path
+        stroke="#e49f82"
+        stroke-width="3"
+        stroke-linecap="round"
+        d="M11 28h3m20 0h3"
+      />
+    </svg>
+  </button>
+</div>
+<dialog #panel aria-labelledby="mochi-title" (cancel)="reset()">
+  <header>
+    <h2 id="mochi-title">Mochi</h2>
+    <button
+      class="sound"
+      (click)="sound.set(!sound())"
+      [attr.aria-pressed]="sound()"
+    >
+      {{ t('Sound', 'Sonido') }}
+      {{ sound() ? t('on', 'activo') : t('off', 'inactivo') }}
+    </button>
+    <button
+      class="close"
+      [attr.aria-label]="t('Close chat', 'Cerrar chat')"
+      (click)="close()"
+    >
+      ×
+    </button>
+  </header>
+  <div class="body">
+    @let key = choice();
+    @if (done()) {
+      <p tabindex="-1" id="bye">
+        {{
+          t(
+            'Thanks for chatting. Have a lovely trip!',
+            '¡Gracias por conversar conmigo! Que tengas un buen viaje.'
+          )
+        }}
+      </p>
+      <button class="primary" (click)="close()">
+        {{ t('Close chat', 'Cerrar chat') }}
+      </button>
+    } @else if (key) {
+      <p class="question">{{ options()[key] }}</p>
+      @if (key === 'support') {
+        <p id="reply" tabindex="-1">
+          {{
+            t(
+              'I’m glad you asked. Reply to your resort’s invitation email with this message so the team can get back to you.',
+              'Gracias por preguntar. Responde al correo de invitación del hotel con este mensaje para que el equipo pueda contactarte.'
+            )
+          }}
+        </p>
+        <label for="request">{{ t('Your message', 'Tu mensaje') }}</label>
+        <textarea
+          id="request"
+          #request
+          rows="3"
+          (input)="copied.set(false)"
+          [value]="
+            t(
+              'Hi, could someone please contact me about my arrival? Thank you!',
+              'Hola, ¿podrían contactarme sobre mi llegada? ¡Gracias!'
+            )
+          "
+        ></textarea>
+        <button class="option" (click)="copy(request)">
+          {{ t('Copy message', 'Copiar mensaje') }}
+        </button>
+        <small role="status">{{
+          copied()
+            ? t(
+                'Copied. Paste it into your email reply.',
+                'Copiado. Pégalo en tu respuesta.'
+              )
+            : t('Mochi can’t send email.', 'Mochi no puede enviar correos.')
+        }}</small>
+        <a routerLink="/contact" (click)="close()">{{
+          t('Other contact options', 'Otras formas de contacto')
+        }}</a>
+      } @else if (!session.user()) {
+        <p id="reply" tabindex="-1">
+          {{
+            t(
+              'Sign in to see your flight details.',
+              'Inicia sesión para ver tus vuelos.'
+            )
+          }}
+        </p>
+        <a routerLink="/login" (click)="close()">{{
+          t('Sign in', 'Iniciar sesión')
+        }}</a>
+      } @else if (!store.list().length) {
+        <p id="reply" tabindex="-1">
+          {{
+            t(
+              'There are no confirmed flights in this tab yet.',
+              'Aún no hay vuelos confirmados en esta pestaña.'
+            )
+          }}
+        </p>
+        <a routerLink="/flight" (click)="close()">{{
+          t('Add itinerary', 'Añadir itinerario')
+        }}</a>
+      } @else {
+        @if (key !== 'recent') {
+          <form (submit)="$event.preventDefault(); find(term.value)" novalidate>
+            <label for="lookup">{{
+              key === 'airline'
+                ? t('Airline name', 'Aerolínea')
+                : key === 'arrivalDate'
+                  ? t('Arrival date', 'Fecha de llegada')
+                  : t('Flight number', 'Número de vuelo')
+            }}</label>
+            <div class="line">
+              <input
+                #term
+                id="lookup"
+                required
+                [type]="key === 'arrivalDate' ? 'date' : 'text'"
+                (input)="query.set(''); invalid.set(false); rating.set(null)"
+                [attr.aria-invalid]="invalid()"
+                [attr.aria-describedby]="invalid() ? 'empty' : null"
+              />
+              <button class="primary">{{ t('Find', 'Buscar') }}</button>
+            </div>
+            @if (invalid()) {
+              <p id="empty" role="alert">
+                {{
+                  t('Enter a value to search.', 'Escribe un valor para buscar.')
+                }}
+              </p>
+            }
+          </form>
+        }
+        @if (key === 'recent' || query()) {
+          <p tabindex="-1" id="matches" #matches>
+            {{
+              key === 'recent'
+                ? t(
+                    'Your most recently added flight',
+                    'Tu último vuelo añadido'
+                  )
+                : results().length
+                  ? t('Matching flights', 'Vuelos encontrados') +
+                    ' (' +
+                    results().length +
+                    ')'
+                  : t(
+                      'No matches in this tab. Try another search.',
+                      'Sin coincidencias en esta pestaña. Prueba otra búsqueda.'
+                    )
+            }}
+          </p>
+          @for (row of results(); track row.id) {
+            <article>
+              <strong>{{ row.airline }} · {{ row.flightNumber }}</strong>
+              <div>
+                {{ lang.date(row.arrivalDate) }} ·
+                {{ lang.time(row.arrivalTime) }}
+                {{ t('local time', 'hora local') }}
+              </div>
+              <div>{{ t('Guests', 'Huéspedes') }} · {{ row.numOfGuests }}</div>
+              @if (row.comments) {
+                <div>
+                  {{ t('Comments', 'Comentarios') }} · {{ row.comments }}
+                </div>
+              }
+              <a [routerLink]="['/itineraries', row.id]" (click)="close()"
+                >{{ t('View details', 'Ver detalles') }} ·
+                {{ row.flightNumber }}</a
+              >
+            </article>
+          }
+        }
+      }
+      @if (
+        key === 'support' ||
+        key === 'recent' ||
+        query() ||
+        !session.user() ||
+        !store.list().length
+      ) {
+        <hr />
+        @if (rating()) {
+          <p id="thanks" tabindex="-1">
+            {{
+              t(
+                'Thank you for rating this chat!',
+                '¡Gracias por valorar este chat!'
+              )
+            }}
+          </p>
+        } @else {
+          <div role="group" aria-labelledby="survey">
+            <p id="survey">
+              {{
+                t(
+                  'How satisfied are you with this chat?',
+                  '¿Qué te ha parecido este chat?'
+                )
+              }}
+            </p>
+            <div class="line">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <button
+                  class="score"
+                  (click)="rate(n)"
+                  [attr.aria-label]="n + t(' out of 5', ' de 5')"
+                >
+                  {{ n }}
+                </button>
+              }
+            </div>
+            <small>{{
+              t(
+                '1 = Not satisfied · 5 = Very satisfied',
+                '1 = Nada satisfecho · 5 = Muy satisfecho'
+              )
+            }}</small>
+          </div>
+        }
+        <p>
+          {{
+            t(
+              'Is there anything else I can help you with?',
+              '¿Puedo ayudarte con algo más?'
+            )
+          }}
+        </p>
+        <div class="line">
+          <button class="option" (click)="select(null)">
+            {{ t('Yes, show options', 'Sí, ver opciones') }}</button
+          ><button class="option" (click)="finish()">
+            {{ t('No, thanks', 'No, gracias') }}
+          </button>
+        </div>
+      } @else {
+        <button class="option" (click)="select(null)">
+          ← {{ t('All options', 'Todas las opciones') }}
+        </button>
+      }
+    } @else {
+      <p id="welcome" tabindex="-1">
+        {{
+          t(
+            'Hi, I’m Mochi, Cala’s digital assistant. How can I help you today?',
+            'Hola, soy Mochi, el asistente digital de Cala. ¿En qué puedo ayudarte hoy?'
+          )
+        }}
+      </p>
+      @for (item of keys; track item) {
+        <button class="option" (click)="select(item)">
+          {{ options()[item] }} <span aria-hidden="true">→</span>
+        </button>
+      }
+    }
+  </div>
+</dialog>

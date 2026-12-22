@@ -22,3 +22,7 @@ The challenge endpoint returns a boolean and provides no history API. Only confi
 Run `firebase emulators:start --only auth --project demo-cala` in a separate terminal. Create a test account in the Auth emulator or use its Google sign-in flow. Local authentication is emulated, but submitting the form still contacts the challenge API. The automated tests mock those requests.
 
 The read-only itinerary page rotates through ten bilingual city guides in `src/app/destinations.ts`. The flight payload has no destination, so the guide is travel inspiration independent of the flight.
+
+### Mochi
+
+Mochi is a bilingual, menu-driven assistant. Flight lookups run in the current signed-in tab. The most recent flight is the last one added, independent of table sorting. No chat text or itinerary data goes to an AI service. The support option helps guests prepare an email reply to their resort. It does not send a ticket. The optional rating stays in the current conversation and is cleared when the chat closes.

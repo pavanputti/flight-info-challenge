@@ -49,7 +49,8 @@ export class TripList {
     });
     return this.store
       .list()
-      .slice().sort((a, b) => {
+      .slice()
+      .sort((a, b) => {
         const order =
           compare.compare(a[key], b[key]) ||
           (key === 'arrivalDate'

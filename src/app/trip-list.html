@@ -17,7 +17,7 @@
     @if(deleted()){ {{deleted()}} {{t('removed from your list.','eliminado de tu
     lista.')}} } @if(!store.list().length){ {{t('No itineraries yet. Add your
     first flight to see it here.','Todavía no hay itinerarios. Añade tu primer
-    vuelo para verlo aquí.')}} }    @else { 
+    vuelo para verlo aquí.')}} } @else {
     {{t('Times are local to the arrival airport.','Hora local del aeropuerto de
     llegada.')}} }
   </p>

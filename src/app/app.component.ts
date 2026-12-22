@@ -1,3 +1,4 @@
+import { Mochi } from './mochi';
 import {
   Component,
   HostListener,
@@ -19,7 +20,7 @@ import { Language } from './language';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [Mochi, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
