@@ -5,16 +5,14 @@ export type Arrival = FlightInfoPayload & { id: string };
 export type SortKey =
   'airline' | 'flightNumber' | 'arrivalDate' | 'arrivalTime';
 const defaults = {
-  date: '',
-  time: '',
   key: 'arrivalDate' as SortKey,
   descending: false,
 };
 @Injectable({ providedIn: 'root' })
 export class Itineraries {
-  readonly filters = signal({ ...defaults });
-  resetFilters() {
-    this.filters.set({ ...defaults });
+  readonly sorting = signal({ ...defaults });
+  resetSorting() {
+    this.sorting.set({ ...defaults });
   }
   private owner?: string;
   private key = 'cala.arrivals';
@@ -22,7 +20,7 @@ export class Itineraries {
   select(uid?: string) {
     if (uid && this.owner === uid) return;
     this.owner = uid;
-    this.resetFilters();
+    this.resetSorting();
     this.list.set([]);
     try {
       const saved = JSON.parse(sessionStorage.getItem(this.key) ?? 'null');
@@ -38,7 +36,7 @@ export class Itineraries {
   }
   record(uid: string | undefined, trip: FlightInfoPayload) {
     if (!uid || uid !== this.owner) return;
-    this.resetFilters();
+    this.resetSorting();
     this.save([
       { ...normalizeFlight(trip), id: crypto.randomUUID() },
       ...this.list(),

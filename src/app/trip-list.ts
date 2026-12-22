@@ -19,7 +19,7 @@ import { Language } from './language';
 })
 export class TripList {
   readonly store = inject(Itineraries);
-  readonly filters = this.store.filters;
+  readonly sorting = this.store.sorting;
   readonly lang = inject(Language);
   readonly t = this.lang.text;
   readonly pending = signal<Arrival | null>(null);
@@ -42,19 +42,14 @@ export class TripList {
       ] as const,
   );
   readonly rows = computed(() => {
-    const { date, time, key, descending } = this.filters();
+    const { key, descending } = this.sorting();
     const compare = new Intl.Collator(this.t('en', 'es'), {
       numeric: true,
       sensitivity: 'base',
     });
     return this.store
       .list()
-      .filter(
-        (row) =>
-          (!date || row.arrivalDate === date) &&
-          (!time || row.arrivalTime === time),
-      )
-      .sort((a, b) => {
+      .slice().sort((a, b) => {
         const order =
           compare.compare(a[key], b[key]) ||
           (key === 'arrivalDate'
@@ -64,15 +59,11 @@ export class TripList {
       });
   });
   sort(key: SortKey) {
-    this.filters.update((f) => ({
+    this.sorting.update((f) => ({
       ...f,
       key,
       descending: f.key === key && !f.descending,
     }));
-  }
-  filter(field: 'date' | 'time', value: string) {
-    this.filters.update((f) => ({ ...f, [field]: value }));
-    this.deleted.set('');
   }
   ask(row: Arrival, dialog: HTMLDialogElement) {
     this.pending.set(row);

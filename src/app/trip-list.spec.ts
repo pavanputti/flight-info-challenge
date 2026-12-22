@@ -69,7 +69,7 @@ describe('Itinerary management', () => {
       report.violations.map((v) => [v.id, ...v.nodes.map((n) => n.target)]),
     ).toEqual([]);
   }
-  it('sorts each column in both directions and combines filters', async () => {
+  it('sorts each column in both directions without a filter bar', async () => {
     const list = await harness.navigateByUrl('/itineraries', TripList);
     await audit();
     expect(list.rows()[0].flightNumber).toBe('DL 10');
@@ -89,14 +89,8 @@ describe('Itinerary management', () => {
       );
     }
     expect(
-      harness.routeNativeElement!.querySelector('input[type="search"]'),
+      harness.routeNativeElement!.querySelector('input'),
     ).toBeNull();
-    list.filter('date', trip.arrivalDate);
-    list.filter('time', trip.arrivalTime);
-    expect(list.rows().length).toBe(1);
-    list.filter('time', '00:01');
-    expect(list.rows().length).toBe(0);
-    store.resetFilters();
     expect(list.rows().length).toBe(2);
   });
   it('rotates inspiration between visits without changing the flight', async () => {

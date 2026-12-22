@@ -13,34 +13,11 @@
       >{{t('How to update the resort','Cómo avisar al hotel')}}</a
     >
   </p>
-  @if(store.list().length){
-  <div role="group" [attr.aria-label]="t('Arrival filters','Filtros de llegada')" class="filters">
-    <label
-      >{{columns()[2].label}}<input
-        type="date"
-        #day
-        [value]="filters().date"
-        (input)="filter('date',day.value)"
-    /></label>
-    <label
-      >{{columns()[3].label}}<input
-        type="time"
-        #time
-        [value]="filters().time"
-        (input)="filter('time',time.value)"
-    /></label>
-    <button (click)="store.resetFilters();deleted.set('')">
-      {{t('Reset filters','Restablecer filtros')}}
-    </button>
-  </div>
-  }
   <p role="status" tabindex="-1" id="result">
     @if(deleted()){ {{deleted()}} {{t('removed from your list.','eliminado de tu
     lista.')}} } @if(!store.list().length){ {{t('No itineraries yet. Add your
     first flight to see it here.','Todavía no hay itinerarios. Añade tu primer
-    vuelo para verlo aquí.')}} } @else if(!rows().length){ {{t('No matches. Try
-    clearing the filters.','Sin resultados. Prueba a quitar los filtros.')}} }
-    @else { {{rows().length}} {{t('of','de')}} {{store.list().length}} ·
+    vuelo para verlo aquí.')}} }    @else { 
     {{t('Times are local to the arrival airport.','Hora local del aeropuerto de
     llegada.')}} }
   </p>
@@ -52,12 +29,12 @@
           @for(col of columns();track col.key){
           <th
             scope="col"
-            [attr.aria-sort]="filters().key===col.key?(filters().descending?'descending':'ascending'):null"
+            [attr.aria-sort]="sorting().key===col.key?(sorting().descending?'descending':'ascending'):null"
           >
             <button (click)="sort(col.key)">
               {{col.label}}
               <span aria-hidden="true"
-                >{{filters().key===col.key?(filters().descending?'↓':'↑'):'↕'}}</span
+                >{{sorting().key===col.key?(sorting().descending?'↓':'↑'):'↕'}}</span
               >
             </button>
           </th>
