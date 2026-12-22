@@ -1,0 +1,152 @@
+<section>
+  <div class="bar">
+    <h1 id="list">{{t('List of itineraries','Lista de itinerarios')}}</h1>
+    <a class="primary" routerLink="/flight"
+      >+ {{t('Add itinerary','Añadir itinerario')}}</a
+    >
+  </div>
+  <p>
+    {{t('This list clears when you sign out or close this tab. Edits and
+    deletions only affect your copy.','La lista se borra al cerrar la sesión o
+    la pestaña. Los cambios y eliminaciones solo afectan a tu copia.')}}
+    <a routerLink="/support"
+      >{{t('How to update the resort','Cómo avisar al hotel')}}</a
+    >
+  </p>
+  @if(store.list().length){
+  <div role="search" class="filters">
+    <label
+      >{{t('Airline or flight number','Aerolínea o número de vuelo')}}<input
+        #query
+        type="search"
+        [value]="filters().search"
+        (input)="filter('search',query.value)"
+        [placeholder]="t('Search flights','Buscar vuelos')"
+    /></label>
+    <label
+      >{{columns()[2].label}}<input
+        type="date"
+        #day
+        [value]="filters().date"
+        (input)="filter('date',day.value)"
+    /></label>
+    <label
+      >{{columns()[3].label}}<input
+        type="time"
+        #time
+        [value]="filters().time"
+        (input)="filter('time',time.value)"
+    /></label>
+    <button (click)="store.resetFilters();deleted.set('')">
+      {{t('Reset filters','Restablecer filtros')}}
+    </button>
+  </div>
+  }
+  <p role="status" tabindex="-1" id="result">
+    @if(deleted()){ {{deleted()}} {{t('removed from your list.','eliminado de tu
+    lista.')}} } @if(!store.list().length){ {{t('No itineraries yet. Add your
+    first flight to see it here.','Todavía no hay itinerarios. Añade tu primer
+    vuelo para verlo aquí.')}} } @else if(!rows().length){ {{t('No matches. Try
+    clearing the filters.','Sin resultados. Prueba a quitar los filtros.')}} }
+    @else { {{rows().length}} {{t('of','de')}} {{store.list().length}} ·
+    {{t('Times are local to the arrival airport.','Hora local del aeropuerto de
+    llegada.')}} }
+  </p>
+  @if(rows().length){
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="list">
+    <table aria-labelledby="list">
+      <thead>
+        <tr>
+          @for(col of columns();track col.key){
+          <th
+            scope="col"
+            [attr.aria-sort]="filters().key===col.key?(filters().descending?'descending':'ascending'):null"
+          >
+            <button (click)="sort(col.key)">
+              {{col.label}}
+              <span aria-hidden="true"
+                >{{filters().key===col.key?(filters().descending?'↓':'↑'):'↕'}}</span
+              >
+            </button>
+          </th>
+          }
+          <th scope="col">{{t('Guests','Huéspedes')}}</th>
+          <th scope="col">{{t('Comments','Comentarios')}}</th>
+          <th scope="col">{{t('Actions','Acciones')}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(row of rows();track row.id){
+        <tr>
+          <td [attr.data-label]="columns()[0].label">
+            <a
+              class="open"
+              [routerLink]="['/itineraries',row.id]"
+              [attr.aria-label]="row.airline+' '+row.flightNumber+' · '+lang.date(row.arrivalDate)"
+              >{{row.airline}}</a
+            >
+          </td>
+          <td [attr.data-label]="columns()[1].label">
+            {{row.flightNumber}}
+          </td>
+          <td [attr.data-label]="columns()[2].label">
+            {{lang.date(row.arrivalDate)}}
+          </td>
+          <td [attr.data-label]="columns()[3].label">
+            {{lang.time(row.arrivalTime)}}
+          </td>
+          <td [attr.data-label]="t('Guests','Huéspedes')">
+            {{row.numOfGuests}}
+          </td>
+          <td class="notes" [attr.data-label]="t('Comments','Comentarios')">
+            {{row.comments || '—'}}
+          </td>
+          <td>
+            <div class="actions">
+              <a
+                [routerLink]="['/itineraries',row.id,'edit']"
+                [attr.aria-label]="t('Edit ','Editar ')+row.flightNumber"
+                >{{t('Edit','Editar')}}</a
+              >
+              <button
+                class="danger"
+                (click)="ask(row,confirmBox)"
+                [attr.aria-label]="t('Delete ','Eliminar ')+row.flightNumber"
+              >
+                {{t('Delete','Eliminar')}}
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</section>
+<dialog
+  #confirmBox
+  aria-labelledby="delete-title"
+  aria-describedby="delete-info"
+  (close)="pending.set(null)"
+>
+  <h2 id="delete-title">{{t('Delete itinerary?','¿Eliminar itinerario?')}}</h2>
+  <p id="delete-info">
+    <strong
+      >{{pending()?.airline}} · {{pending()?.flightNumber}} @if(pending();as
+      trip){ · {{lang.date(trip.arrivalDate)}} · {{lang.time(trip.arrivalTime)}}
+      }</strong
+    ><br />
+    {{t('This removes the itinerary from your list only. The resort will still
+    have your original flight details.','Solo se eliminará de tu lista. El hotel
+    conservará los datos originales del vuelo.')}}
+  </p>
+  <div class="actions">
+    <button autofocus (click)="confirmBox.close()">
+      {{t('Cancel','Cancelar')}}
+    </button>
+    <button class="danger" (click)="confirm(confirmBox)">
+      {{t('Delete itinerary','Eliminar itinerario')}}
+    </button>
+  </div>
+</dialog>

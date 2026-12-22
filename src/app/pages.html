@@ -15,37 +15,7 @@
 </section>
 }@else{
 <article>
-  @switch(page){ @case('itineraries'){
-  <h1>{{t('Itineraries','Itinerarios')}}</h1>
-  <p>
-    {{t('Confirmed flights from this tab appear here until you sign out or close
-    the tab.','Aquí aparecen los vuelos confirmados en esta pestaña hasta que
-    cierres la sesión o la pestaña.')}}
-  </p>
-  <ul>
-    @for(trip of trips.list();track $index){
-    <li>
-      <strong>{{trip.airline}} · {{trip.flightNumber.toUpperCase()}}</strong>
-      <span
-        >{{lang.date(trip.arrivalDate)}} · {{trip.arrivalTime}} {{t('local
-        time','hora local')}}</span
-      >
-      <span
-        >{{trip.numOfGuests}}
-        {{trip.numOfGuests===1?t('guest','huésped'):t('guests','huéspedes')}}</span
-      >
-    </li>
-    }@empty{
-    <li>
-      {{t('No flights submitted in this session.','No has enviado vuelos en esta
-      sesión.')}}
-    </li>
-    }
-  </ul>
-  <a class="primary" routerLink="/flight"
-    >{{t('Add itinerary','Añadir itinerario')}}</a
-  >
-  } @case('profile'){
+  @switch(page){ @case('profile'){
   <h1>{{t('Your profile','Tu perfil')}}</h1>
   @if(session.user();as user){
   <dl>

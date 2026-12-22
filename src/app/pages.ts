@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Session } from './session';
 import { Language } from './language';
-import { Itineraries } from './itineraries';
 
 @Component({
   selector: 'app-page',
@@ -58,22 +57,10 @@ import { Itineraries } from './itineraries';
     a:not(.primary) {
       color: #19584a;
     }
-    ul {
-      list-style: none;
-      padding: 0;
-    }
-    li,
     details,
     dt {
       border-top: 1px solid #d4ddd7;
       padding: 18px 0;
-    }
-    li {
-      display: grid;
-      gap: 4px;
-    }
-    li strong {
-      font-size: 19px;
     }
     dt {
       padding-bottom: 3px;
@@ -102,7 +89,7 @@ import { Itineraries } from './itineraries';
 export class Page {
   readonly page = inject(ActivatedRoute).snapshot.routeConfig?.path;
   readonly session = inject(Session);
-  readonly trips = inject(Itineraries);
+
   readonly lang = inject(Language);
   readonly t = this.lang.text;
 }

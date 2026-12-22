@@ -1,0 +1,143 @@
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  provideHttpClientTesting,
+  HttpTestingController,
+} from '@angular/common/http/testing';
+import * as axe from 'axe-core';
+import { routes } from './app.routes';
+import { Session } from './session';
+import { Flight } from './flight';
+import { TripDetail } from './trip-detail';
+import { TripList } from './trip-list';
+import { Itineraries } from './itineraries';
+
+describe('Itinerary management', () => {
+  let store: Itineraries;
+  let harness: RouterTestingHarness;
+  const trip = {
+    airline: 'Delta',
+    flightNumber: 'DL 10',
+    arrivalDate: '2099-05-02',
+    arrivalTime: '13:02',
+    numOfGuests: 2,
+    comments: 'Meet at gate B',
+  };
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: Session,
+          useValue: {
+            authenticated: async () => true,
+            user: () => ({ uid: 'guest' }),
+          },
+        },
+      ],
+    });
+    store = TestBed.inject(Itineraries);
+    store.select('guest');
+    store.record('guest', trip);
+    store.record('guest', {
+      ...trip,
+      airline: 'Air Canada',
+      flightNumber: 'DL 2',
+      arrivalDate: '2099-05-04',
+      arrivalTime: '00:01',
+    });
+    harness = await RouterTestingHarness.create();
+  });
+  afterEach(() => {
+    store.select();
+    TestBed.inject(HttpTestingController).verify();
+  });
+  async function audit() {
+    harness.detectChanges();
+    const report = await axe.run(harness.routeNativeElement!, {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+      },
+    });
+    expect(
+      report.violations.map((v) => [v.id, ...v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+  }
+  it('sorts each column in both directions and combines filters', async () => {
+    const list = await harness.navigateByUrl('/itineraries', TripList);
+    await audit();
+    expect(list.rows()[0].flightNumber).toBe('DL 10');
+    for (const key of [
+      'airline',
+      'flightNumber',
+      'arrivalTime',
+      'arrivalDate',
+    ] as const) {
+      list.sort(key);
+      expect(list.rows()[0].flightNumber).toBe(
+        key === 'arrivalDate' ? 'DL 10' : 'DL 2',
+      );
+      list.sort(key);
+      expect(list.rows()[0].flightNumber).toBe(
+        key === 'arrivalDate' ? 'DL 2' : 'DL 10',
+      );
+    }
+    list.filter('search', 'dl10');
+    list.filter('date', trip.arrivalDate);
+    list.filter('time', trip.arrivalTime);
+    expect(list.rows().length).toBe(1);
+    list.filter('search', 'Canada');
+    expect(list.rows().length).toBe(0);
+    store.resetFilters();
+    expect(list.rows().length).toBe(2);
+  });
+  it('shows read-only comments, edits a single copy and preserves exact minutes without a POST', async () => {
+    const id = store.list()[1].id;
+    const path = '/itineraries/' + id;
+    await harness.navigateByUrl(path, TripDetail);
+    expect(harness.routeNativeElement!.querySelector('input')).toBeNull();
+    expect(harness.routeNativeElement!.textContent).toContain(trip.comments);
+    await audit();
+    const editor = await harness.navigateByUrl(path + '/edit', Flight);
+    expect(editor.form.getRawValue()).toEqual(trip);
+    editor.adjustTime(-5);
+    expect(editor.c.arrivalTime.value).toBe('12:57');
+    editor.c.comments.setValue('Changed');
+    await audit();
+    await editor.submit();
+    harness.detectChanges();
+    expect(store.list()[1].comments).toBe('Changed');
+    expect(store.list()[0].comments).toBe(trip.comments);
+    expect(harness.routeNativeElement!.textContent).toContain('Changed');
+    const restored = new Itineraries();
+    restored.select('guest');
+    expect(restored.list()).toEqual(store.list());
+  });
+  it('only deletes after confirmation and handles stale links', async () => {
+    await harness.navigateByUrl('/itineraries', TripList);
+    const el = harness.routeNativeElement!;
+    const dialog = el.querySelector('dialog')!;
+    const open = () => {
+      el.querySelector<HTMLButtonElement>('tbody button.danger')!.click();
+      harness.detectChanges();
+      expect(dialog.open).toBeTrue();
+    };
+    open();
+    await audit();
+    dialog.querySelector('button')!.click();
+    expect(store.list().length).toBe(2);
+    const id = store.list()[1].id;
+    open();
+    dialog.querySelector<HTMLButtonElement>('button.danger')!.click();
+    harness.detectChanges();
+    expect(store.list().length).toBe(1);
+    expect(store.list()[0].flightNumber).toBe('DL 2');
+    await harness.navigateByUrl('/itineraries/' + id + '/edit', Flight);
+    expect(harness.routeNativeElement!.querySelector('form')).toBeNull();
+  });
+});

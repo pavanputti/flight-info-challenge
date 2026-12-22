@@ -12,8 +12,20 @@ export const routes: Routes = [
   {
     path: 'itineraries',
     canActivate: [requireGuest],
-    loadComponent: page,
-    title: 'Itineraries | Cala',
+    loadComponent: () => import('./trip-list').then((m) => m.TripList),
+    title: 'List of itineraries | Cala',
+  },
+  {
+    path: 'itineraries/:id/edit',
+    canActivate: [requireGuest],
+    loadComponent: () => import('./flight').then((m) => m.Flight),
+    title: 'Edit itinerary | Cala',
+  },
+  {
+    path: 'itineraries/:id',
+    canActivate: [requireGuest],
+    loadComponent: () => import('./trip-detail').then((m) => m.TripDetail),
+    title: 'Itinerary details | Cala',
   },
   {
     path: 'profile',

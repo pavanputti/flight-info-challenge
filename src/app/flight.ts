@@ -2,7 +2,12 @@ import { Title } from '@angular/platform-browser';
 import { Language } from './language';
 import { Itineraries } from './itineraries';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, NavigationSkipped, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  NavigationSkipped,
+  RouterLink,
+} from '@angular/router';
 import { AbstractControl } from '@angular/forms';
 import {
   Component,
@@ -35,6 +40,11 @@ export class Flight {
   readonly session = inject(Session);
   private readonly api = inject(FlightService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
+  editId: string | null = null;
+  get editing() {
+    return this.trips.list().find((item) => item.id === this.editId);
+  }
   readonly busy = signal(false);
   readonly error = signal('');
   readonly receipt = signal<FlightInfoPayload | null>(null);
@@ -144,11 +154,22 @@ export class Flight {
     window.scrollTo(0, 0);
   }
   constructor() {
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        this.editId = params.get('id');
+        if (this.editId) {
+          this.attempted.set(false);
+          this.form.reset(this.editing ?? {});
+        }
+      });
     effect(() =>
       this.title.setTitle(
         (this.receipt()
           ? this.t('Itinerary received', 'Itinerario recibido')
-          : this.t('Add itinerary', 'Añadir itinerario')) + ' | Cala',
+          : this.editId
+            ? this.t('Edit itinerary', 'Editar itinerario')
+            : this.t('Add itinerary', 'Añadir itinerario')) + ' | Cala',
       ),
     );
     this.focusAfterRender('entry-title');
@@ -168,6 +189,16 @@ export class Flight {
           this.addAnother();
         }
       });
+  }
+  adjustTime(delta: number) {
+    const [hours, minutes] = this.c.arrivalTime.value.split(':').map(Number);
+    const next = hours * 60 + minutes + delta;
+    if (this.c.arrivalTime.invalid || next < 0 || next >= 1440) return;
+    this.c.arrivalTime.setValue(
+      [Math.floor(next / 60), next % 60]
+        .map((n) => String(n).padStart(2, '0'))
+        .join(':'),
+    );
   }
   changeGuests(delta: number) {
     this.c.numOfGuests.setValue(
@@ -191,6 +222,15 @@ export class Flight {
         return;
       }
       const uid = this.session.user()?.uid;
+      if (this.editId) {
+        if (this.trips.update(this.editId, details)) {
+          await this.router.navigate(['/itineraries', this.editId], {
+            state: { saved: true },
+            replaceUrl: true,
+          });
+        }
+        return;
+      }
       const accepted = await this.api.send(details);
       if (accepted === true) {
         this.trips.record(uid, details);
