@@ -1,0 +1,9 @@
+header, main {
+  width: min(42rem, 100% - 2rem);
+  margin-inline: auto;
+}
+header {
+  padding-block: 1.5rem;
+  font-weight: 700;
+  border-bottom: 1px solid #cadad8;
+}
