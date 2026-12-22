@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  NgZone,
   afterNextRender,
   computed,
   effect,
@@ -33,6 +34,9 @@ export class Mochi {
   private readonly injector = inject(Injector);
   private readonly panel =
     viewChild.required<ElementRef<HTMLDialogElement>>('panel');
+  readonly greeting = signal(false);
+  private readonly launcher =
+    viewChild.required<ElementRef<HTMLButtonElement>>('launcher');
   readonly sound = signal(true);
   readonly choice = signal<Choice | null>(null);
   readonly query = signal('');
@@ -78,7 +82,45 @@ export class Mochi {
     });
   });
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    const zone = inject(NgZone);
+    const destroy = inject(DestroyRef);
+    afterNextRender(() =>
+      zone.runOutsideAngular(() => {
+        let show: number | undefined;
+        let hide: number | undefined;
+        const pause = () => {
+          clearTimeout(show);
+          clearTimeout(hide);
+          this.greeting.set(false);
+        };
+        const greet = () => {
+          if (
+            !document.hidden &&
+            !document.querySelector(
+              'dialog[open], form :focus, fieldset:disabled',
+            )
+          ) {
+            this.greeting.set(true);
+            hide = window.setTimeout(() => this.greeting.set(false), 5000);
+          }
+          show = window.setTimeout(greet, 60000);
+        };
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            pause();
+            if (entry.intersectionRatio >= 0.75)
+              show = window.setTimeout(greet, 3000);
+          },
+          { threshold: 0.75 },
+        );
+        observer.observe(this.launcher().nativeElement);
+        destroy.onDestroy(() => {
+          observer.disconnect();
+          pause();
+        });
+      }),
+    );
+    destroy.onDestroy(() => {
       void this.audio?.close();
     });
     const uid = computed(() => this.session.user()?.uid);
@@ -127,6 +169,7 @@ export class Mochi {
     this.copied.set(false);
   }
   open() {
+    this.greeting.set(false);
     this.reset();
     this.panel().nativeElement.showModal();
     this.chime(true);

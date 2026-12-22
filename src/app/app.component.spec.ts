@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { Session } from './session';
 import { AppComponent } from './app.component';
 
+import { By } from '@angular/platform-browser';
+import { Mochi } from './mochi';
 import { signal } from '@angular/core';
 describe('AppComponent', () => {
   it('places routed content inside the main landmark', () => {
@@ -27,7 +29,11 @@ describe('AppComponent', () => {
         'header a[href="/itineraries"],header a[href="/flight"]',
       );
     expect(links().length).toBe(0);
-    expect(page.querySelector('main .launch')?.textContent).toContain('Mochi');
+    const mochi: Mochi = fixture.debugElement.query(
+      By.directive(Mochi),
+    ).componentInstance;
+    expect(page.querySelector('.greeting')).toBeNull();
+    mochi.greeting.set(true);
     fixture.componentInstance.home = true;
     fixture.detectChanges();
     const launch = page.querySelector<HTMLElement>('main .launch')!;
@@ -35,7 +41,26 @@ describe('AppComponent', () => {
     const bubble = launch.querySelector('.greeting')!.getBoundingClientRect();
     const icon = launch.querySelector('svg')!.getBoundingClientRect();
     expect(bubble.height).toBeGreaterThan(0);
-    expect(bubble.bottom).toBeLessThan(icon.top);
+    expect(bubble.right).toBeLessThan(icon.left);
+    expect(icon.width).toBe(68);
+    expect(icon.height).toBe(68);
+    fixture.componentInstance.home = false;
+    fixture.detectChanges();
+    const main = page.querySelector('main')!;
+    for (const width of [304, 625, 1160]) {
+      main.style.width = width + 'px';
+      const button = launch.getBoundingClientRect();
+      expect(button.top).toBeGreaterThan(main.getBoundingClientRect().bottom);
+      expect(launch.querySelector('svg')!.getBoundingClientRect().width).toBe(
+        68,
+      );
+      expect(button.left).toBeGreaterThanOrEqual(
+        main.getBoundingClientRect().left,
+      );
+    }
+    main.style.width = '';
+    mochi.greeting.set(false);
+    fixture.detectChanges();
     expect(icon.right).toBeCloseTo(
       page.querySelector('main')!.getBoundingClientRect().right,
       0,

@@ -104,7 +104,7 @@ header svg {
 footer {
   background: #103c34;
   color: #fff;
-  padding: 16px 0 36px;
+  padding: 30px 0 36px;
 }
 .footline {
   justify-content: space-between;
@@ -198,17 +198,14 @@ main.home {
 main.home + footer {
   margin-top: auto;
 }
+
+/* The launcher's top edge stays below the entire form, including errors. */
+main:not(.home) {
+  margin-bottom: 54px;
+}
 main.home app-mochi {
-  --mochi-position: absolute;
-  --mochi-right: 0px;
   --mochi-bottom: -32px;
 }
-@media (max-width: 1180px) {
-  main:not(.home) app-mochi {
-    --mochi-position: absolute;
-    --mochi-right: 0px;
-    --mochi-bottom: -53px;
-    --mochi-size: 56px;
-    --mochi-label: none;
-  }
+main:has(form :focus, fieldset:disabled) app-mochi {
+  --greeting-display: none;
 }

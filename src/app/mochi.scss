@@ -7,13 +7,12 @@ dialog {
   inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto;
 }
 .launch {
-  position: var(--mochi-position, fixed);
-  right: var(--mochi-right, var(--edge));
-  bottom: var(--mochi-bottom, max(var(--edge), env(safe-area-inset-bottom)));
+  position: absolute;
+  right: 0;
+  bottom: var(--mochi-bottom, -76px);
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 13px;
   margin: 0;
   padding: 0;
@@ -24,8 +23,8 @@ dialog {
   max-width: 100%;
 }
 .launch svg {
-  width: var(--mochi-size, 68px);
-  height: var(--mochi-size, 68px);
+  width: 68px;
+  height: 68px;
   border: 2px solid white;
   background: var(--green);
   border-radius: 50%;
@@ -34,8 +33,9 @@ dialog {
   box-shadow: 0 3px 9px #103c3426;
 }
 .greeting {
-  display: var(--mochi-label, block);
+  display: var(--greeting-display, block);
   position: relative;
+  overflow-wrap: anywhere;
   box-shadow: 0 3px 14px #103c3426;
   background: white;
   padding: 9px 18px;
@@ -47,15 +47,21 @@ dialog {
 .greeting::after {
   content: '';
   position: absolute;
-  right: 25px;
-  bottom: -8px;
+  right: -8px;
+  top: calc(50% - 8px);
   width: 14px;
   height: 14px;
   background: white;
   border: solid;
   border-color: inherit;
-  border-width: 0 1px 1px 0;
+  border-width: 1px 1px 0 0;
   transform: rotate(45deg);
+}
+@media (max-width: 390px) {
+  .greeting {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
 }
 .launch:focus-visible {
   outline: 3px solid #153f36;
