@@ -51,6 +51,30 @@ describe('Guest arrivals', () => {
     http.verify();
   });
 
+  it('blocks yesterday in the picker and rechecks the date after midnight', async () => {
+    jasmine.clock().install();
+    try {
+      jasmine.clock().mockDate(new Date(2030, 0, 1, 23, 59));
+      fixture.detectChanges();
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('#arrivalDate');
+      input.focus();
+      fixture.detectChanges();
+      expect(input.min).toBe('2030-01-01');
+      flight.c.arrivalDate.setValue('2029-12-31');
+      expect(input.validity.rangeUnderflow).toBeTrue();
+      expect(flight.form.invalid).toBeTrue();
+      flight.c.arrivalDate.setValue('2030-01-01');
+      expect(flight.form.valid).toBeTrue();
+      jasmine.clock().mockDate(new Date(2030, 0, 2));
+      await flight.submit();
+      fixture.detectChanges();
+      expect(flight.issues).toEqual(['arrivalDate']);
+      expect(input.min).toBe('2030-01-02');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
   async function audit() {
     fixture.detectChanges();
     const report = await axe.run(fixture.nativeElement as HTMLElement, {

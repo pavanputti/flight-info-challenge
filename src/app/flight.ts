@@ -23,7 +23,7 @@ import {
   NonNullableFormBuilder,
   Validators,
 } from '@angular/forms';
-import { UpperCasePipe } from '@angular/common';
+import { formatDate, UpperCasePipe } from '@angular/common';
 import { FlightService, FlightInfoPayload } from './flight.service';
 import { Session } from './session';
 
@@ -45,6 +45,17 @@ export class Flight {
   get editing() {
     return this.trips.list().find((item) => item.id === this.editId);
   }
+  minArrivalDate = this.today();
+
+  private today() {
+    return formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
+  }
+
+  refreshDateLimit() {
+    this.minArrivalDate = this.today();
+    this.c.arrivalDate.updateValueAndValidity({ emitEvent: false });
+  }
+
   readonly busy = signal(false);
   readonly error = signal('');
   readonly receipt = signal<FlightInfoPayload | null>(null);
@@ -62,9 +73,8 @@ export class Flight {
       [
         Validators.required,
         (c: AbstractControl) => {
-          const date = Date.parse(c.value);
-          // A guest's device can already be a day ahead of the destination.
-          return Number.isFinite(date) && date >= Date.now() - 48 * 3600000
+          // Native date inputs return calendar dates without a time zone.
+          return /^\d{4}-\d{2}-\d{2}$/.test(c.value) && c.value >= this.today()
             ? null
             : { date: true };
         },
@@ -123,8 +133,8 @@ export class Flight {
       case 'arrivalDate':
         return this.c.arrivalDate.value
           ? this.t(
-              'Check the date. Use the arrival date on your current ticket.',
-              'Revisa la fecha de llegada de tu billete actual.',
+              'Choose today or a future arrival date.',
+              'Elige hoy o una fecha de llegada futura.',
             )
           : this.t('Enter your arrival date.', 'Indica la fecha de llegada.');
       case 'arrivalTime':
@@ -172,7 +182,6 @@ export class Flight {
             : this.t('Add itinerary', 'Añadir itinerario')) + ' | Cala',
       ),
     );
-    this.focusAfterRender('entry-title');
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       if (this.form.valid) this.attempted.set(false);
       this.error.set('');
@@ -208,6 +217,7 @@ export class Flight {
   async submit() {
     if (this.busy() || this.receipt()) return;
     this.error.set('');
+    this.refreshDateLimit();
     if (this.form.invalid) {
       this.attempted.set(true);
       this.focusAfterRender('issues');

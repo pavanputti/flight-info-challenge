@@ -255,6 +255,8 @@
               >
               <input
                 id="arrivalDate"
+                [min]="minArrivalDate"
+                (focus)="refreshDateLimit()"
                 type="date"
                 formControlName="arrivalDate"
                 required
