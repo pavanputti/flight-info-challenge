@@ -76,40 +76,31 @@
     } @else if (key) {
       <p class="question">{{ options()[key] }}</p>
       @if (key === 'support') {
-        <p id="reply" tabindex="-1">
-          {{
-            t(
-              'I’m glad you asked. Reply to your resort’s invitation email with this message so the team can get back to you.',
-              'Gracias por preguntar. Responde al correo de invitación del hotel con este mensaje para que el equipo pueda contactarte.'
-            )
-          }}
-        </p>
-        <label for="request">{{ t('Your message', 'Tu mensaje') }}</label>
-        <textarea
-          id="request"
-          #request
-          rows="3"
-          (input)="copied.set(false)"
-          [value]="
-            t(
-              'Hi, could someone please contact me about my arrival? Thank you!',
-              'Hola, ¿podrían contactarme sobre mi llegada? ¡Gracias!'
-            )
-          "
-        ></textarea>
-        <button class="option" (click)="copy(request)">
-          {{ t('Copy message', 'Copiar mensaje') }}
-        </button>
-        <small role="status">{{
-          copied()
-            ? t(
-                'Copied. Paste it into your email reply.',
-                'Copiado. Pégalo en tu respuesta.'
+        @if (supportPreview()) {
+          <p id="reply" role="status" tabindex="-1">
+            <strong>{{
+              t(
+                'Demo complete. No request was sent.',
+                'Demostración completada. No se envió ninguna solicitud.'
               )
-            : t('Mochi can’t send email.', 'Mochi no puede enviar correos.')
-        }}</small>
+            }}</strong>
+          </p>
+          <small>{{
+            t('Confirmation preview', 'Vista previa de la confirmación')
+          }}</small>
+          <p>
+            {{
+              t(
+                'Thank you! We’ve received your request. Our team will be in touch soon.',
+                '¡Gracias! Recibimos tu solicitud. Nuestro equipo se pondrá en contacto contigo pronto.'
+              )
+            }}
+          </p>
+        } @else {
+          <app-support-form (submitted)="previewReply()" />
+        }
         <a routerLink="/contact" (click)="close()">{{
-          t('Other contact options', 'Otras formas de contacto')
+          t('Contact the resort', 'Contactar con el hotel')
         }}</a>
       } @else if (!session.user()) {
         <p id="reply" tabindex="-1">
@@ -208,11 +199,9 @@
         }
       }
       @if (
-        key === 'support' ||
-        key === 'recent' ||
-        query() ||
-        !session.user() ||
-        !store.list().length
+        key === 'support'
+          ? supportPreview()
+          : key === 'recent' || query() || !session.user() || !store.list().length
       ) {
         <hr />
         @if (rating()) {

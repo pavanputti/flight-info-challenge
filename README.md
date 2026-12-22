@@ -26,4 +26,4 @@ The read-only itinerary page rotates through ten bilingual city guides in `src/a
 
 ### Mochi
 
-Mochi is a bilingual, menu-driven assistant. Flight lookups run in the current signed-in tab. The most recent flight is the last one added, independent of table sorting. No chat text or itinerary data goes to an AI service. The support option helps guests prepare an email reply to their resort. It does not send a ticket. The optional rating stays in the current conversation and is cleared when the chat closes.
+Mochi is a bilingual, menu-driven assistant. Flight lookups run in the current signed-in tab. The most recent flight is the last one added, independent of table sorting. No chat text or itinerary data goes to an AI service. The support form validates sample contact details and previews the confirmation. It does not store or send requests. Guests can follow the contact link for resort support. The optional rating stays in the current conversation and is cleared when the chat closes.

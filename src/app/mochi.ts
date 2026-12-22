@@ -1,3 +1,4 @@
+import { SupportForm } from './support-form';
 import {
   Component,
   DestroyRef,
@@ -22,7 +23,7 @@ const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, '');
 
 @Component({
   selector: 'app-mochi',
-  imports: [RouterLink],
+  imports: [RouterLink, SupportForm],
   templateUrl: './mochi.html',
   styleUrl: './mochi.scss',
 })
@@ -43,7 +44,7 @@ export class Mochi {
   readonly invalid = signal(false);
   readonly rating = signal<number | null>(null);
   readonly done = signal(false);
-  readonly copied = signal(false);
+  readonly supportPreview = signal(false);
   private audio?: AudioContext;
   readonly options = computed(() => ({
     recent: this.t(
@@ -166,7 +167,7 @@ export class Mochi {
     this.invalid.set(false);
     this.rating.set(null);
     this.done.set(false);
-    this.copied.set(false);
+    this.supportPreview.set(false);
   }
   open() {
     this.greeting.set(false);
@@ -206,14 +207,9 @@ export class Mochi {
     this.chime(true);
     this.focus('#bye');
   }
-  async copy(text: HTMLTextAreaElement) {
-    try {
-      await navigator.clipboard.writeText(text.value);
-      this.copied.set(true);
-      this.chime(false);
-    } catch {
-      text.focus();
-      text.select();
-    }
+  previewReply() {
+    this.supportPreview.set(true);
+    this.chime(true);
+    this.focus('#reply');
   }
 }

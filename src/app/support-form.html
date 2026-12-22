@@ -1,0 +1,48 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <small id="reply" tabindex="-1">{{
+    t(
+      'Demo only. Use sample details. Nothing is saved or sent.',
+      'Solo demostración. Usa datos de ejemplo. No se guarda ni se envía nada.'
+    )
+  }}</small>
+  <small>{{ t('* Required fields', '* Campos obligatorios') }}</small>
+
+  @for (field of fields; track field) {
+    @let invalid = attempted() && form.controls[field].invalid;
+    @let id = 'support-' + field;
+    <label [for]="id"
+      >{{ labels[field]() }}
+      @if (field !== 'phone') {
+        <span aria-hidden="true">*</span>
+      }
+    </label>
+    @if (field === 'description') {
+      <textarea
+        [id]="id"
+        formControlName="description"
+        rows="3"
+        required
+        maxlength="1500"
+        [attr.aria-invalid]="invalid || null"
+        [attr.aria-describedby]="invalid ? id + '-error' : null"
+      ></textarea>
+    } @else {
+      <input
+        [id]="id"
+        [formControlName]="field"
+        [required]="field !== 'phone'"
+        [type]="
+          field === 'phone' ? 'tel' : field === 'email' ? 'email' : 'text'
+        "
+        [attr.autocomplete]="field === 'phone' ? 'tel' : field"
+        [attr.maxlength]="field === 'name' ? 100 : field === 'email' ? 254 : 32"
+        [attr.aria-invalid]="invalid || null"
+        [attr.aria-describedby]="invalid ? id + '-error' : null"
+      />
+    }
+    @if (invalid) {
+      <small class="error" [id]="id + '-error'">{{ errors[field]() }}</small>
+    }
+  }
+  <button type="submit" class="primary">{{ t('Submit', 'Enviar') }}</button>
+</form>
