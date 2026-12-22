@@ -1,3 +1,4 @@
+import { FirebaseError } from 'firebase/app';
 import { Component, inject, signal } from '@angular/core';
 import { Session } from './session';
 
@@ -9,6 +10,17 @@ import { Session } from './session';
       <section>
         <h1>Welcome to Cala</h1>
         <p>Sign in to let the resort know when your flight arrives.</p>
+        <button
+          type="button"
+          class="google"
+          [disabled]="busy()"
+          (click)="googleLogin()"
+        >
+          {{
+            method() === 'google' ? 'Opening Google…' : 'Continue with Google'
+          }}
+        </button>
+        <div class="divider">or sign in with email</div>
         <form
           ngNativeValidate
           (submit)="login($event, email.value, password.value)"
@@ -45,7 +57,7 @@ import { Session } from './session';
             <p role="alert">{{ error() }}</p>
           }
           <button class="primary" [disabled]="busy()">
-            {{ busy() ? 'Signing in…' : 'Sign in' }}
+            {{ method() === 'email' ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
       </section>
@@ -65,6 +77,33 @@ import { Session } from './session';
     }
     section {
       padding: clamp(28px, 5vw, 82px);
+    }
+    .google {
+      background: #fff;
+      color: #1f1f1f;
+      border: 1px solid #747775;
+      width: 100%;
+      border-radius: 5px;
+      padding: 12px;
+      font-weight: 500;
+    }
+    .google:hover {
+      background: #f4f6f3;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #52615d;
+      font-size: 14px;
+      margin-top: 22px;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #dbe1dd;
     }
     .password {
       position: relative;
@@ -91,28 +130,52 @@ import { Session } from './session';
 export class Login {
   private readonly session = inject(Session);
   visible = false;
-  busy = signal(false);
+  method = signal<'email' | 'google' | null>(null);
+  busy = () => this.method() !== null;
   error = signal('');
   async login(event: Event, email: string, password: string) {
     event.preventDefault();
+    await this.authenticate('email', () => this.session.login(email, password));
+  }
+  async googleLogin() {
+    await this.authenticate('google', () => this.session.googleLogin());
+  }
+  private async authenticate(
+    method: 'email' | 'google',
+    action: () => Promise<void>,
+  ) {
     if (this.busy()) return;
-    this.busy.set(true);
+    this.method.set(method);
     this.error.set('');
     try {
-      await this.session.login(email, password);
-    } catch (e: any) {
+      await action();
+    } catch (error: unknown) {
+      const code = error instanceof FirebaseError ? error.code : '';
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      )
+        return;
+      if (method === 'google') {
+        this.error.set(
+          code === 'auth/popup-blocked'
+            ? 'Allow pop-ups for this site or sign in with email.'
+            : 'Google sign-in didn’t finish. Try again or use email.',
+        );
+        return;
+      }
       this.error.set(
         [
           'auth/invalid-credential',
           'auth/wrong-password',
           'auth/user-not-found',
           'auth/invalid-email',
-        ].includes(e?.code)
+        ].includes(code)
           ? 'Check your email and password and try again.'
           : 'Sign-in is unavailable right now. Please try again shortly.',
       );
     } finally {
-      this.busy.set(false);
+      this.method.set(null);
     }
   }
 }

@@ -3,6 +3,9 @@ import { CanActivateFn, Router } from '@angular/router';
 import { initializeApp } from 'firebase/app';
 import {
   initializeAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  browserPopupRedirectResolver,
   browserSessionPersistence,
   connectAuthEmulator,
   signInWithEmailAndPassword,
@@ -13,9 +16,14 @@ import {
 async function startAuth() {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const config = local
-    ? { projectId: 'demo-cala', apiKey: 'demo-cala' }
+    ? {
+        projectId: 'demo-cala',
+        authDomain: 'demo-cala.firebaseapp.com',
+        apiKey: 'demo-cala',
+      }
     : await fetch('/__/firebase/init.json').then((r) => r.json());
   const auth = initializeAuth(initializeApp(config), {
+    popupRedirectResolver: browserPopupRedirectResolver,
     persistence: browserSessionPersistence,
   });
   if (local)
@@ -44,6 +52,13 @@ export class Session {
         this.pending = undefined;
         throw error;
       }));
+  }
+
+  async googleLogin() {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(await this.auth(), provider);
+    await this.router.navigateByUrl('/flight', { replaceUrl: true });
   }
 
   async login(email: string, password: string) {
