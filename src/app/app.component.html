@@ -7,20 +7,22 @@
 <header>
   <nav class="wrap" [attr.aria-label]="t('Main', 'Principal')">
     <a routerLink="/" class="brand">Cala</a>
-    <div class="left">
-      <a
-        routerLink="/itineraries"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >{{ t('List of itineraries', 'Lista de itinerarios') }}</a
-      >
-      <a
-        routerLink="/flight"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >{{ t('Add itinerary', 'Añadir itinerario') }}</a
-      >
-    </div>
+    @if (session.user()) {
+      <div class="left">
+        <a
+          routerLink="/itineraries"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('List of itineraries', 'Lista de itinerarios') }}</a
+        >
+        <a
+          routerLink="/flight"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Add itinerary', 'Añadir itinerario') }}</a
+        >
+      </div>
+    }
     <div class="right">
       <a
         routerLink="/support"
@@ -85,7 +87,9 @@
     </div>
   </nav>
 </header>
-<main #content tabindex="-1" id="main" class="wrap"><router-outlet /></main>
+<main #content tabindex="-1" id="main" class="wrap">
+  <app-mochi /><router-outlet />
+</main>
 <footer>
   <div class="wrap">
     <div class="footline">
@@ -136,4 +140,3 @@
     </nav>
   </div>
 </footer>
-<app-mochi />

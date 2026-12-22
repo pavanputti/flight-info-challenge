@@ -1,45 +1,32 @@
-<div class="dock">
-  @if (hint()) {
-    <button class="hint" (click)="open()">
-      {{
-        t(
-          'Hi, I’m Mochi! How can I help you?',
-          '¡Hola! Soy Mochi. ¿En qué puedo ayudarte?'
-        )
-      }}
-    </button>
-  }
-  <button
-    class="launch"
-    (click)="open()"
-    aria-haspopup="dialog"
-    [attr.aria-label]="t('Chat with Mochi', 'Hablar con Mochi')"
+<button class="launch" (click)="open()" aria-haspopup="dialog">
+  <span class="greeting"
+    ><strong>{{ t('Hi, I’m Mochi', 'Hola, soy Mochi') }}</strong
+    >{{ t('How can I help?', '¿En qué puedo ayudarte?') }}</span
   >
-    <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
-      <path
-        fill="#fff5df"
-        d="M4 26C4 14 12 7 24 7s20 7 20 19c0 9-7 13-19 13l-10 5 1-6C8 37 4 33 4 26Z"
-      />
-      <g fill="#16493f">
-        <circle cx="17" cy="23" r="2" />
-        <circle cx="31" cy="23" r="2" />
-      </g>
-      <path
-        d="M21 27q3 4 6 0"
-        stroke="#16493f"
-        stroke-width="2"
-        fill="none"
-        stroke-linecap="round"
-      />
-      <path
-        stroke="#e49f82"
-        stroke-width="3"
-        stroke-linecap="round"
-        d="M11 28h3m20 0h3"
-      />
-    </svg>
-  </button>
-</div>
+  <svg viewBox="0 0 48 48" width="68" height="68" aria-hidden="true">
+    <path
+      fill="#fff5df"
+      d="M4 26C4 14 12 7 24 7s20 7 20 19c0 9-7 13-19 13l-10 5 1-6C8 37 4 33 4 26Z"
+    />
+    <g fill="#16493f">
+      <circle cx="17" cy="23" r="2" />
+      <circle cx="31" cy="23" r="2" />
+    </g>
+    <path
+      d="M21 27q3 4 6 0"
+      stroke="#16493f"
+      stroke-width="2"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      stroke="#e49f82"
+      stroke-width="3"
+      stroke-linecap="round"
+      d="M11 28h3m20 0h3"
+    />
+  </svg>
+</button>
 <dialog #panel aria-labelledby="mochi-title" (cancel)="reset()">
   <header>
     <h2 id="mochi-title">Mochi</h2>

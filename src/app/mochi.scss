@@ -2,39 +2,47 @@
   --edge: clamp(12px, 2vw, 24px);
   --green: #16493f;
 }
-.dock,
 dialog {
   position: fixed;
   inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto;
 }
-.dock {
-  z-index: 9;
+.launch {
   display: flex;
   align-items: center;
-  gap: 10px;
-  pointer-events: none;
-}
-.dock button {
-  pointer-events: auto;
-  box-shadow: 0 4px 20px #0c372c33;
-}
-.launch {
-  background: var(--green);
-  border: 2px solid white;
-  border-radius: 50%;
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-}
-.hint {
-  padding: 12px 16px;
+  gap: 12px;
+  margin: 0 0 14px auto;
+  padding: 0;
+  background: none;
   color: var(--green);
-  background: white;
-  max-width: min(230px, 62vw);
   text-align: left;
-  border-radius: 18px 18px 2px 18px;
-  font-size: 15px;
+  border-radius: 16px;
+  max-width: 100%;
+}
+.launch svg {
+  background: var(--green);
+  border-radius: 50%;
+  padding: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 9px #103c3426;
+}
+.greeting {
+  position: relative;
+  background: white;
+  padding: 9px 18px;
+  border-radius: 18px 18px 3px 18px;
+  border: 1px solid #c5d8ce;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.greeting strong {
+  display: block;
+  font-size: 14px;
+  color: #345d53;
+}
+.launch:hover .greeting {
+  border-color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 dialog {
   margin: 0;
@@ -186,10 +194,6 @@ hr {
   }
   .option {
     padding: 8px;
-  }
-  .launch {
-    width: 50px;
-    height: 50px;
   }
 }
 @media (forced-colors: active) {

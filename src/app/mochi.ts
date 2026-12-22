@@ -3,7 +3,6 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  NgZone,
   afterNextRender,
   computed,
   effect,
@@ -34,7 +33,6 @@ export class Mochi {
   private readonly injector = inject(Injector);
   private readonly panel =
     viewChild.required<ElementRef<HTMLDialogElement>>('panel');
-  readonly hint = signal(false);
   readonly sound = signal(true);
   readonly choice = signal<Choice | null>(null);
   readonly query = signal('');
@@ -43,7 +41,6 @@ export class Mochi {
   readonly done = signal(false);
   readonly copied = signal(false);
   private audio?: AudioContext;
-  private engaged = false;
   readonly options = computed(() => ({
     recent: this.t(
       'Show my most recent itinerary',
@@ -81,26 +78,7 @@ export class Mochi {
     });
   });
   constructor() {
-    let timeout: number | undefined;
-    const greet = () => {
-      if (
-        this.engaged ||
-        document.hidden ||
-        document.querySelector('dialog[open],input:focus,textarea:focus')
-      )
-        return;
-      this.hint.set(true);
-      timeout = window.setTimeout(() => this.hint.set(false), 4500);
-    };
-    const zone = inject(NgZone);
-    const first = zone.runOutsideAngular(() => window.setTimeout(greet, 6000));
-    const repeat = zone.runOutsideAngular(() =>
-      window.setInterval(greet, 120000),
-    );
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(first);
-      clearTimeout(timeout);
-      clearInterval(repeat);
       void this.audio?.close();
     });
     const uid = computed(() => this.session.user()?.uid);
@@ -149,8 +127,6 @@ export class Mochi {
     this.copied.set(false);
   }
   open() {
-    this.engaged = true;
-    this.hint.set(false);
     this.reset();
     this.panel().nativeElement.showModal();
     this.chime(true);
