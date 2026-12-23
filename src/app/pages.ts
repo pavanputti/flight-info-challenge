@@ -22,6 +22,7 @@ import { Language } from './language';
       max-width: 460px;
     }
     .hero h1 {
+      overflow-wrap: anywhere;
       font-size: clamp(44px, 5.4vw, 78px);
       letter-spacing: -0.045em;
     }

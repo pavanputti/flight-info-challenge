@@ -1,7 +1,11 @@
 @if(page===''){
 <section class="hero">
   <div>
-    <h1>{{t('Plan your arrival','Prepara tu llegada')}}</h1>
+    @if (session.user(); as guest) {
+      <h1>{{guest.displayName ? t('Welcome, ', 'Hola, ') + guest.displayName + '!' : t('Welcome to Cala!', '¡Te damos la bienvenida a Cala!')}}</h1>
+    } @else {
+      <h1>{{t('Plan your arrival','Prepara tu llegada')}}</h1>
+    }
     <p>
       {{t('Share your flight details so the resort knows when to expect
       you.','Comparte los datos de tu vuelo para que el hotel sepa cuándo

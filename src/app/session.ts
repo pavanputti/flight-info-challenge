@@ -71,7 +71,7 @@ export class Session {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     this.update((await signInWithPopup(await this.auth(), provider)).user);
-    await this.router.navigateByUrl('/flight', { replaceUrl: true });
+    await this.router.navigateByUrl('/', { replaceUrl: true });
   }
 
   async login(email: string, password: string) {
@@ -84,7 +84,7 @@ export class Session {
         )
       ).user,
     );
-    await this.router.navigateByUrl('/flight', { replaceUrl: true });
+    await this.router.navigateByUrl('/', { replaceUrl: true });
   }
   async authenticated() {
     try {
