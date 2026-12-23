@@ -362,6 +362,7 @@ describe('Guest arrivals', () => {
     flight.c.arrivalTime.setValue('19:32');
     fixture.detectChanges();
     const pending = flight.submit();
+    await Promise.resolve();
     const req = http.expectOne((r) => r.method === 'POST');
     expect(req.request.body.arrivalTime).toBe('19:32');
     req.flush(true);
