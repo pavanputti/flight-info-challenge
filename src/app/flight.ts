@@ -200,11 +200,16 @@ export class Flight {
   }
   message(key: (typeof this.requiredFields)[number]) {
     const field = this.c[key];
-    const symbol = field.getError('symbol');
-    if (symbol)
+    const symbols: string[] | null = field.getError('symbol');
+    if (symbols && symbols.length > 1)
       return this.t(
-        'Remove the unsupported character “' + symbol + '”.',
-        'Quita el carácter no permitido «' + symbol + '».',
+        'Remove the unsupported characters ' + symbols.join(', ') + '.',
+        'Quita los caracteres no permitidos ' + symbols.join(', ') + '.',
+      );
+    if (symbols)
+      return this.t(
+        'Remove the unsupported character “' + symbols[0] + '”.',
+        'Quita el carácter no permitido «' + symbols[0] + '».',
       );
     switch (key) {
       case 'airline':
@@ -214,6 +219,11 @@ export class Flight {
           return this.t(
             'Airline name is required.',
             'El nombre de la aerolínea es obligatorio.',
+          );
+        if (field.hasError('symbolsOnly'))
+          return this.t(
+            'Airline name cannot contain only special characters.',
+            'El nombre de la aerolínea no puede contener solo caracteres especiales.',
           );
         if (field.hasError('leadingSymbol'))
           return this.t(
@@ -229,6 +239,16 @@ export class Flight {
           return this.t(
             'Flight number is required.',
             'El número de vuelo es obligatorio.',
+          );
+        if (field.hasError('symbolsOnly'))
+          return this.t(
+            'Enter a valid flight number, such as DL 204.',
+            'Ingresa un número de vuelo válido, como DL 204.',
+          );
+        if (field.hasError('hyphens'))
+          return this.t(
+            'Use only one hyphen between the airline code and flight number.',
+            'Usa un solo guion entre el código de la aerolínea y el número de vuelo.',
           );
         if (field.hasError('incomplete'))
           return this.t(

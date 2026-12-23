@@ -23,6 +23,8 @@ describe('Airline names', () => {
   it.each([
     ['', 'required'],
     ['  ', 'required'],
+    ['!@#@!@#$#@', 'symbolsOnly'],
+    ['---', 'symbolsOnly'],
     ['#a', 'leadingSymbol'],
     [' @Delta', 'leadingSymbol'],
     ['-Jet', 'leadingSymbol'],
@@ -51,18 +53,35 @@ describe('Flight numbers', () => {
   it.each([
     ['', 'required'],
     ['  ', 'required'],
+    ['!@#@!@#$#@', 'symbolsOnly'],
+    ['---', 'symbolsOnly'],
     ['DL', 'incomplete'],
     ['B6', 'incomplete'],
     ['DL 12345', 'tooManyDigits'],
     ['DL12345', 'tooManyDigits'],
     ['123456', 'tooManyDigits'],
-    ['DL--204', 'format'],
+    ['DL--204', 'hyphens'],
     ['DL 12 34', 'format'],
     ['#DL204', 'symbol'],
     ['@123', 'symbol'],
     ['DL@204', 'symbol'],
   ])('explains %s', (value, reason) => {
     expect(flightNumber(new FormControl(value))).toHaveProperty(reason);
+  });
+});
+describe('Unsupported characters', () => {
+  it('keeps each unsupported character once in input order', () => {
+    expect(airlineName(new FormControl('A&B@#$@Air'))).toEqual({
+      symbol: ['@', '#', '$'],
+    });
+    expect(flightNumber(new FormControl('DL@#$@204'))).toEqual({
+      symbol: ['@', '#', '$'],
+    });
+  });
+  it('keeps repeated symbols singular', () => {
+    expect(airlineName(new FormControl('Delta!!!Air'))).toEqual({
+      symbol: ['!'],
+    });
   });
 });
 describe('Arrival dates', () => {

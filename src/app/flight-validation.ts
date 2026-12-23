@@ -5,9 +5,10 @@ export function airlineName({
 }: AbstractControl): ValidationErrors | null {
   const name = value.trim();
   if (!name) return { required: true };
+  if (!/[\p{L}\p{N}]/u.test(name)) return { symbolsOnly: true };
   if (!/^[\p{L}\p{N}]/u.test(name)) return { leadingSymbol: true };
-  const symbol = name.match(/[^\p{L}\p{M}\p{N} .&'’‐‑-]/u);
-  if (symbol) return { symbol: symbol[0] };
+  const symbol = name.match(/[^\p{L}\p{M}\p{N} .&'’‐‑-]/gu);
+  if (symbol) return { symbol: [...new Set(symbol)] };
   return /\p{L}/u.test(name) ? null : { noLetters: true };
 }
 
@@ -16,8 +17,10 @@ export function flightNumber({
 }: AbstractControl): ValidationErrors | null {
   const number = value.trim();
   if (!number) return { required: true };
-  const symbol = number.match(/[^a-z0-9 -]/iu);
-  if (symbol) return { symbol: symbol[0] };
+  if (!/[\p{L}\p{N}]/u.test(number)) return { symbolsOnly: true };
+  const symbol = number.match(/[^a-z0-9 -]/giu);
+  if (symbol) return { symbol: [...new Set(symbol)] };
+  if (/-.*-/.test(number)) return { hyphens: true };
   // Two-character carriers may include a digit (B6, 6E). Three-letter codes are alphabetic.
   const prefix = /^(?:[a-z]{3}|[a-z][a-z0-9]|\d[a-z]) *(?:- *)?/i;
   if (/^\d{1,4}[a-z]?$/i.test(number)) return null;

@@ -146,7 +146,15 @@ describe('Guest arrivals', () => {
     expect(host.querySelector('#airline-error')?.textContent).toContain(
       'cannot start',
     );
-    enter(name, 'Delta@Air');
+    enter(name, '!@#@!@#$#@');
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'only special characters',
+    );
+    enter(name, 'Delta@#$@Air');
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'Remove the unsupported characters @, #, $.',
+    );
+    enter(name, 'Delta@@@Air');
     expect(host.querySelector('#airline-error')?.textContent).toContain('“@”');
     enter(name, '9 Air');
     expect(host.querySelector('#airline-error')).toBeNull();
@@ -159,6 +167,18 @@ describe('Guest arrivals', () => {
       'digits',
     );
     number.focus();
+    enter(number, '!@#@!@#$#@');
+    expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
+      'Enter a valid flight number',
+    );
+    enter(number, 'DL@#$@204');
+    expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
+      'Remove the unsupported characters @, #, $.',
+    );
+    enter(number, 'DL--204');
+    expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
+      'only one hyphen',
+    );
     enter(number, 'DL#');
     expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
       '“#”',
