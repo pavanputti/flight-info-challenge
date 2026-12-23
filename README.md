@@ -10,7 +10,7 @@ Run `npm run test:jest` to check Cancel navigation and unsaved edits in jsdom.
 Run `npm test -- --watch=false --browsers=ChromeHeadless` with Chrome installed.
 Run `npm run build` to produce the Firebase Hosting bundle.
 
-Photography by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
+Original coastal photo (`cala.jpg`) by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
 
 Homepage video adapted from [this beach drone clip posted by EVO on Pinterest](https://www.pinterest.com/pin/986710599613688485/).
 

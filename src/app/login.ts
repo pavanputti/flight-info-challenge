@@ -7,7 +7,7 @@ import { Session } from './session';
   selector: 'app-login',
   template: `
     <div class="welcome">
-      <div class="coast" aria-hidden="true"></div>
+      <div class="poolside" aria-hidden="true"></div>
       <section>
         <h1>{{ t('Welcome to Cala', 'Te damos la bienvenida a Cala') }}</h1>
         <p>
@@ -92,8 +92,8 @@ import { Session } from './session';
       background: white;
       align-items: center;
     }
-    .coast {
-      background: url('/cala.jpg') 16% center/cover;
+    .poolside {
+      background: url('/poolside.webp') center 54% / cover;
       min-height: clamp(520px, 70vh, 800px);
       align-self: stretch;
     }
@@ -142,9 +142,10 @@ import { Session } from './session';
       .welcome {
         display: block;
       }
-      .coast {
+      .poolside {
         min-height: 190px;
-        background-position: center 82%;
+        aspect-ratio: 2.2;
+        background-position: center 55%;
       }
     }
   `,
