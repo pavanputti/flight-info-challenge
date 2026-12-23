@@ -4,6 +4,32 @@
 
 Cala lets resort guests share the last flight of their trip. Guests can enter the details themselves or import a confirmation, check the arrival information, and send it to the resort. The app uses Angular 19, TypeScript, Firebase Authentication, and Firebase Hosting.
 
+## Desktop and mobile views
+
+| Desktop · 1440 px | Mobile · 390 px |
+| --- | --- |
+| [<img src="docs/screenshots/home-desktop.png" width="650" alt="Cala homepage with the welcome banner and Add itinerary button">](docs/screenshots/home-desktop.png) | [<img src="docs/screenshots/home-mobile.png" width="180" alt="Cala homepage with stacked navigation and a portrait beach banner">](docs/screenshots/home-mobile.png) |
+
+<details>
+<summary>Add itinerary · Compare the two-column form with the mobile layout</summary>
+
+| Desktop · 1440 px | Mobile · 390 px |
+| --- | --- |
+| [<img src="docs/screenshots/form-desktop.png" width="650" alt="Flight confirmation upload and paired fields for flight details and arrival time">](docs/screenshots/form-desktop.png) | [<img src="docs/screenshots/form-mobile.png" width="180" alt="Single-column form with upload, guest counter and submission controls">](docs/screenshots/form-mobile.png) |
+
+</details>
+
+<details>
+<summary>Itineraries · Compare the sortable table with mobile flight cards</summary>
+
+| Desktop · 1440 px | Mobile · 390 px |
+| --- | --- |
+| [<img src="docs/screenshots/trips-desktop.png" width="650" alt="Three sample flights in a sortable table with edit and delete actions">](docs/screenshots/trips-desktop.png) | [<img src="docs/screenshots/trips-mobile.png" width="180" alt="The same flights in cards with a sort menu and individual actions">](docs/screenshots/trips-mobile.png) |
+
+</details>
+
+Select a screenshot to view it at full size. These Chrome captures use fictional flights and a local test account.
+
 ## Try the guest experience
 
 1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Cala redirects you to sign-in.
