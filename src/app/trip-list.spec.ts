@@ -137,7 +137,12 @@ describe('Itinerary management', () => {
     await audit();
     const editor = await harness.navigateByUrl(path + '/edit', Flight);
     expect(editor.form.getRawValue()).toEqual(trip);
-    editor.adjustTime(-5);
+    const time =
+      harness.routeNativeElement!.querySelector<HTMLInputElement>(
+        '#arrivalTime',
+      )!;
+    time.value = '12:57';
+    time.dispatchEvent(new Event('input'));
     expect(editor.c.arrivalTime.value).toBe('12:57');
     editor.c.comments.setValue('Changed');
     await audit();

@@ -299,58 +299,10 @@
                 >{{ t('Arrival time', 'Hora de llegada') }}
                 <span class="star" aria-hidden="true">*</span></label
               >
-              <input
-                id="arrivalTime"
-                type="time"
-                formControlName="arrivalTime"
-                required
-                [attr.aria-invalid]="showError('arrivalTime') ? 'true' : null"
-                [attr.aria-describedby]="
-                  showError('arrivalTime')
-                    ? 'arrival-hint arrivalTime-error'
-                    : 'arrival-hint'
-                "
+              <app-time-picker
+                [control]="c.arrivalTime"
+                [invalid]="showError('arrivalTime')"
               />
-              <div class="time-tools">
-                @for (step of [60, 1]; track step) {
-                  <div>
-                    <button
-                      type="button"
-                      [disabled]="!canAdjustTime(-step)"
-                      (click)="adjustTime(-step)"
-                      [attr.aria-label]="
-                        step === 60
-                          ? t('Subtract one hour', 'Restar una hora')
-                          : t('Subtract one minute', 'Restar un minuto')
-                      "
-                    >
-                      ↓
-                    </button>
-                    <span>{{ step === 60 ? t('Hour', 'Hora') : 'Min' }}</span>
-                    <button
-                      type="button"
-                      [disabled]="!canAdjustTime(step)"
-                      (click)="adjustTime(step)"
-                      [attr.aria-label]="
-                        step === 60
-                          ? t('Add one hour', 'Sumar una hora')
-                          : t('Add one minute', 'Sumar un minuto')
-                      "
-                    >
-                      ↑
-                    </button>
-                  </div>
-                }
-              </div>
-              <output class="time-preview" for="arrivalTime">{{
-                c.arrivalTime.valid
-                  ? lang.time(c.arrivalTime.value)
-                  : t(
-                      'Arrows
-            start from noon.',
-                      'Las flechas parten del mediodía.'
-                    )
-              }}</output>
               @if (showError('arrivalTime')) {
                 <div role="alert" class="error" id="arrivalTime-error">
                   {{ message('arrivalTime') }}

@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  margin-top: 6px;
+}
+.field {
+  position: relative;
+}
+input {
+  margin: 0;
+  padding-right: 48px;
+  height: 50px;
+  border-color: #697d78;
+}
+input[aria-invalid='true'] {
+  border-color: #9b2c18;
+}
+input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+button {
+  background: white;
+  border-radius: 6px;
+}
+.clock {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+dialog {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  width: min(272px, 100vw - 12px);
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  border: 1px solid #98a8a4;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #082e2933;
+}
+dialog::backdrop {
+  background: transparent;
+}
+.picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+.column {
+  display: grid;
+  gap: 4px;
+}
+.column button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.column svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.up,
+.down {
+  background: #edf4ef;
+}
+[role='listbox'] {
+  position: relative;
+  height: clamp(88px, 100dvh - 200px, 220px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+button:hover {
+  background: #d7e8e2;
+}
+.actions {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #dbe5e2;
+  padding-top: 8px;
+}
+.actions button {
+  padding-inline: 16px;
+  font-weight: 600;
+}
+.apply,
+[aria-selected='true'] {
+  background: #174e43;
+  color: white;
+  font-weight: 600;
+}
+.apply:hover,
+[aria-selected='true']:hover {
+  background: #0d3a32;
+}
+button:focus-visible {
+  outline-offset: -3px;
+}
+[aria-selected='true']:focus-visible,
+.apply:focus-visible {
+  outline-color: white;
+  outline-offset: -5px;
+}

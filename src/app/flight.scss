@@ -194,37 +194,6 @@ input[aria-invalid='true'],
     border: 1px solid ButtonText;
   }
 }
-.time-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.time-tools > div {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 6px;
-  background: #edf4ef;
-  font-size: 14px;
-  font-weight: 600;
-}
-.time-tools button {
-  min-width: 40px;
-  background: transparent;
-  border-radius: 6px;
-  font-size: 20px;
-}
-.time-tools button:enabled:hover {
-  background: #d5e7df;
-}
-.time-preview {
-  display: block;
-  margin-top: 5px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
 article > a + h1 {
   margin-top: 22px;
 }

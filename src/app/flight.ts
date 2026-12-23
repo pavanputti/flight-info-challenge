@@ -1,3 +1,4 @@
+import { TimePicker } from './time-picker';
 import { airlineName, flightNumber, arrivalDate } from './flight-validation';
 import { FlightImport } from './flight-import';
 import type { Extracted } from './confirmation';
@@ -33,7 +34,7 @@ import { Session } from './session';
 
 @Component({
   selector: 'app-flight',
-  imports: [FlightImport, ReactiveFormsModule, RouterLink, UpperCasePipe],
+  imports: [TimePicker, FlightImport, ReactiveFormsModule, RouterLink, UpperCasePipe],
   templateUrl: './flight.html',
   styleUrl: './flight.scss',
 })
@@ -353,25 +354,6 @@ export class Flight {
           this.resetForm();
         }
       });
-  }
-  canAdjustTime(delta: number) {
-    if (!this.c.arrivalTime.value) return true;
-    const [hours, minutes] = this.c.arrivalTime.value.split(':').map(Number);
-    const next = hours * 60 + minutes + delta;
-    return this.c.arrivalTime.valid && next >= 0 && next < 1440;
-  }
-  adjustTime(delta: number) {
-    if (!this.canAdjustTime(delta)) return;
-    const [hours, minutes] = (this.c.arrivalTime.value || '12:00')
-      .split(':')
-      .map(Number);
-    const next = hours * 60 + minutes + delta;
-    this.c.arrivalTime.markAsDirty();
-    this.c.arrivalTime.setValue(
-      [Math.floor(next / 60), next % 60]
-        .map((n) => String(n).padStart(2, '0'))
-        .join(':'),
-    );
   }
   changeGuests(delta: number) {
     this.c.numOfGuests.setValue(

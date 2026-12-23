@@ -340,22 +340,61 @@ describe('Guest arrivals', () => {
     http.expectNone((req) => req.method === 'POST');
   });
 
-  it('adjusts hours and minutes without rolling into a different day', () => {
-    flight.c.arrivalTime.setValue('');
+  it('keeps all six arrows inside the time picker and applies only on Done', () => {
+    flight.c.arrivalTime.setValue('15:31');
     fixture.detectChanges();
-    const arrows = fixture.nativeElement.querySelectorAll('.time-tools button');
-    arrows[1].click();
-    arrows[3].click();
-    expect(flight.c.arrivalTime.value).toBe('13:01');
-    arrows[0].click();
-    arrows[2].click();
-    expect(flight.c.arrivalTime.value).toBe('12:00');
-    flight.c.arrivalTime.setValue('23:59');
+    const host: HTMLElement = fixture.nativeElement;
+    const clock = host.querySelector<HTMLButtonElement>('.clock')!;
+    const panel = host.querySelector<HTMLDialogElement>(
+      'app-time-picker dialog',
+    )!;
+    expect(panel.open).toBeFalse();
+    expect(host.querySelector('.time-tools')).toBeNull();
+    clock.click();
     fixture.detectChanges();
-    expect(arrows[3].disabled).toBeTrue();
-    flight.c.arrivalTime.setValue('00:00');
+    expect(panel.open).toBeTrue();
+    expect(
+      Array.from(panel.querySelectorAll('[aria-selected=true]'), (el) =>
+        el.textContent?.trim(),
+      ),
+    ).toEqual(['03', '31', 'PM']);
+    const columns = panel.querySelectorAll('.column');
+    expect(columns.length).toBe(3);
+    columns.forEach((column) => {
+      const list = column
+        .querySelector('[role=listbox]')!
+        .getBoundingClientRect();
+      expect(
+        column.querySelector('.up')!.getBoundingClientRect().bottom,
+      ).toBeLessThanOrEqual(list.top);
+      expect(
+        column.querySelector('.down')!.getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(list.bottom);
+    });
+    columns[0].querySelector<HTMLButtonElement>('.up')!.click();
+    columns[1].querySelector<HTMLButtonElement>('.down')!.click();
+    columns[2].querySelector<HTMLButtonElement>('.down')!.click();
+    expect(flight.c.arrivalTime.value).toBe('15:31');
+    panel.querySelector<HTMLButtonElement>('.apply')!.click();
+    expect(flight.c.arrivalTime.value).toBe('02:32');
+    expect(panel.open).toBeFalse();
+    clock.click();
+    columns[0].querySelector<HTMLButtonElement>('.down')!.click();
+    panel.querySelector<HTMLButtonElement>('.actions button')!.click();
+    expect(flight.c.arrivalTime.value).toBe('02:32');
+  });
+
+  it('switches midnight to noon without changing the minute or date', () => {
+    flight.c.arrivalTime.setValue('00:59');
     fixture.detectChanges();
-    expect(arrows[2].disabled).toBeTrue();
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLButtonElement>('.clock')!.click();
+    fixture.detectChanges();
+    const lists = host.querySelectorAll('[role=listbox]');
+    lists[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    host.querySelector<HTMLButtonElement>('app-time-picker .apply')!.click();
+    expect(flight.c.arrivalTime.value).toBe('12:59');
+    expect(flight.c.arrivalDate.value).toBe(trip.arrivalDate);
   });
 
   it('shows evening arrivals with PM while preserving the submitted time', async () => {
