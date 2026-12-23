@@ -123,6 +123,50 @@ describe('Guest arrivals', () => {
     expect(el.querySelector('#arrivalDate-error')).toBeTruthy();
   });
 
+  it('distinguishes empty, invalid and unfinished input before submission', () => {
+    flight.form.reset();
+    fixture.detectChanges();
+    flight.chooseAirline('other');
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const name = host.querySelector<HTMLInputElement>('#custom-airline')!;
+    const number = host.querySelector<HTMLInputElement>('#flightNumber')!;
+    const enter = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    name.focus();
+    name.blur();
+    fixture.detectChanges();
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'Airline name is required',
+    );
+    enter(name, '#a');
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'cannot start',
+    );
+    enter(name, 'Delta@Air');
+    expect(host.querySelector('#airline-error')?.textContent).toContain('“@”');
+    enter(name, '9 Air');
+    expect(host.querySelector('#airline-error')).toBeNull();
+    number.focus();
+    enter(number, 'DL');
+    expect(host.querySelector('#flightNumber-error')).toBeNull();
+    number.blur();
+    fixture.detectChanges();
+    expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
+      'digits',
+    );
+    number.focus();
+    enter(number, 'DL#');
+    expect(host.querySelector('#flightNumber-error')?.textContent).toContain(
+      '“#”',
+    );
+    enter(number, 'DL 204');
+    expect(host.querySelector('#flightNumber-error')).toBeNull();
+  });
+
   it('allows a custom airline and changes guest count only with buttons', async () => {
     flight.form.reset();
     fixture.detectChanges();
@@ -205,15 +249,19 @@ describe('Guest arrivals', () => {
     host.querySelector<HTMLButtonElement>('button.clear')!.click();
     fixture.detectChanges();
     expect(flight.form.getRawValue()).toEqual({
-      airline: '', flightNumber: '', arrivalDate: '', arrivalTime: '',
-      numOfGuests: 1, comments: '',
+      airline: '',
+      flightNumber: '',
+      arrivalDate: '',
+      arrivalTime: '',
+      numOfGuests: 1,
+      comments: '',
     });
     expect(flight.form.pristine).toBeTrue();
     expect(flight.form.untouched).toBeTrue();
     expect(flight.beforeImport).toBeUndefined();
     expect(host.querySelector('#issues, .review, .error')).toBeNull();
     expect(flight.trips.list().length).toBe(1);
-    http.expectNone(r => r.method === 'POST');
+    http.expectNone((r) => r.method === 'POST');
   });
 
   it('starts a clean form after confirmation without losing history', async () => {

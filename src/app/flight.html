@@ -217,6 +217,7 @@
                 >
                 <input
                   id="custom-airline"
+                  (input)="keepCustomAirline()"
                   required
                   formControlName="airline"
                   [attr.aria-invalid]="showError('airline') || null"
@@ -238,6 +239,8 @@
               >
               <input
                 id="flightNumber"
+                (focus)="activeFlightNumber = true"
+                (blur)="activeFlightNumber = false"
                 formControlName="flightNumber"
                 [placeholder]="t('e.g. DL 204', 'Ej. DL 204')"
                 autocapitalize="characters"

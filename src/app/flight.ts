@@ -1,3 +1,4 @@
+import { airlineName, flightNumber, arrivalDate } from './flight-validation';
 import { FlightImport } from './flight-import';
 import type { Extracted } from './confirmation';
 import { Title } from '@angular/platform-browser';
@@ -94,23 +95,31 @@ export class Flight {
     const name = this.c.airline.value;
     return this.custom || (!!name && !this.airlines.includes(name));
   }
+  keepCustomAirline() {
+    this.custom = true;
+  }
   chooseAirline(value: string) {
     this.custom = value === 'other';
     this.c.airline.setValue(this.custom ? '' : value);
     if (this.custom) {
       this.c.airline.markAsPristine();
+      this.c.airline.markAsUntouched();
       this.focusAfterRender('custom-airline');
     } else this.c.airline.markAsDirty();
   }
   showError(key: (typeof this.requiredFields)[number]) {
     const control = this.c[key];
+    if (!control.invalid) return false;
+    if (this.attempted()) return true;
+    if (control.hasError('incomplete') && this.activeFlightNumber) return false;
     return (
-      control.invalid &&
-      (this.attempted() ||
-        control.dirty ||
-        (key === 'arrivalDate' && !!control.value))
+      control.dirty ||
+      (control.touched && (key !== 'airline' || this.customAirline)) ||
+      (!!control.value &&
+        (key === 'arrivalDate' || !!this.beforeImport || !!this.editId))
     );
   }
+  activeFlightNumber = false;
 
   private readonly importer = viewChild(FlightImport);
   readonly reading = signal(false);
@@ -142,24 +151,13 @@ export class Flight {
   readonly error = signal('');
   readonly receipt = signal<FlightInfoPayload | null>(null);
   readonly form = inject(NonNullableFormBuilder).group({
-    airline: ['', [Validators.required, Validators.pattern(/\p{L}/u)]],
-    flightNumber: [
-      '',
-      [
-        Validators.required,
-        Validators.pattern(/^\s*(?:[a-z0-9]{2,3}\s*-?\s*)?\d{1,4}[a-z]?\s*$/i),
-      ],
-    ],
+    airline: ['', [Validators.required, airlineName]],
+    flightNumber: ['', [Validators.required, flightNumber]],
     arrivalDate: [
       '',
       [
         Validators.required,
-        (c: AbstractControl) => {
-          // Native date inputs return calendar dates without a time zone.
-          return /^\d{4}-\d{2}-\d{2}$/.test(c.value) && c.value >= this.today()
-            ? null
-            : { date: true };
-        },
+        (c: AbstractControl) => arrivalDate(c.value, this.today()),
       ],
     ],
     arrivalTime: [
@@ -201,30 +199,75 @@ export class Flight {
     );
   }
   message(key: (typeof this.requiredFields)[number]) {
+    const field = this.c[key];
+    const symbol = field.getError('symbol');
+    if (symbol)
+      return this.t(
+        'Remove the unsupported character “' + symbol + '”.',
+        'Quita el carácter no permitido «' + symbol + '».',
+      );
     switch (key) {
       case 'airline':
         if (!this.customAirline)
           return this.t('Select an airline.', 'Selecciona una aerolínea.');
+        if (field.hasError('required'))
+          return this.t(
+            'Airline name is required.',
+            'El nombre de la aerolínea es obligatorio.',
+          );
+        if (field.hasError('leadingSymbol'))
+          return this.t(
+            'Airline name cannot start with a special character.',
+            'El nombre de la aerolínea no puede empezar con un carácter especial.',
+          );
         return this.t(
-          'Enter an airline name with at least one letter.',
-          'Escribe una aerolínea con al menos una letra.',
+          'Include a letter in the airline name. Numbers alone are not enough.',
+          'Incluye una letra en el nombre de la aerolínea. No basta con números.',
         );
       case 'flightNumber':
+        if (field.hasError('required'))
+          return this.t(
+            'Flight number is required.',
+            'El número de vuelo es obligatorio.',
+          );
+        if (field.hasError('incomplete'))
+          return this.t(
+            'Add the flight digits, for example DL 204.',
+            'Añade los dígitos del vuelo, por ejemplo DL 204.',
+          );
+        if (field.hasError('tooManyDigits'))
+          return this.t(
+            'Use one to four flight digits, for example 204 or DL 204.',
+            'Usa de uno a cuatro dígitos, por ejemplo 204 o DL 204.',
+          );
         return this.t(
-          'Enter a flight number, such as DL 204.',
-          'Indica un número de vuelo, por ejemplo DL 204.',
+          'Check the flight number. Try DL 204, DL-204 or 204.',
+          'Revisa el número de vuelo. Prueba DL 204, DL-204 o 204.',
         );
       case 'arrivalDate':
-        return this.c.arrivalDate.value
-          ? this.t(
-              'Arrival date cannot be in the past. Choose today or a later date.',
-              'La fecha de llegada no puede estar en el pasado. Elige hoy o una fecha posterior.',
-            )
-          : this.t('Enter your arrival date.', 'Indica la fecha de llegada.');
-      case 'arrivalTime':
+        if (field.hasError('past'))
+          return this.t(
+            'Arrival date cannot be in the past. Choose today or a later date.',
+            'La fecha de llegada no puede estar en el pasado. Elige hoy o una fecha posterior.',
+          );
+        if (field.hasError('calendar') || this.badInput(key))
+          return this.t(
+            'Enter a valid calendar date.',
+            'Escribe una fecha válida.',
+          );
         return this.t(
-          'Enter your local arrival time.',
-          'Indica la hora local de llegada.',
+          'Arrival date is required.',
+          'La fecha de llegada es obligatoria.',
+        );
+      case 'arrivalTime':
+        if (field.hasError('pattern') || this.badInput(key))
+          return this.t(
+            'Enter a valid arrival time.',
+            'Escribe una hora de llegada válida.',
+          );
+        return this.t(
+          'Arrival time is required.',
+          'La hora de llegada es obligatoria.',
         );
       case 'numOfGuests':
         return this.t(
@@ -232,6 +275,10 @@ export class Flight {
           'Indica un número entero de huéspedes, como mínimo uno.',
         );
     }
+  }
+  private badInput(id: string) {
+    return this.host.nativeElement.querySelector<HTMLInputElement>('#' + id)
+      ?.validity.badInput;
   }
   focus(id: string) {
     if (id === 'airline' && this.customAirline) id = 'custom-airline';
@@ -311,6 +358,8 @@ export class Flight {
     }
     this.attempted.set(false);
     const details = this.form.getRawValue();
+    details.airline = details.airline.trim();
+    details.flightNumber = details.flightNumber.trim().toUpperCase();
     this.busy.set(true);
     try {
       if (!(await this.session.authenticated())) {
