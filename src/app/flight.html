@@ -115,7 +115,11 @@
         </p>
       }
       @if (!editId) {
-        <app-flight-import [disabled]="busy()" (loading)="reading.set($event)" (prefill)="prefill($event)" />
+        <app-flight-import
+          [disabled]="busy()"
+          (loading)="reading.set($event)"
+          (prefill)="prefill($event)"
+        />
       }
       <p class="legend">
         <span class="star" aria-hidden="true">*</span>
@@ -174,40 +178,55 @@
                 >{{ t('Airline', 'Aerolínea') }}
                 <span class="star" aria-hidden="true">*</span></label
               >
-              <input
+              <select
                 id="airline"
-                formControlName="airline"
-                list="airlines"
-                [placeholder]="t('e.g. Delta Air Lines', 'Ej. Delta Air Lines')"
+                #picker
                 required
+                (change)="chooseAirline(picker.value)"
                 [attr.aria-invalid]="
-                  attempted() && c.airline.invalid ? 'true' : null
+                  (!customAirline && showError('airline')) || null
                 "
                 [attr.aria-describedby]="
-                  attempted() && c.airline.invalid ? 'airline-error' : null
+                  !customAirline && showError('airline')
+                    ? 'airline-error'
+                    : null
                 "
-              />
-              <datalist id="airlines">
-                @for (
-                  airline of [
-                    'Air Canada',
-                    'American Airlines',
-                    'British
-            Airways',
-                    'Delta Air Lines',
-                    'JetBlue',
-                    'Southwest Airlines',
-                    'United
-            Airlines',
-                    'WestJet',
-                  ];
-                  track airline
-                ) {
-                  <option [value]="airline"></option>
+              >
+                <option
+                  value=""
+                  [selected]="!customAirline && !c.airline.value"
+                >
+                  {{ t('Select an airline', 'Selecciona una aerolínea') }}
+                </option>
+                @for (name of airlines; track name) {
+                  <option
+                    [value]="name"
+                    [selected]="!customAirline && c.airline.value === name"
+                  >
+                    {{ name }}
+                  </option>
                 }
-              </datalist>
-              @if (attempted() && c.airline.invalid) {
-                <div class="error" id="airline-error">
+                <option value="other" [selected]="customAirline">
+                  {{ t('Other airline', 'Otra aerolínea') }}
+                </option>
+              </select>
+              @if (customAirline) {
+                <label for="custom-airline"
+                  >{{ t('Airline name', 'Nombre de la aerolínea') }}
+                  <span class="star" aria-hidden="true">*</span></label
+                >
+                <input
+                  id="custom-airline"
+                  required
+                  formControlName="airline"
+                  [attr.aria-invalid]="showError('airline') || null"
+                  [attr.aria-describedby]="
+                    showError('airline') ? 'airline-error' : null
+                  "
+                />
+              }
+              @if (showError('airline')) {
+                <div role="alert" class="error" id="airline-error">
                   {{ message('airline') }}
                 </div>
               }
@@ -223,17 +242,13 @@
                 [placeholder]="t('e.g. DL 204', 'Ej. DL 204')"
                 autocapitalize="characters"
                 required
-                [attr.aria-invalid]="
-                  attempted() && c.flightNumber.invalid ? 'true' : null
-                "
+                [attr.aria-invalid]="showError('flightNumber') ? 'true' : null"
                 [attr.aria-describedby]="
-                  attempted() && c.flightNumber.invalid
-                    ? 'flightNumber-error'
-                    : null
+                  showError('flightNumber') ? 'flightNumber-error' : null
                 "
               />
-              @if (attempted() && c.flightNumber.invalid) {
-                <div class="error" id="flightNumber-error">
+              @if (showError('flightNumber')) {
+                <div role="alert" class="error" id="flightNumber-error">
                   {{ message('flightNumber') }}
                 </div>
               }
@@ -263,17 +278,15 @@
                 type="date"
                 formControlName="arrivalDate"
                 required
-                [attr.aria-invalid]="
-                  attempted() && c.arrivalDate.invalid ? 'true' : null
-                "
+                [attr.aria-invalid]="showError('arrivalDate') ? 'true' : null"
                 [attr.aria-describedby]="
-                  attempted() && c.arrivalDate.invalid
+                  showError('arrivalDate')
                     ? 'arrival-hint arrivalDate-error'
                     : 'arrival-hint'
                 "
               />
-              @if (attempted() && c.arrivalDate.invalid) {
-                <div class="error" id="arrivalDate-error">
+              @if (showError('arrivalDate')) {
+                <div role="alert" class="error" id="arrivalDate-error">
                   {{ message('arrivalDate') }}
                 </div>
               }
@@ -288,11 +301,9 @@
                 type="time"
                 formControlName="arrivalTime"
                 required
-                [attr.aria-invalid]="
-                  attempted() && c.arrivalTime.invalid ? 'true' : null
-                "
+                [attr.aria-invalid]="showError('arrivalTime') ? 'true' : null"
                 [attr.aria-describedby]="
-                  attempted() && c.arrivalTime.invalid
+                  showError('arrivalTime')
                     ? 'arrival-hint arrivalTime-error'
                     : 'arrival-hint'
                 "
@@ -305,7 +316,10 @@
                   "
                   (click)="adjustTime(-5)"
                   [attr.aria-label]="
-                    t('−5 min, subtract five minutes', '−5 min, restar cinco minutos')
+                    t(
+                      '−5 min, subtract five minutes',
+                      '−5 min, restar cinco minutos'
+                    )
                   "
                 >
                   −5 min
@@ -319,13 +333,15 @@
                     c.arrivalTime.invalid || c.arrivalTime.value > '23:54'
                   "
                   (click)="adjustTime(5)"
-                  [attr.aria-label]="t('+5 min, add five minutes', '+5 min, sumar cinco minutos')"
+                  [attr.aria-label]="
+                    t('+5 min, add five minutes', '+5 min, sumar cinco minutos')
+                  "
                 >
                   +5 min
                 </button>
               </div>
-              @if (attempted() && c.arrivalTime.invalid) {
-                <div class="error" id="arrivalTime-error">
+              @if (showError('arrivalTime')) {
+                <div role="alert" class="error" id="arrivalTime-error">
                   {{ message('arrivalTime') }}
                 </div>
               }
@@ -350,21 +366,13 @@
               >
                 −
               </button>
-              <input
+              <output
                 id="numOfGuests"
-                type="number"
-                formControlName="numOfGuests"
-                min="1"
-                required
-                [attr.aria-invalid]="
-                  attempted() && c.numOfGuests.invalid ? 'true' : null
-                "
-                [attr.aria-describedby]="
-                  attempted() && c.numOfGuests.invalid
-                    ? 'guest-hint numOfGuests-error'
-                    : 'guest-hint'
-                "
-              />
+                tabindex="-1"
+                aria-live="polite"
+                aria-describedby="guest-hint"
+                >{{ c.numOfGuests.value }}</output
+              >
               <button
                 [attr.aria-label]="t('Add guest', 'Añadir huésped')"
                 type="button"
@@ -374,8 +382,8 @@
               </button>
             </div>
           </div>
-          @if (attempted() && c.numOfGuests.invalid) {
-            <div class="error" id="numOfGuests-error">
+          @if (showError('numOfGuests')) {
+            <div role="alert" class="error" id="numOfGuests-error">
               {{ message('numOfGuests') }}
             </div>
           }
@@ -411,10 +419,10 @@
                     : beforeImport
                       ? t('Confirm and submit', 'Confirmar y enviar')
                       : t(
-                        'Submit flight details',
-                        'Enviar
+                          'Submit flight details',
+                          'Enviar
           datos del vuelo'
-                      )
+                        )
               }}
             </button>
           </div>

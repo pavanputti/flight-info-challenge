@@ -98,12 +98,74 @@ describe('Guest arrivals', () => {
       report.violations.map((v) => [v.id, ...v.nodes.map((n) => n.target)]),
     ).toEqual([]);
   }
-  it('waits for submission, then connects errors to the right fields', async () => {
+  it('shows field errors immediately and clears them when corrected', () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const type = (id: string, value: string) => {
+      const input = el.querySelector<HTMLInputElement>('#' + id)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    type('arrivalDate', '2000-01-01');
+    expect(el.querySelector('#arrivalDate-error')?.textContent).toContain(
+      'cannot be in the past',
+    );
+    type('arrivalDate', '2099-01-01');
+    expect(el.querySelector('#arrivalDate-error')).toBeNull();
+    type('flightNumber', 'DL???');
+    expect(el.querySelector('#flightNumber-error')).toBeTruthy();
+    type('flightNumber', 'DL 204');
+    expect(el.querySelector('#flightNumber-error')).toBeNull();
+    expect(el.querySelector('#issues')).toBeNull();
+    flight.prefill({ arrivalDate: '2000-01-01' });
+    fixture.detectChanges();
+    expect(el.querySelector('#arrivalDate-error')).toBeTruthy();
+  });
+
+  it('allows a custom airline and changes guest count only with buttons', async () => {
+    flight.form.reset();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const select = el.querySelector<HTMLSelectElement>('#airline')!;
+    const choose = (value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    choose('other');
+    const custom = el.querySelector<HTMLInputElement>('#custom-airline')!;
+    custom.value = 'Island Air';
+    custom.dispatchEvent(new Event('input'));
+    await audit();
+    expect(flight.c.airline.value).toBe('Island Air');
+    choose('United Airlines');
+    expect(el.querySelector('#custom-airline')).toBeNull();
+    expect(flight.c.airline.value).toBe('United Airlines');
+    expect(el.querySelector('input#numOfGuests')).toBeNull();
+    const buttons = el.querySelectorAll<HTMLButtonElement>('.step button');
+    expect(buttons[0].disabled).toBeTrue();
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(el.querySelector('output#numOfGuests')?.textContent?.trim()).toBe(
+      '2',
+    );
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(flight.c.numOfGuests.value).toBe(1);
+    flight.prefill({ airline: 'Air Canada' });
+    fixture.detectChanges();
+    expect(select.value).toBe('Air Canada');
+  });
+
+  it('keeps untouched fields clean and connects the submit summary to invalid fields', async () => {
     flight.form.reset();
     flight.c.airline.markAsTouched();
     await audit();
     const el = fixture.nativeElement;
-    expect(el.querySelectorAll('input[required]').length).toBe(5);
+    expect(
+      el.querySelectorAll('input[required], select[required]').length,
+    ).toBe(4);
     expect(el.querySelector('#issues')).toBeNull();
     expect(el.querySelector('[aria-invalid="true"]')).toBeNull();
     await flight.submit();

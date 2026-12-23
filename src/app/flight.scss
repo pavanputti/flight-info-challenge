@@ -36,8 +36,7 @@ p {
   margin-top: 24px;
   font-size: 14px;
 }
-.guests label,
-.step input {
+.guests label {
   margin: 0;
 }
 .step {
@@ -45,7 +44,7 @@ p {
   border-radius: 5px;
   gap: 0;
 }
-.step input,
+.step output,
 .step button {
   border: 0;
   background: white;
@@ -57,9 +56,7 @@ p {
 .step button {
   font-size: 22px;
 }
-.step input::-webkit-inner-spin-button {
-  appearance: none;
-}
+
 textarea {
   resize: vertical;
 }
@@ -170,10 +167,10 @@ input[aria-invalid='true'],
 .guests {
   flex-wrap: wrap;
 }
-.step input {
-  width: 62px;
-  min-height: 44px;
-  appearance: textfield;
+.step output {
+  min-width: 62px;
+  width: auto;
+  align-self: center;
 }
 .sr {
   position: absolute;
@@ -217,4 +214,22 @@ input[aria-invalid='true'],
 }
 article > a + h1 {
   margin-top: 22px;
+}
+
+.pair > div {
+  min-width: 0;
+}
+select {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #697d78;
+  border-radius: 5px;
+  font: inherit;
+  color: inherit;
+}
+[aria-invalid='true'] {
+  border-color: #9b2c18;
 }

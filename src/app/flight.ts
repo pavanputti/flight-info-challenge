@@ -31,12 +31,7 @@ import { Session } from './session';
 
 @Component({
   selector: 'app-flight',
-  imports: [
-    FlightImport,
-    ReactiveFormsModule,
-    RouterLink,
-    UpperCasePipe,
-  ],
+  imports: [FlightImport, ReactiveFormsModule, RouterLink, UpperCasePipe],
   templateUrl: './flight.html',
   styleUrl: './flight.scss',
 })
@@ -72,10 +67,55 @@ export class Flight {
     this.c.arrivalDate.updateValueAndValidity({ emitEvent: false });
   }
 
+  readonly airlines = [
+    'Aeroméxico',
+    'Air Canada',
+    'Air France',
+    'Air India',
+    'Alaska Airlines',
+    'American Airlines',
+    'British Airways',
+    'Delta Air Lines',
+    'Emirates',
+    'Frontier Airlines',
+    'Iberia',
+    'JetBlue',
+    'KLM',
+    'Lufthansa',
+    'Qatar Airways',
+    'Southwest Airlines',
+    'Spirit Airlines',
+    'United Airlines',
+    'WestJet',
+  ];
+  private custom = false;
+  get customAirline() {
+    const name = this.c.airline.value;
+    return this.custom || (!!name && !this.airlines.includes(name));
+  }
+  chooseAirline(value: string) {
+    this.custom = value === 'other';
+    this.c.airline.setValue(this.custom ? '' : value);
+    if (this.custom) {
+      this.c.airline.markAsPristine();
+      this.focusAfterRender('custom-airline');
+    } else this.c.airline.markAsDirty();
+  }
+  showError(key: (typeof this.requiredFields)[number]) {
+    const control = this.c[key];
+    return (
+      control.invalid &&
+      (this.attempted() ||
+        control.dirty ||
+        (key === 'arrivalDate' && !!control.value))
+    );
+  }
+
   readonly reading = signal(false);
   beforeImport?: ReturnType<Flight['form']['getRawValue']>;
   prefill(draft: Extracted | null) {
     this.attempted.set(false);
+    this.custom = false;
     if (draft) {
       this.beforeImport ??= this.form.getRawValue();
       this.form.patchValue({
@@ -161,9 +201,11 @@ export class Flight {
   message(key: (typeof this.requiredFields)[number]) {
     switch (key) {
       case 'airline':
+        if (!this.customAirline)
+          return this.t('Select an airline.', 'Selecciona una aerolínea.');
         return this.t(
-          'Enter the airline name.',
-          'Indica el nombre de la aerolínea.',
+          'Enter an airline name with at least one letter.',
+          'Escribe una aerolínea con al menos una letra.',
         );
       case 'flightNumber':
         return this.t(
@@ -173,8 +215,8 @@ export class Flight {
       case 'arrivalDate':
         return this.c.arrivalDate.value
           ? this.t(
-              'Choose today or a future arrival date.',
-              'Elige hoy o una fecha de llegada futura.',
+              'Arrival date cannot be in the past. Choose today or a later date.',
+              'La fecha de llegada no puede estar en el pasado. Elige hoy o una fecha posterior.',
             )
           : this.t('Enter your arrival date.', 'Indica la fecha de llegada.');
       case 'arrivalTime':
@@ -190,12 +232,14 @@ export class Flight {
     }
   }
   focus(id: string) {
+    if (id === 'airline' && this.customAirline) id = 'custom-airline';
     this.host.nativeElement.querySelector<HTMLElement>('#' + id)?.focus();
   }
   private focusAfterRender(id: string) {
     afterNextRender(() => this.focus(id), { injector: this.injector });
   }
   addAnother() {
+    this.custom = false;
     this.beforeImport = undefined;
     this.attempted.set(false);
     this.form.reset();
