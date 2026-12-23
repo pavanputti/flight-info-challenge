@@ -8,6 +8,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   selector: 'app-time-picker',
   host: {
     '(document:click)': 'dismissOutside($event)',
+    '(document:focusin)': 'dismissOutside($event)',
+    '(window:resize)': 'positionPanel()',
     '(keydown.escape)': 'close()',
   },
   imports: [ReactiveFormsModule],
@@ -44,6 +46,7 @@ export class TimePicker {
       this.close();
       return;
     }
+    this.positionPanel();
     panel.show();
     panel
       .querySelector<HTMLElement>('[role=spinbutton]')!
@@ -51,7 +54,17 @@ export class TimePicker {
     panel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  dismissOutside(event: MouseEvent) {
+  positionPanel() {
+    const panel = this.panel().nativeElement;
+    const field = panel.parentElement!.getBoundingClientRect();
+    const below =
+      (window.visualViewport?.height ?? window.innerHeight) - field.bottom;
+    // Pick a side before show() moves focus and potentially scrolls the page.
+    const height = panel.offsetHeight || 152;
+    panel.classList.toggle('above', below < height + 6 && field.top > below);
+  }
+
+  dismissOutside(event: Event) {
     const panel = this.panel().nativeElement;
     if (panel.open && !panel.parentElement!.contains(event.target as Node))
       panel.close();

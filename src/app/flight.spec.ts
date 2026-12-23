@@ -384,31 +384,56 @@ describe('Guest arrivals', () => {
     expect(flight.c.arrivalTime.value).toBe('02:32');
   });
 
-  it('keeps the compact picker between arrival time and guests at narrow and wide widths', () => {
+  it('anchors the time overlay without moving the guest controls', () => {
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     const clock = host.querySelector<HTMLButtonElement>('.clock')!;
     const panel = host.querySelector<HTMLDialogElement>(
       'app-time-picker dialog',
     )!;
-    clock.click();
-    fixture.detectChanges();
+    const time = host.querySelector('#arrivalTime')!;
+    const guests = host.querySelector('.guests')!;
+    const gap = () =>
+      guests.getBoundingClientRect().top - time.getBoundingClientRect().bottom;
     for (const width of [300, 620, 950]) {
       host.style.display = 'block';
       host.style.width = width + 'px';
-      const field = host.querySelector('#arrivalTime')!.getBoundingClientRect();
+      const before = gap();
+      clock.click();
+      fixture.detectChanges();
+      const field = time.getBoundingClientRect();
       const rect = panel.getBoundingClientRect();
-      expect(rect.top).toBeGreaterThanOrEqual(field.bottom);
-      expect(rect.top - field.bottom).toBeLessThan(10);
+      expect(panel.open).toBeTrue();
+      expect(gap()).toBeCloseTo(before, 1);
+      expect(rect.right).toBeCloseTo(field.right, 1);
+      expect(
+        Math.min(
+          Math.abs(rect.top - field.bottom),
+          Math.abs(field.top - rect.bottom),
+        ),
+      ).toBeCloseTo(6, 1);
       expect(rect.width).toBeLessThanOrEqual(field.width);
       expect(rect.height).toBeLessThan(170);
-      expect(rect.bottom).toBeLessThanOrEqual(
-        host.querySelector('.guests')!.getBoundingClientRect().top,
+      panel.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
+      expect(panel.open).toBeFalse();
     }
-    panel.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
+  });
+
+  it('flips above the field near the bottom and dismisses on outside click', () => {
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const field = host.querySelector<HTMLElement>('app-time-picker .field')!;
+    const panel = field.querySelector('dialog')!;
+    const bounds = spyOn(field, 'getBoundingClientRect');
+    bounds.and.returnValue(new DOMRect(0, window.innerHeight - 60, 240, 50));
+    field.querySelector<HTMLButtonElement>('.clock')!.click();
+    expect(panel.classList.contains('above')).toBeTrue();
+    bounds.and.returnValue(new DOMRect(0, 10, 240, 50));
+    window.dispatchEvent(new Event('resize'));
+    expect(panel.classList.contains('above')).toBeFalse();
+    host.querySelector<HTMLElement>('.guests')!.click();
     expect(panel.open).toBeFalse();
   });
 

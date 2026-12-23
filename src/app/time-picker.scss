@@ -30,13 +30,22 @@ button {
   place-items: center;
 }
 dialog {
-  position: static;
-  margin: 6px 0 0;
-  width: 100%;
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 6px) 0 auto auto;
+  margin: 0;
+  width: min(100%, 236px);
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+  background: white;
+  box-shadow: 0 5px 18px #082e2926;
   color: inherit;
   padding: 6px;
   border: 1px solid #bdcfc9;
   border-radius: 8px;
+}
+dialog.above {
+  inset: auto 0 calc(100% + 6px) auto;
 }
 .picker {
   display: grid;
