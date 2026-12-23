@@ -32,8 +32,17 @@ dialog {
   flex-shrink: 0;
   box-shadow: 0 3px 9px #103c3426;
 }
-.greeting {
+.greeting.timed,
+.launch:focus-visible .greeting {
   display: var(--greeting-display, block);
+}
+@media (hover: hover) {
+  .launch:hover .greeting {
+    display: var(--greeting-display, block);
+  }
+}
+.greeting {
+  display: none;
   position: relative;
   overflow-wrap: anywhere;
   box-shadow: 0 3px 14px #103c3426;

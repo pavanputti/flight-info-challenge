@@ -10,12 +10,16 @@
   (click)="open()"
   aria-haspopup="dialog"
 >
-  @if (greeting()) {
-    <span class="greeting"
-      ><strong>{{ t('Hi, I’m Mochi', 'Hola, soy Mochi') }}</strong
-      >{{ t('How can I help?', '¿En qué puedo ayudarte?') }}</span
-    >
-  }
+  <span class="greeting" [class.timed]="greeting()"
+    ><strong>{{ t('Hi, I’m Mochi', 'Hola, soy Mochi') }}</strong
+    >{{
+      t(
+        'How can I
+    help?',
+        '¿En qué puedo ayudarte?'
+      )
+    }}</span
+  >
   <svg viewBox="0 0 48 48" width="68" height="68" aria-hidden="true">
     <path
       fill="#fff5df"

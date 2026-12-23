@@ -102,7 +102,7 @@ export class Mochi {
             )
           ) {
             this.greeting.set(true);
-            hide = window.setTimeout(() => this.greeting.set(false), 5000);
+            hide = window.setTimeout(() => this.greeting.set(false), 15000);
           }
           show = window.setTimeout(greet, 60000);
         };
