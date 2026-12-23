@@ -154,12 +154,15 @@ export class FlightImport {
   ngOnDestroy() {
     this.job?.abort();
   }
-  manual() {
+  reset() {
     this.job?.abort();
     this.reading.set(false);
     this.loading.emit(false);
     this.error.set('');
     this.count.set(0);
+  }
+  manual() {
+    this.reset();
     this.prefill.emit(null);
   }
   private fileError(error: unknown): string {

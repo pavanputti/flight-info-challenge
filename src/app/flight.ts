@@ -13,6 +13,7 @@ import {
 import { AbstractControl } from '@angular/forms';
 import {
   Component,
+  viewChild,
   inject,
   signal,
   ElementRef,
@@ -111,6 +112,7 @@ export class Flight {
     );
   }
 
+  private readonly importer = viewChild(FlightImport);
   readonly reading = signal(false);
   beforeImport?: ReturnType<Flight['form']['getRawValue']>;
   prefill(draft: Extracted | null) {
@@ -238,7 +240,8 @@ export class Flight {
   private focusAfterRender(id: string) {
     afterNextRender(() => this.focus(id), { injector: this.injector });
   }
-  addAnother() {
+  resetForm() {
+    this.importer()?.reset();
     this.custom = false;
     this.beforeImport = undefined;
     this.attempted.set(false);
@@ -278,7 +281,7 @@ export class Flight {
           event.url === '/flight' &&
           this.receipt()
         ) {
-          this.addAnother();
+          this.resetForm();
         }
       });
   }

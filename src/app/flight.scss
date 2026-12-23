@@ -233,3 +233,17 @@ select {
 [aria-invalid='true'] {
   border-color: #9b2c18;
 }
+
+.actions .clear {
+  margin-right: auto;
+  padding-inline: 4px;
+}
+@media (max-width: 600px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+  .actions .clear {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

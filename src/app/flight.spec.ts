@@ -186,6 +186,36 @@ describe('Guest arrivals', () => {
     fixture.detectChanges();
     expect(el.querySelector('#issues')).toBeNull();
   });
+  it('clears the draft, import and errors without submitting or changing history', async () => {
+    flight.trips.record('guest1', trip);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['Flight AA 123'], 'sample.txt'));
+    const input = host.querySelector<HTMLInputElement>('input[type=file]')!;
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(flight.beforeImport).toBeDefined();
+    flight.c.comments.setValue('Draft');
+    await flight.submit();
+    fixture.detectChanges();
+    expect(host.querySelector('#issues')).toBeTruthy();
+    host.querySelector<HTMLButtonElement>('button.clear')!.click();
+    fixture.detectChanges();
+    expect(flight.form.getRawValue()).toEqual({
+      airline: '', flightNumber: '', arrivalDate: '', arrivalTime: '',
+      numOfGuests: 1, comments: '',
+    });
+    expect(flight.form.pristine).toBeTrue();
+    expect(flight.form.untouched).toBeTrue();
+    expect(flight.beforeImport).toBeUndefined();
+    expect(host.querySelector('#issues, .review, .error')).toBeNull();
+    expect(flight.trips.list().length).toBe(1);
+    http.expectNone(r => r.method === 'POST');
+  });
+
   it('starts a clean form after confirmation without losing history', async () => {
     fixture.detectChanges();
     const pending = flight.submit();

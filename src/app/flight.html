@@ -82,7 +82,7 @@
             "
             >{{ t('Cancel', 'Cancelar') }}</a
           >
-          <button class="primary" type="button" (click)="addAnother()">
+          <button class="primary" type="button" (click)="resetForm()">
             {{ t('Add itinerary', 'Añadir itinerario') }}
           </button>
         </div>
@@ -398,6 +398,11 @@
             </p>
           }
           <div class="actions">
+            @if (!editId) {
+              <button class="clear link" type="button" (click)="resetForm()">
+                {{ t('Clear form', 'Limpiar formulario') }}
+              </button>
+            }
             <button
               type="button"
               class="cancel"
