@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Session } from './session';
 import { Language } from './language';
@@ -9,15 +9,46 @@ import { Language } from './language';
   templateUrl: './pages.html',
   styles: `
     .hero {
-      background:
-        linear-gradient(90deg, #082e29cd, transparent 95%),
-        url('/cala.jpg') center 72% / cover;
+      position: relative;
+      isolation: isolate;
+      background: #082e29;
       color: white;
       min-height: clamp(400px, 59vh, 670px);
       display: flex;
       align-items: center;
       padding: 6%;
     }
+    .hero video, .hero::before {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .hero video {
+      object-fit: cover;
+      object-position: center 85%;
+      z-index: -2;
+    }
+    .hero::before {
+      content: '';
+      z-index: -1;
+      background: linear-gradient(90deg, #052a26e6, #052a26a8 42%, transparent 88%);
+    }
+    .motion {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid #ffffffbf;
+      background: #082e29cf;
+      color: white;
+    }
+    .motion:hover { background: #082e29; }
+    .motion:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 7px #082e29; }
     .hero div {
       max-width: 460px;
     }
@@ -84,11 +115,9 @@ import { Language } from './language';
         padding-bottom: 118px;
       }
     }
-    @media (max-width: 620px) {
-      .hero {
-        background-image:
-          linear-gradient(#082e2960, #082e29a6), url('/cala.jpg');
-        background-position: 20% center;
+    @media (max-width: 960px) {
+      .hero::before {
+        background: linear-gradient(100deg, #052a26e0, #052a26a8 70%, #052a2640);
       }
     }
   `,
@@ -96,6 +125,34 @@ import { Language } from './language';
 export class Page {
   readonly page = inject(ActivatedRoute).snapshot.routeConfig?.path;
   readonly session = inject(Session);
+
+  readonly layout = signal('wide');
+  readonly playing = signal(false);
+  readonly failed = signal(false);
+  readonly autoplay = signal(false);
+
+  constructor() {
+    if (this.page !== '') return;
+    const narrow = window.matchMedia('(max-width: 520px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const setLayout = () => {
+      this.layout.set(narrow.matches ? 'tall' : 'wide');
+      this.failed.set(false);
+    };
+    setLayout();
+    this.autoplay.set(!reduced.matches);
+    narrow.addEventListener('change', setLayout);
+    inject(DestroyRef).onDestroy(() => narrow.removeEventListener('change', setLayout));
+  }
+
+  toggleVideo(video: HTMLVideoElement) {
+    if (!video.paused) {
+      video.pause();
+      this.autoplay.set(false);
+      return;
+    }
+    void video.play().catch(() => this.playing.set(false));
+  }
 
   readonly lang = inject(Language);
   readonly t = this.lang.text;

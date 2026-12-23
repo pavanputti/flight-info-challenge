@@ -1,5 +1,12 @@
 @if(page===''){
 <section class="hero">
+  <video #coast muted playsinline loop preload="none" aria-hidden="true"
+    [autoplay]="autoplay()" [muted]="true"
+    [poster]="'/coast-' + layout() + '.jpg'"
+    [src]="'/coast-' + layout() + '.mp4'"
+    (playing)="playing.set(true)" (pause)="playing.set(false)"
+    (emptied)="playing.set(false)" (error)="failed.set(true)">
+  </video>
   <div>
     @if (session.user(); as guest) {
       <h1>{{guest.displayName ? t('Welcome, ', 'Hola, ') + guest.displayName + '!' : t('Welcome to Cala!', '¡Te damos la bienvenida a Cala!')}}</h1>
@@ -16,6 +23,14 @@
       a flight','Accede para añadir un vuelo')}}</a
     >
   </div>
+  @if (!failed()) {
+    <button type="button" class="motion" (click)="toggleVideo(coast)"
+      [attr.aria-label]="playing() ? t('Pause background video', 'Pausar video de fondo') : t('Play background video', 'Reproducir video de fondo')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path [attr.d]="playing() ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2L18 10L5 18Z'"/>
+      </svg>
+    </button>
+  }
 </section>
 }@else{
 <article>

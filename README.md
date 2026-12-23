@@ -12,6 +12,8 @@ Run `npm run build` to produce the Firebase Hosting bundle.
 
 Photography by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
 
+Homepage video adapted from [this beach drone clip posted by EVO on Pinterest](https://www.pinterest.com/pin/986710599613688485/).
+
 ## Navigation and history
 
 The homepage is public. Firebase protects the profile, arrival form and itinerary list. The language menu switches between English and Spanish in place. The browser retains the selected language.
