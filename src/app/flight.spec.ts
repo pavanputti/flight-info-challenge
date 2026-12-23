@@ -156,6 +156,14 @@ describe('Guest arrivals', () => {
     );
     enter(name, 'Delta@@@Air');
     expect(host.querySelector('#airline-error')?.textContent).toContain('“@”');
+    enter(name, '12-34');
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'at least one letter',
+    );
+    enter(name, '9');
+    expect(host.querySelector('#airline-error')?.textContent).toContain(
+      'An airline name cannot contain only numbers.',
+    );
     enter(name, '9 Air');
     expect(host.querySelector('#airline-error')).toBeNull();
     number.focus();

@@ -233,9 +233,14 @@ export class Flight {
             'Airline name cannot start with a special character.',
             'El nombre de la aerolínea no puede empezar con un carácter especial.',
           );
+        if (/^[\p{N}\s]+$/u.test(this.c.airline.value))
+          return this.t(
+            'An airline name cannot contain only numbers.',
+            'El nombre de la aerolínea no puede tener solo números.',
+          );
         return this.t(
-          'Include a letter in the airline name. Numbers alone are not enough.',
-          'Incluye una letra en el nombre de la aerolínea. No basta con números.',
+          'Enter an airline name with at least one letter.',
+          'Escribe un nombre de aerolínea con al menos una letra.',
         );
       case 'flightNumber':
         if (field.hasError('required'))
