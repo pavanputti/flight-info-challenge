@@ -1,48 +1,105 @@
-# Guest arrivals
+# Cala Guest Arrivals
 
-Angular application for resort guests to share the last flight of their trip.
+[Open Cala](https://cala-guest-arrivals.web.app/) · [Sign in](https://cala-guest-arrivals.web.app/login) · [Build and test results](https://github.com/pavanputti/flight-info-challenge/actions)
 
-## Development
+Cala lets resort guests share the last flight of their trip. Guests can enter the details themselves or import a confirmation, check the arrival information, and send it to the resort. The app uses Angular 19, TypeScript, Firebase Authentication, and Firebase Hosting.
 
-Use Node 22 and run `npm install`, then `npm start`. Open http://localhost:4200.
+## Try the guest experience
 
-Run `npm run test:jest` to check Cancel navigation and unsaved edits in jsdom.
-Run `npm test -- --watch=false --browsers=ChromeHeadless` with Chrome installed.
-Run `npm run build` to produce the Firebase Hosting bundle.
+1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Cala redirects you to sign-in.
+2. Choose **Continue with Google** or use an existing email and password account. After sign-in, select **Add itinerary** on the welcome page.
+3. Enter the flight manually or try the sample below. Use the date and local time at the arrival airport. The guest count includes you and ranges from 1 to 15.
+4. Review the details. **Clear form** resets the draft. **Cancel** returns home.
 
-Original coastal photo (`cala.jpg`) by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
+**Submitting sends a real request to the challenge endpoint, even when running locally.** You can try the import, validation, and time picker without submitting. Use fictional details for a test submission.
 
-Homepage video adapted from [this beach drone clip posted by EVO on Pinterest](https://www.pinterest.com/pin/986710599613688485/).
+After a successful submission, Cala shows a receipt with the local arrival time in AM/PM format. Choose **View itineraries** to see the confirmed flight or **Add itinerary** to start another.
 
-## Navigation and history
+## Try an overnight flight
 
-The homepage is public. Firebase protects the profile, arrival form and itinerary list. The language menu switches between English and Spanish in place. The browser retains the selected language.
-
-The challenge endpoint returns a boolean and provides no history API. Only confirmed flights appear in the itinerary list. The list uses session storage scoped to the current user and tab. Sign-out clears it. The list includes comments. Sort by airline, flight number, arrival date or local time. Each entry has its own local ID. Editing or deleting an entry only changes the session copy and never sends a duplicate POST. To change information already submitted, contact the resort. The social links share the public homepage only.
-
-## Local authentication
-
-Run `firebase emulators:start --only auth --project demo-cala` in a separate terminal. Create a test account in the Auth emulator or use its Google sign-in flow. Local authentication is emulated, but submitting the form still contacts the challenge API. The automated tests mock those requests.
-
-The read-only itinerary page rotates through ten bilingual city guides in `src/app/destinations.ts`. The flight payload has no destination, so the guide is travel inspiration independent of the flight.
-
-### Mochi
-
-Mochi is a bilingual, menu-driven assistant. Flight lookups run in the current signed-in tab. The most recent flight is the last one added, independent of table sorting. No chat text or itinerary data goes to an AI service. The support form validates sample contact details and previews the confirmation. It does not store or send requests. Guests can follow the contact link for resort support. The optional rating stays in the current conversation and is cleared when the chat closes.
-
-### Importing a flight
-
-On Add itinerary, choose or drop a single PDF, DOCX, TXT, JPG, PNG or WebP file up to 10 MB. The reader runs locally and processes the first three PDF pages. Image recognition loads English and Spanish language files from the same site on demand. Cala sends only the reviewed form fields when the guest confirms. The attachment and raw text stay in the browser.
-
-For a quick check, save the following as a text file or take a screenshot of it.
+Save this example as `flight.txt` or take a screenshot. Drop it onto the form or use **Choose file**.
 
 ```text
-Flight DL 204
-Departure January 20, 2030 9:12 PM
-Arrival January 21, 2030 12:05 AM
+Delta DL 204
+Departure: Jan 20, 2030 9:12 PM
+Arrival: Jan 21, 2030 12:05 AM
 Guests: 2
 ```
 
-Expect Delta Air Lines, DL 204, January 21 at 00:05, and two guests. The reader uses common airline codes and English or Spanish labels. For connecting trips, use a screenshot of the final leg. Review every field, especially ambiguous dates, times and passenger counts. Enter manually restores the fields from before the import.
+The form should show **Delta Air Lines**, **DL 204**, **January 21, 2030**, **12:05 AM**, and **2 guests**. The dates differ by one day, so this example checks whether the app picks the arrival date. The same case is covered in [the confirmation reader tests](jest/confirmation.test.ts).
 
-Run `npm run test:jest` for parsing and form tests. The Chrome suite exercises document reading and upload validation with synthetic fixtures.
+Cala accepts one PDF, DOCX, TXT, JPG/JPEG, PNG, or WebP file up to 10 MB. It reads up to three PDF pages. For connecting flights, use the final flight segment. If a detail is missing or incorrect, edit the field, try another file, or choose **Enter manually** to restore the previous entries.
+
+## Design decisions
+
+- **Review before sending.** [Document processing](src/app/read-confirmation.ts) runs in the browser. Image recognition loads English and Spanish language data on demand. The attachment and raw text stay on the device. Only the reviewed flight fields are sent on submission.
+- **Local arrival time.** The clock opens a [compact picker](src/app/time-picker.ts) with hour, minute, and AM/PM controls. **Done** applies the selection. **Cancel** or Escape discards it. Guests can also type directly. The app preserves the entered time without converting it to the device's time zone. The past-date check uses the device's calendar date because the form has no airport or time zone field.
+- **Validation and recovery.** Guests can choose **Other airline** for a carrier outside the list. Names such as `9 Air` and `Jet2` are valid. Numbers alone are rejected. Field messages explain corrections, and an error summary links to invalid fields on submission.
+- **Language and accessibility.** English and Spanish are available throughout the interface. Changing language leaves guest comments in their original language. The app includes keyboard navigation, visible focus indicators, a skip link, and a pause control for the homepage video.
+
+## Submission and history
+
+[FlightService](src/app/flight.service.ts) sends a JSON POST to [flightInfoChallenge](https://us-central1-crm-sdk.cloudfunctions.net/flightInfoChallenge) with the required `candidate` and `token` headers. A sample request body is shown below.
+
+```json
+{
+  "airline": "Delta Air Lines",
+  "flightNumber": "DL 204",
+  "arrivalDate": "2030-01-21",
+  "arrivalTime": "00:05",
+  "numOfGuests": 2,
+  "comments": "We will be traveling with a stroller."
+}
+```
+
+The service trims surrounding whitespace, uppercases the flight number, and omits blank comments. The form blocks duplicate clicks while a request is pending. Only a response of `true` produces a receipt. A rejection, network error, or 20-second timeout leaves the entries available for review. Cala does not automatically retry because a timeout can leave delivery uncertain.
+
+**Edits and deletions affect the current tab only.** The challenge API provides a submission endpoint without history, update, or delete operations. [Itineraries](src/app/itineraries.ts) stores confirmed flights in `sessionStorage` for the signed-in user. The list survives refreshes and clears on sign-out or when the tab closes. Guests should contact the resort to change an already submitted arrival.
+
+The list sorts by airline, flight number, arrival date, or arrival time. Open a flight to see its details. The accompanying [city guides](src/app/destinations.ts) rotate through ten destinations for inspiration because the payload has no destination field.
+
+### Mochi
+
+Mochi is a bilingual, menu-driven assistant. It can find the most recently added flight or look up flights by airline, flight number, or arrival date in the current tab. No chat content goes to an AI service. The support form demonstrates validation and confirmation without sending or storing a support request. Ratings clear when the chat closes.
+
+## Run locally
+
+Use Node.js 22, npm, and the Firebase CLI. From the repository root, install the locked dependencies and start the Authentication emulator.
+
+```sh
+npm ci
+firebase emulators:start --only auth --project demo-cala
+```
+
+In a second terminal, start Angular.
+
+```sh
+npm start
+```
+
+Open [localhost:4200](http://localhost:4200) and choose **Continue with Google** to use the emulator's test identity flow. [Session configuration](src/app/session.ts) connects localhost and 127.0.0.1 to the emulator on port 9099. The hosted app loads its configuration from Firebase Hosting. The emulator covers authentication only.
+
+## Test and build
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:jest` | Flight validation, confirmation parsing, support form, and Cancel navigation |
+| `npm test -- --watch=false --browsers=ChromeHeadless` | Browser interactions, routing, uploads, responsive layouts, accessibility checks, and mocked submissions. Requires Chrome. |
+| `npm run build` | Production build in `dist/flight-info-challenge/browser` |
+
+GitHub Actions runs both test suites and the build on pushes and pull requests. Automated submission tests mock the challenge endpoint.
+
+## Deploy
+
+With Firebase CLI access to the Cala project, run the following from the repository root.
+
+```sh
+npm run build
+firebase deploy --only hosting --project cala-guest-arrivals
+```
+
+[Hosting configuration](firebase.json) rewrites application routes to `index.html` so direct links and refreshes work. [Route guards](src/app/app.routes.ts) require sign-in for the form, itineraries, and profile. The challenge headers are visible in the browser bundle. A production backend should verify the user's Firebase ID token and enforce access to each guest's records.
+
+## Media
+
+The homepage video was adapted from [a beach drone clip posted by EVO on Pinterest](https://www.pinterest.com/pin/986710599613688485/). The login page uses the supplied poolside photo. The original coastal photo, `cala.jpg`, is by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
