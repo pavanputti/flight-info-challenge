@@ -32,7 +32,8 @@ describe('AppComponent', () => {
     const mochi: Mochi = fixture.debugElement.query(
       By.directive(Mochi),
     ).componentInstance;
-    expect(page.querySelector('.greeting')).toBeNull();
+    const greeting = page.querySelector<HTMLElement>('.greeting')!;
+    expect(getComputedStyle(greeting).display).toBe('none');
     mochi.greeting.set(true);
     fixture.detectChanges();
     const launch = page.querySelector<HTMLElement>('main .launch')!;
@@ -58,6 +59,10 @@ describe('AppComponent', () => {
     main.style.width = '';
     mochi.greeting.set(false);
     fixture.detectChanges();
+    expect(getComputedStyle(greeting).display).toBe('none');
+    launch.focus();
+    expect(getComputedStyle(greeting).display).toBe('block');
+    launch.blur();
     expect(icon.right).toBeCloseTo(
       page.querySelector('main')!.getBoundingClientRect().right,
       0,
