@@ -22,6 +22,7 @@ export class Language {
     const [h, m] = value.split(':').map(Number);
     return new Intl.DateTimeFormat(this.es() ? 'es-ES' : 'en-US', {
       hour: 'numeric',
+      hour12: true,
       minute: '2-digit',
       timeZone: 'UTC',
     }).format(Date.UTC(2000, 0, 1, h, m));

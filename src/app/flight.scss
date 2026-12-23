@@ -196,20 +196,33 @@ input[aria-invalid='true'],
 }
 .time-tools {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.time-tools > div {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  border-radius: 6px;
+  background: #edf4ef;
   font-size: 14px;
-  margin-top: 6px;
-  flex-wrap: wrap;
+  font-weight: 600;
 }
 .time-tools button {
-  background: #edf4ef;
-  border-radius: 5px;
-  padding: 6px 10px;
+  min-width: 40px;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 20px;
 }
-.time-tools output {
-  font-weight: 600;
+.time-tools button:enabled:hover {
+  background: #d5e7df;
+}
+.time-preview {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 article > a + h1 {

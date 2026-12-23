@@ -150,6 +150,7 @@ export class Flight {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly receipt = signal<FlightInfoPayload | null>(null);
+  readonly maxGuests = 15;
   readonly form = inject(NonNullableFormBuilder).group({
     airline: ['', [Validators.required, airlineName]],
     flightNumber: ['', [Validators.required, flightNumber]],
@@ -169,6 +170,7 @@ export class Flight {
       [
         Validators.required,
         Validators.min(1),
+        Validators.max(this.maxGuests),
         (c: AbstractControl) =>
           Number.isSafeInteger(c.value) ? null : { integer: true },
       ],
@@ -291,8 +293,8 @@ export class Flight {
         );
       case 'numOfGuests':
         return this.t(
-          'Enter a whole number of guests, at least one.',
-          'Indica un número entero de huéspedes, como mínimo uno.',
+          'Choose between 1 and 15 guests, including yourself.',
+          'Selecciona entre 1 y 15 huéspedes, incluyéndote.',
         );
     }
   }
@@ -352,10 +354,19 @@ export class Flight {
         }
       });
   }
-  adjustTime(delta: number) {
+  canAdjustTime(delta: number) {
+    if (!this.c.arrivalTime.value) return true;
     const [hours, minutes] = this.c.arrivalTime.value.split(':').map(Number);
     const next = hours * 60 + minutes + delta;
-    if (this.c.arrivalTime.invalid || next < 0 || next >= 1440) return;
+    return this.c.arrivalTime.valid && next >= 0 && next < 1440;
+  }
+  adjustTime(delta: number) {
+    if (!this.canAdjustTime(delta)) return;
+    const [hours, minutes] = (this.c.arrivalTime.value || '12:00')
+      .split(':')
+      .map(Number);
+    const next = hours * 60 + minutes + delta;
+    this.c.arrivalTime.markAsDirty();
     this.c.arrivalTime.setValue(
       [Math.floor(next / 60), next % 60]
         .map((n) => String(n).padStart(2, '0'))
@@ -364,7 +375,10 @@ export class Flight {
   }
   changeGuests(delta: number) {
     this.c.numOfGuests.setValue(
-      Math.max(1, Math.floor(this.c.numOfGuests.value || 0) + delta),
+      Math.min(
+        this.maxGuests,
+        Math.max(1, Math.floor(this.c.numOfGuests.value || 0) + delta),
+      ),
     );
   }
   async submit() {

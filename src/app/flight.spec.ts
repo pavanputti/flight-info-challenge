@@ -324,6 +324,54 @@ describe('Guest arrivals', () => {
     expect(flight.c.airline.invalid).toBeTrue();
     expect(flight.c.numOfGuests.invalid).toBeTrue();
   });
+  it('caps the counter at 15 and blocks larger imported groups', async () => {
+    flight.c.numOfGuests.setValue(14);
+    fixture.detectChanges();
+    const add = fixture.nativeElement.querySelector('.step button:last-child');
+    add.click();
+    fixture.detectChanges();
+    expect(add.disabled).toBeTrue();
+    flight.changeGuests(1);
+    expect(flight.c.numOfGuests.value).toBe(15);
+    expect(flight.c.numOfGuests.valid).toBeTrue();
+    flight.prefill({ ...trip, numOfGuests: 16 });
+    expect(flight.c.numOfGuests.hasError('max')).toBeTrue();
+    await flight.submit();
+    http.expectNone((req) => req.method === 'POST');
+  });
+
+  it('adjusts hours and minutes without rolling into a different day', () => {
+    flight.c.arrivalTime.setValue('');
+    fixture.detectChanges();
+    const arrows = fixture.nativeElement.querySelectorAll('.time-tools button');
+    arrows[1].click();
+    arrows[3].click();
+    expect(flight.c.arrivalTime.value).toBe('13:01');
+    arrows[0].click();
+    arrows[2].click();
+    expect(flight.c.arrivalTime.value).toBe('12:00');
+    flight.c.arrivalTime.setValue('23:59');
+    fixture.detectChanges();
+    expect(arrows[3].disabled).toBeTrue();
+    flight.c.arrivalTime.setValue('00:00');
+    fixture.detectChanges();
+    expect(arrows[2].disabled).toBeTrue();
+  });
+
+  it('shows evening arrivals with PM while preserving the submitted time', async () => {
+    flight.c.arrivalTime.setValue('19:32');
+    fixture.detectChanges();
+    const pending = flight.submit();
+    const req = http.expectOne((r) => r.method === 'POST');
+    expect(req.request.body.arrivalTime).toBe('19:32');
+    req.flush(true);
+    await pending;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.summary').textContent).toMatch(
+      /7:32\s*PM/,
+    );
+  });
+
   it('sends a single request, preserving local time and omitting blank comments', async () => {
     const pending = flight.submit();
     await flight.submit();

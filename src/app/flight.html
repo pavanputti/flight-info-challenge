@@ -46,7 +46,7 @@
           <strong
             >{{ trip.airline }} · {{ trip.flightNumber | uppercase }}</strong
           ><br />
-          {{ lang.date(trip.arrivalDate) }} · {{ trip.arrivalTime }}
+          {{ lang.date(trip.arrivalDate) }} · {{ lang.time(trip.arrivalTime) }}
           {{
             t(
               'local
@@ -312,37 +312,45 @@
                 "
               />
               <div class="time-tools">
-                <button
-                  type="button"
-                  [disabled]="
-                    c.arrivalTime.invalid || c.arrivalTime.value < '00:05'
-                  "
-                  (click)="adjustTime(-5)"
-                  [attr.aria-label]="
-                    t(
-                      '−5 min, subtract five minutes',
-                      '−5 min, restar cinco minutos'
-                    )
-                  "
-                >
-                  −5 min
-                </button>
-                <output for="arrivalTime">{{
-                  c.arrivalTime.valid ? lang.time(c.arrivalTime.value) : '—'
-                }}</output>
-                <button
-                  type="button"
-                  [disabled]="
-                    c.arrivalTime.invalid || c.arrivalTime.value > '23:54'
-                  "
-                  (click)="adjustTime(5)"
-                  [attr.aria-label]="
-                    t('+5 min, add five minutes', '+5 min, sumar cinco minutos')
-                  "
-                >
-                  +5 min
-                </button>
+                @for (step of [60, 1]; track step) {
+                  <div>
+                    <button
+                      type="button"
+                      [disabled]="!canAdjustTime(-step)"
+                      (click)="adjustTime(-step)"
+                      [attr.aria-label]="
+                        step === 60
+                          ? t('Subtract one hour', 'Restar una hora')
+                          : t('Subtract one minute', 'Restar un minuto')
+                      "
+                    >
+                      ↓
+                    </button>
+                    <span>{{ step === 60 ? t('Hour', 'Hora') : 'Min' }}</span>
+                    <button
+                      type="button"
+                      [disabled]="!canAdjustTime(step)"
+                      (click)="adjustTime(step)"
+                      [attr.aria-label]="
+                        step === 60
+                          ? t('Add one hour', 'Sumar una hora')
+                          : t('Add one minute', 'Sumar un minuto')
+                      "
+                    >
+                      ↑
+                    </button>
+                  </div>
+                }
               </div>
+              <output class="time-preview" for="arrivalTime">{{
+                c.arrivalTime.valid
+                  ? lang.time(c.arrivalTime.value)
+                  : t(
+                      'Arrows
+            start from noon.',
+                      'Las flechas parten del mediodía.'
+                    )
+              }}</output>
               @if (showError('arrivalTime')) {
                 <div role="alert" class="error" id="arrivalTime-error">
                   {{ message('arrivalTime') }}
@@ -357,7 +365,7 @@
                 <span class="star" aria-hidden="true">*</span></label
               >
               <span id="guest-hint">{{
-                t('Include yourself.', 'Inclúyete en el total.')
+                t('Include yourself. Maximum 15 guests.', 'Inclúyete en el total. Máximo 15 huéspedes.')
               }}</span>
             </div>
             <div class="step">
@@ -379,6 +387,7 @@
               <button
                 [attr.aria-label]="t('Add guest', 'Añadir huésped')"
                 type="button"
+                [disabled]="c.numOfGuests.value >= maxGuests"
                 (click)="changeGuests(1)"
               >
                 +
