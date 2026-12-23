@@ -30,53 +30,42 @@ button {
   place-items: center;
 }
 dialog {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: 0;
+  position: static;
+  margin: 6px 0 0;
+  width: 100%;
   color: inherit;
-  width: min(272px, 100vw - 12px);
-  max-width: none;
-  max-height: calc(100dvh - 12px);
-  border: 1px solid #98a8a4;
-  border-radius: 12px;
-  box-shadow: 0 8px 30px #082e2933;
-}
-dialog::backdrop {
-  background: transparent;
+  padding: 6px;
+  border: 1px solid #bdcfc9;
+  border-radius: 8px;
 }
 .picker {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  padding: 10px;
 }
 .column {
-  display: grid;
-  gap: 4px;
+  background: #f2f6f4;
+  border-radius: 6px;
 }
-.column button {
+.column button,
+[role='spinbutton'] {
   display: grid;
   place-items: center;
   width: 100%;
-  font-variant-numeric: tabular-nums;
+  min-height: 32px;
+  background: transparent;
 }
 .column svg {
-  width: 18px;
+  width: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
 }
-.up,
-.down {
-  background: #edf4ef;
-}
-[role='listbox'] {
-  position: relative;
-  height: clamp(88px, 100dvh - 200px, 220px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+[role='spinbutton'] {
+  font:
+    600 17px/1.2 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 button:hover {
   background: #d7e8e2;
@@ -85,27 +74,25 @@ button:hover {
   grid-column: 1/-1;
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #dbe5e2;
-  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .actions button {
-  padding-inline: 16px;
+  min-height: 36px;
+  font-size: 14px;
+  padding-inline: 14px;
   font-weight: 600;
 }
-.apply,
-[aria-selected='true'] {
+.apply {
   background: #174e43;
   color: white;
-  font-weight: 600;
 }
-.apply:hover,
-[aria-selected='true']:hover {
+.apply:hover {
   background: #0d3a32;
 }
-button:focus-visible {
+:focus-visible {
   outline-offset: -3px;
 }
-[aria-selected='true']:focus-visible,
 .apply:focus-visible {
   outline-color: white;
   outline-offset: -5px;

@@ -354,7 +354,7 @@ describe('Guest arrivals', () => {
     fixture.detectChanges();
     expect(panel.open).toBeTrue();
     expect(
-      Array.from(panel.querySelectorAll('[aria-selected=true]'), (el) =>
+      Array.from(panel.querySelectorAll('[role=spinbutton]'), (el) =>
         el.textContent?.trim(),
       ),
     ).toEqual(['03', '31', 'PM']);
@@ -362,7 +362,7 @@ describe('Guest arrivals', () => {
     expect(columns.length).toBe(3);
     columns.forEach((column) => {
       const list = column
-        .querySelector('[role=listbox]')!
+        .querySelector('[role=spinbutton]')!
         .getBoundingClientRect();
       expect(
         column.querySelector('.up')!.getBoundingClientRect().bottom,
@@ -371,8 +371,8 @@ describe('Guest arrivals', () => {
         column.querySelector('.down')!.getBoundingClientRect().top,
       ).toBeGreaterThanOrEqual(list.bottom);
     });
-    columns[0].querySelector<HTMLButtonElement>('.up')!.click();
-    columns[1].querySelector<HTMLButtonElement>('.down')!.click();
+    columns[0].querySelector<HTMLButtonElement>('.down')!.click();
+    columns[1].querySelector<HTMLButtonElement>('.up')!.click();
     columns[2].querySelector<HTMLButtonElement>('.down')!.click();
     expect(flight.c.arrivalTime.value).toBe('15:31');
     panel.querySelector<HTMLButtonElement>('.apply')!.click();
@@ -384,13 +384,41 @@ describe('Guest arrivals', () => {
     expect(flight.c.arrivalTime.value).toBe('02:32');
   });
 
+  it('keeps the compact picker between arrival time and guests at narrow and wide widths', () => {
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const clock = host.querySelector<HTMLButtonElement>('.clock')!;
+    const panel = host.querySelector<HTMLDialogElement>(
+      'app-time-picker dialog',
+    )!;
+    clock.click();
+    fixture.detectChanges();
+    for (const width of [300, 620, 950]) {
+      host.style.display = 'block';
+      host.style.width = width + 'px';
+      const field = host.querySelector('#arrivalTime')!.getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
+      expect(rect.top).toBeGreaterThanOrEqual(field.bottom);
+      expect(rect.top - field.bottom).toBeLessThan(10);
+      expect(rect.width).toBeLessThanOrEqual(field.width);
+      expect(rect.height).toBeLessThan(170);
+      expect(rect.bottom).toBeLessThanOrEqual(
+        host.querySelector('.guests')!.getBoundingClientRect().top,
+      );
+    }
+    panel.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(panel.open).toBeFalse();
+  });
+
   it('switches midnight to noon without changing the minute or date', () => {
     flight.c.arrivalTime.setValue('00:59');
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     host.querySelector<HTMLButtonElement>('.clock')!.click();
     fixture.detectChanges();
-    const lists = host.querySelectorAll('[role=listbox]');
+    const lists = host.querySelectorAll('[role=spinbutton]');
     lists[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     host.querySelector<HTMLButtonElement>('app-time-picker .apply')!.click();
     expect(flight.c.arrivalTime.value).toBe('12:59');

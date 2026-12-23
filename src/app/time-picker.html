@@ -3,6 +3,7 @@
     id="arrivalTime"
     type="time"
     [formControl]="control()"
+    (input)="panel.close()"
     required
     [attr.aria-invalid]="invalid() ? 'true' : null"
     [attr.aria-describedby]="
@@ -14,6 +15,8 @@
     class="clock"
     type="button"
     aria-haspopup="dialog"
+    aria-controls="time-panel"
+    [attr.aria-expanded]="panel.open"
     [attr.aria-label]="t('Choose arrival time', 'Elegir hora de llegada')"
     (click)="open()"
   >
@@ -32,8 +35,8 @@
   </button>
   <dialog
     #panel
+    id="time-panel"
     [attr.aria-label]="t('Arrival time', 'Hora de llegada')"
-    (click)="$event.target === panel && panel.close()"
   >
     <div class="picker">
       @for (values of columns; track $index; let col = $index) {
@@ -41,35 +44,30 @@
           <button
             type="button"
             class="up"
-            (click)="select(col, selected[col] - 1)"
-            [attr.aria-label]="t('Previous', 'Anterior') + ' · ' + label(col)"
+            (click)="select(col, selected[col] + 1)"
+            [attr.aria-label]="t('Increase', 'Aumentar') + ' · ' + label(col)"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20">
               <path d="M4 13l6-6 6 6" />
             </svg>
           </button>
           <div
-            role="listbox"
+            role="spinbutton"
+            tabindex="0"
             [attr.aria-label]="label(col)"
+            [attr.aria-valuemin]="col === 0 ? 1 : 0"
+            [attr.aria-valuemax]="col === 0 ? 12 : values.length - 1"
+            [attr.aria-valuenow]="selected[col] + (col === 0 ? 1 : 0)"
+            [attr.aria-valuetext]="values[selected[col]]"
             (keydown)="onKey($event, col)"
           >
-            @for (value of values; track value; let i = $index) {
-              <button
-                type="button"
-                role="option"
-                [attr.aria-selected]="selected[col] === i"
-                [tabIndex]="selected[col] === i ? 0 : -1"
-                (click)="select(col, i, true)"
-              >
-                {{ value }}
-              </button>
-            }
+            {{ values[selected[col]] }}
           </div>
           <button
             type="button"
             class="down"
-            (click)="select(col, selected[col] + 1)"
-            [attr.aria-label]="t('Next', 'Siguiente') + ' · ' + label(col)"
+            (click)="select(col, selected[col] - 1)"
+            [attr.aria-label]="t('Decrease', 'Disminuir') + ' · ' + label(col)"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20">
               <path d="M4 7l6 6 6-6" />
@@ -78,7 +76,7 @@
         </div>
       }
       <div class="actions">
-        <button type="button" (click)="panel.close()">
+        <button type="button" (click)="close()">
           {{ t('Cancel', 'Cancelar') }}
         </button>
         <button type="button" class="apply" (click)="apply()">
