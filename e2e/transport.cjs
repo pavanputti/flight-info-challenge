@@ -42,11 +42,40 @@ async function run() {
     const guest = await open(driver, 'a.open');
     await check(driver, 'Alex Rivera');
     await capture(driver, 'driver');
-    await click(guest, 'Simulate 45 min delay');
+    await check(guest, 'Alex Rivera');
+    assert.equal(
+      await guest.locator('.detail').getByText('45 min delay').count(),
+      0,
+    );
+    await guest.locator('summary').click();
+    await click(guest, '45 min delay');
     await check(driver, /3:40\s*PM/);
+    await driver
+      .locator('.bell')
+      .filter({ hasText: /Alerts\s*1/ })
+      .click();
+    await driver
+      .locator('#alerts')
+      .getByText(/2:55\s*PM/)
+      .first()
+      .waitFor();
+    await capture(driver, 'driver-alert');
+    await click(driver, 'Acknowledge · AA 204');
+    await driver
+      .locator('.bell')
+      .filter({ hasText: /Alerts\s*0/ })
+      .click();
+    await click(guest, '20 min early');
+    await check(driver, /2:35\s*PM/);
+    await click(guest, 'Landed');
+    await check(driver, 'Landed');
+    await click(guest, 'On time');
+    await check(driver, 'On time');
     await click(driver, 'Start drive');
     await check(guest, 'Driver en route');
-    await click(guest, 'I missed my connection');
+    await click(guest, 'I missed my flight');
+    await click(guest, 'I’ll update later');
+    await check(guest, 'Pickup remains on hold');
     await check(driver, 'On hold');
     assert.equal(await driver.locator('.detail button').count(), 0);
     await click(guest, 'Use replacement flight DL 618');
@@ -62,11 +91,14 @@ async function run() {
     await check(guest, 'Trip complete');
     await click(guest, '+ Add sample itinerary');
     await check(driver, 'Jamie Lee');
-    await click(guest, 'Simulate cancellation');
+    await click(guest, 'Diverted');
+    await check(driver, 'Diverted');
+    await click(guest, 'Cancelled');
     await check(driver, 'Cancelled');
     await click(driver, 'Reset demo');
     await click(driver, 'Reset both views');
     await check(guest, 'Alex Rivera');
+    await guest.locator('summary').click();
     await guest.setViewportSize({ width: 390, height: 844 });
     await capture(guest, 'guest-mobile');
     await guest.locator('.layout select').selectOption('1');
