@@ -1,0 +1,96 @@
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const { mkdirSync } = require('node:fs');
+
+// Use only the built app and fictional data. No Firebase login is required.
+async function run() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  context.setDefaultTimeout(10000);
+  const root = 'http://127.0.0.1:4200';
+  const submissions = [];
+  await context.route('**/*', (route) => {
+    const url = route.request().url();
+    if (url.includes('flightInfoChallenge')) submissions.push(url);
+    return url.startsWith(root + '/') ? route.continue() : route.abort();
+  });
+  const click = (page, name) =>
+    page.getByRole('button', { name, exact: true }).click();
+  const check = (page, text) =>
+    page.locator('.detail').getByText(text, { exact: false }).first().waitFor();
+  const capture = async (page, name) => {
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.screenshot({ path: 'views/' + name + '.png', fullPage: true });
+  };
+  mkdirSync('views', { recursive: true });
+  try {
+    const home = await context.newPage();
+    await home.goto(root);
+    async function open(page, selector) {
+      const next = context.waitForEvent('page');
+      await page.locator(selector).click();
+      return next;
+    }
+    const driver = await open(home, 'footer a[href="/transport"]');
+    const guest = await open(driver, 'a.open');
+    await check(driver, 'Alex Rivera');
+    await capture(driver, 'driver');
+    await click(guest, 'Simulate 45 min delay');
+    await check(driver, /3:40\s*PM/);
+    await click(driver, 'Start drive');
+    await check(guest, 'Driver en route');
+    await click(guest, 'I missed my connection');
+    await check(driver, 'On hold');
+    assert.equal(await driver.locator('.detail button').count(), 0);
+    await click(guest, 'Use replacement flight DL 618');
+    await check(driver, 'DL 618');
+    for (const name of [
+      'Start drive',
+      'Arrived at airport',
+      'Guest picked up',
+      'Dropped off at Cala',
+    ]) {
+      await click(driver, name);
+    }
+    await check(guest, 'Trip complete');
+    await click(guest, '+ Add sample itinerary');
+    await check(driver, 'Jamie Lee');
+    await click(guest, 'Simulate cancellation');
+    await check(driver, 'Cancelled');
+    await click(driver, 'Reset demo');
+    await click(driver, 'Reset both views');
+    await check(guest, 'Alex Rivera');
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await capture(guest, 'guest-mobile');
+    await guest.locator('.layout select').selectOption('1');
+    await check(guest, 'Maya Chen');
+    await guest.locator('.switch a').first().click();
+    await check(guest, 'Maya Chen');
+    await guest.setViewportSize({ width: 320, height: 700 });
+    await capture(guest, 'driver-mobile');
+    assert.deepEqual(submissions, []);
+    console.log('Two-tab pickup demo passed');
+  } catch (error) {
+    await Promise.all(
+      context
+        .pages()
+        .map((p, i) =>
+          p.screenshot({ path: 'views/error-' + i + '.png', fullPage: true }),
+        ),
+    );
+    throw error;
+  } finally {
+    await browser.close();
+  }
+}
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
