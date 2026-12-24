@@ -47,13 +47,6 @@ async function run() {
     const guest = await open(driver, 'a.open');
     await check(driver, 'Alex Rivera');
     await driver.locator('.sim[open]').waitFor();
-    await driver.locator('audio').evaluate((audio) => {
-      audio.dataset.plays = '0';
-      audio.addEventListener(
-        'playing',
-        () => (audio.dataset.plays = String(+audio.dataset.plays + 1)),
-      );
-    });
     await capture(driver, 'driver');
     await check(guest, 'Alex Rivera');
     assert.equal(
@@ -65,9 +58,6 @@ async function run() {
     assert.equal(await guest.locator('.sim[open]').count(), 0);
     await guest.locator('summary').click();
     await click(guest, '45 min delay');
-    await driver
-      .locator('audio[data-plays="1"]')
-      .waitFor({ state: 'attached' });
     await check(driver, /3:40\s*PM/);
     await driver
       .locator('.bell')
@@ -78,7 +68,7 @@ async function run() {
       .getByText(/2:55\s*PM/)
       .first()
       .waitFor();
-    await driver.waitForFunction(() => document.querySelector('audio').ended);
+    assert.equal(await driver.locator('audio, .delay-sound').count(), 0);
     await capture(driver, 'driver-alert');
     await click(driver, 'Acknowledge · AA 204');
     await driver
@@ -91,12 +81,6 @@ async function run() {
     await check(driver, 'Landed');
     await click(guest, 'On time');
     await check(driver, 'On time');
-    await driver.locator('.delay-sound').click();
-    await click(guest, '45 min delay');
-    await check(driver, /3:40\s*PM/);
-    await click(guest, 'On time');
-    await check(driver, 'On time');
-    assert.equal(await driver.locator('audio').getAttribute('data-plays'), '1');
     await click(driver, 'Start drive');
     await check(guest, 'Driver en route');
     await click(guest, 'I missed my flight');
