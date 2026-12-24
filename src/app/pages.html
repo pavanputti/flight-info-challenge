@@ -38,10 +38,8 @@
   <h1>{{t('Your profile','Tu perfil')}}</h1>
   @if(session.user();as user){
   <dl>
-    @if(user.displayName){
-    <dt>{{t('Name','Nombre')}}</dt>
-    <dd>{{user.displayName}}</dd>
-    }
+    <dt>{{t('Full name','Nombre completo')}}</dt>
+    <dd><app-profile-name /></dd>
     <dt>{{t('Email address','Correo electrónico')}}</dt>
     <dd>{{user.email}}</dd>
     <dt>{{t('Email status','Estado del correo')}}</dt>

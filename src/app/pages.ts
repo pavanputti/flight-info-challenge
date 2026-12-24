@@ -1,3 +1,4 @@
+import { ProfileName } from './profile-name';
 import { SignInMethods } from './sign-in-methods';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,7 +7,7 @@ import { Language } from './language';
 
 @Component({
   selector: 'app-page',
-  imports: [RouterLink, SignInMethods],
+  imports: [RouterLink, SignInMethods, ProfileName],
   templateUrl: './pages.html',
   styles: `
     .hero {
