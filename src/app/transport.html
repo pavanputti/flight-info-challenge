@@ -8,6 +8,34 @@
       )
     }}</span
   >
+  @if (driver) {
+    <audio
+      #delayTone
+      src="/delay-alert.wav"
+      preload="auto"
+      (playing)="blocked.set(false)"
+    ></audio>
+    <button
+      class="link delay-sound"
+      [attr.aria-pressed]="sound()"
+      [attr.aria-label]="t('Delay sound', 'Sonido de retrasos')"
+      (click)="toggleSound()"
+    >
+      {{
+        sound()
+          ? t('Delay sound on', 'Sonido de retrasos activado')
+          : t('Delay sound off', 'Sonido de retrasos desactivado')
+      }}
+    </button>
+    @if (blocked()) {
+      <span role="status"
+        >{{ t('Sound unavailable.', 'Sonido no disponible.') }}
+        <button class="link" (click)="playTone()">
+          {{ t('Try sound again', 'Probar sonido de nuevo') }}
+        </button>
+      </span>
+    }
+  }
   <button class="link" (click)="resetPending.set(true)">
     {{ t('Reset demo', 'Reiniciar demo') }}
   </button>
@@ -72,7 +100,7 @@
   }}
 </p>
 @let trip = current();
-<details class="sim">
+<details class="sim" open>
   <summary>
     {{ t('Demo controls', 'Controles de demo') }} · {{ trip.flight }}
   </summary>

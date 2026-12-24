@@ -5,6 +5,8 @@ import {
   signal,
   DestroyRef,
   HostListener,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -59,6 +61,26 @@ let memory: Pickup[] | undefined;
   styleUrl: './transport.scss',
 })
 export class Transport {
+  readonly sound = signal(true);
+  readonly blocked = signal(false);
+  private readonly tone = viewChild<ElementRef<HTMLAudioElement>>('delayTone');
+
+  toggleSound() {
+    this.sound.update((enabled) => !enabled);
+    this.blocked.set(false);
+    if (this.sound()) this.playTone();
+    else this.tone()?.nativeElement.pause();
+  }
+
+  playTone() {
+    const audio = this.tone()?.nativeElement;
+    if (!audio) return;
+    audio.currentTime = 0;
+    void audio.play().catch((error) => {
+      if (error.name !== 'AbortError' && this.sound()) this.blocked.set(true);
+    });
+  }
+
   readonly events = flightStates;
   readonly simulation = inject(MockFlightTrackingService);
   readonly alertsOpen = signal(false);
@@ -125,13 +147,28 @@ export class Transport {
   storage(event: StorageEvent) {
     if (event.key === key || event.key === null) this.refresh();
   }
+  private displayRows(rows: Pickup[]) {
+    const previous = this.rows();
+    this.rows.set(rows);
+    if (!this.driver || !this.sound()) return;
+    const newDelay = rows.some(
+      (row, i) =>
+        row.status === 'delayed' &&
+        row.alert?.reason === 'flight' &&
+        (previous[i]?.status !== 'delayed' ||
+          previous[i].offsetMinutes !== row.offsetMinutes ||
+          previous[i].replacement !== row.replacement),
+    );
+    if (newDelay) this.playTone();
+  }
+
   private refresh() {
     if (this.localOnly()) return;
     const rows = this.read();
     const previous = this.rows();
     const i = rows.findIndex((row, index) => !samePickup(row, previous[index]));
     if (i < 0 && rows.length === previous.length) return;
-    this.rows.set(rows);
+    this.displayRows(rows);
     if (!rows[this.selected()]) this.selected.set(0);
     if (i === previous.length) this.selected.set(i);
     this.message.set(
@@ -151,7 +188,7 @@ export class Transport {
     );
   }
   private persist(rows: Pickup[]) {
-    this.rows.set(rows);
+    this.displayRows(rows);
     memory = rows;
     try {
       localStorage.setItem(key, JSON.stringify(rows));

@@ -41,14 +41,28 @@ async function run() {
     const driver = await open(home, 'footer a[href="/transport"]');
     const guest = await open(driver, 'a.open');
     await check(driver, 'Alex Rivera');
+    await driver.locator('.sim[open]').waitFor();
+    await driver.locator('audio').evaluate((audio) => {
+      audio.dataset.plays = '0';
+      audio.addEventListener(
+        'playing',
+        () => (audio.dataset.plays = String(+audio.dataset.plays + 1)),
+      );
+    });
     await capture(driver, 'driver');
     await check(guest, 'Alex Rivera');
     assert.equal(
       await guest.locator('.detail').getByText('45 min delay').count(),
       0,
     );
+    await guest.locator('.sim[open]').waitFor();
+    await guest.locator('summary').click();
+    assert.equal(await guest.locator('.sim[open]').count(), 0);
     await guest.locator('summary').click();
     await click(guest, '45 min delay');
+    await driver
+      .locator('audio[data-plays="1"]')
+      .waitFor({ state: 'attached' });
     await check(driver, /3:40\s*PM/);
     await driver
       .locator('.bell')
@@ -71,6 +85,12 @@ async function run() {
     await check(driver, 'Landed');
     await click(guest, 'On time');
     await check(driver, 'On time');
+    await driver.locator('.delay-sound').click();
+    await click(guest, '45 min delay');
+    await check(driver, /3:40\s*PM/);
+    await click(guest, 'On time');
+    await check(driver, 'On time');
+    assert.equal(await driver.locator('audio').getAttribute('data-plays'), '1');
     await click(driver, 'Start drive');
     await check(guest, 'Driver en route');
     await click(guest, 'I missed my flight');
@@ -98,7 +118,6 @@ async function run() {
     await click(driver, 'Reset demo');
     await click(driver, 'Reset both views');
     await check(guest, 'Alex Rivera');
-    await guest.locator('summary').click();
     await guest.setViewportSize({ width: 390, height: 844 });
     await capture(guest, 'guest-mobile');
     await guest.locator('.layout select').selectOption('1');
