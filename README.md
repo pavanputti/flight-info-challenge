@@ -16,6 +16,15 @@ Under **Profile → View profile**, you can edit your display name or add a seco
 
 Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
 
+<details>
+<summary>Preview dark mode on desktop and mobile</summary>
+
+| Driver alert · desktop | Sign in · mobile |
+| --- | --- |
+| [<img src="docs/screenshots/driver-dark.png" width="650" alt="Dark dashboard with a delayed flight and revised pickup time">](docs/screenshots/driver-dark.png) | [<img src="docs/screenshots/login-dark-mobile.png" width="180" alt="Dark mobile sign-in page with the moon beside the language menu">](docs/screenshots/login-dark-mobile.png) |
+
+</details>
+
 ## Try the airport pickup demo
 
 Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) from the footer, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
