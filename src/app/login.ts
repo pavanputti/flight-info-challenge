@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Language } from './language';
 import { FirebaseError } from 'firebase/app';
 import { Component, inject, signal } from '@angular/core';
@@ -5,6 +6,7 @@ import { Session } from './session';
 
 @Component({
   selector: 'app-login',
+  imports: [RouterLink],
   template: `
     <div class="welcome">
       <div class="poolside" aria-hidden="true"></div>
@@ -71,6 +73,9 @@ import { Session } from './session';
               {{ visible ? t('Hide', 'Ocultar') : t('Show', 'Mostrar') }}
             </button>
           </div>
+          <a routerLink="/forgot-password" class="recovery">{{
+            t('Forgot password?', '¿Olvidaste tu contraseña?')
+          }}</a>
           @if (error()) {
             <p role="alert">{{ error() }}</p>
           }
@@ -82,73 +87,16 @@ import { Session } from './session';
             }}
           </button>
         </form>
+        <p class="account">
+          {{ t('Don’t have an account?', '¿No tienes cuenta?') }}
+          <a routerLink="/signup">{{
+            t('Create an account', 'Crear una cuenta')
+          }}</a>
+        </p>
       </section>
     </div>
   `,
-  styles: `
-    .welcome {
-      display: grid;
-      grid-template-columns: 54% 46%;
-      background: white;
-      align-items: center;
-    }
-    .poolside {
-      background: url('/poolside.webp') center 54% / cover;
-      min-height: clamp(520px, 70vh, 800px);
-      align-self: stretch;
-    }
-    section {
-      padding: clamp(28px, 5vw, 82px);
-    }
-    .google {
-      background: #fff;
-      color: #1f1f1f;
-      border: 1px solid #747775;
-      width: 100%;
-      border-radius: 5px;
-      padding: 12px;
-      font-weight: 500;
-    }
-    .google:hover {
-      background: #f4f6f3;
-    }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #52615d;
-      font-size: 14px;
-      margin-top: 22px;
-    }
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: #dbe1dd;
-    }
-    .password {
-      position: relative;
-    }
-    .password input {
-      padding-right: 74px;
-    }
-    .password button {
-      position: absolute;
-      right: 6px;
-      bottom: 3px;
-    }
-    @media (max-width: 740px) {
-      .welcome {
-        display: block;
-      }
-      .poolside {
-        min-height: 190px;
-        aspect-ratio: 2.2;
-        background-position: center 55%;
-      }
-    }
-  `,
+  styleUrl: './auth.scss',
 })
 export class Login {
   private readonly session = inject(Session);
@@ -180,6 +128,15 @@ export class Login {
         code === 'auth/cancelled-popup-request'
       )
         return;
+      if (code === 'auth/account-exists-with-different-credential') {
+        this.error.set(
+          this.t(
+            'Sign in with your original method, then connect Google in your profile.',
+            'Accede con tu método original y conecta Google desde tu perfil.',
+          ),
+        );
+        return;
+      }
       if (method === 'google') {
         this.error.set(
           code === 'auth/popup-blocked'

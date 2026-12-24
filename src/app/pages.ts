@@ -1,3 +1,4 @@
+import { SignInMethods } from './sign-in-methods';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Session } from './session';
@@ -5,7 +6,7 @@ import { Language } from './language';
 
 @Component({
   selector: 'app-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SignInMethods],
   templateUrl: './pages.html',
   styles: `
     .hero {
@@ -18,7 +19,8 @@ import { Language } from './language';
       align-items: center;
       padding: 6%;
     }
-    .hero video, .hero::before {
+    .hero video,
+    .hero::before {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -33,7 +35,12 @@ import { Language } from './language';
     .hero::before {
       content: '';
       z-index: -1;
-      background: linear-gradient(90deg, #052a26e6, #052a26a8 42%, transparent 88%);
+      background: linear-gradient(
+        90deg,
+        #052a26e6,
+        #052a26a8 42%,
+        transparent 88%
+      );
     }
     .motion {
       position: absolute;
@@ -47,8 +54,13 @@ import { Language } from './language';
       background: #082e29cf;
       color: white;
     }
-    .motion:hover { background: #082e29; }
-    .motion:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 7px #082e29; }
+    .motion:hover {
+      background: #082e29;
+    }
+    .motion:focus-visible {
+      outline: 3px solid white;
+      box-shadow: 0 0 0 7px #082e29;
+    }
     .hero div {
       max-width: 460px;
     }
@@ -117,7 +129,12 @@ import { Language } from './language';
     }
     @media (max-width: 960px) {
       .hero::before {
-        background: linear-gradient(100deg, #052a26e0, #052a26a8 70%, #052a2640);
+        background: linear-gradient(
+          100deg,
+          #052a26e0,
+          #052a26a8 70%,
+          #052a2640
+        );
       }
     }
   `,
@@ -125,7 +142,6 @@ import { Language } from './language';
 export class Page {
   readonly page = inject(ActivatedRoute).snapshot.routeConfig?.path;
   readonly session = inject(Session);
-
   readonly layout = signal('wide');
   readonly playing = signal(false);
   readonly failed = signal(false);
@@ -142,7 +158,9 @@ export class Page {
     setLayout();
     this.autoplay.set(!reduced.matches);
     narrow.addEventListener('change', setLayout);
-    inject(DestroyRef).onDestroy(() => narrow.removeEventListener('change', setLayout));
+    inject(DestroyRef).onDestroy(() =>
+      narrow.removeEventListener('change', setLayout),
+    );
   }
 
   toggleVideo(video: HTMLVideoElement) {

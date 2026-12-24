@@ -1,0 +1,194 @@
+<div class="welcome">
+  <div class="poolside" aria-hidden="true"></div>
+  <section>
+    @if (page === 'verify-email') {
+      <h1>{{ t('Check your email', 'Revisa tu correo') }}</h1>
+      <p class="email">
+        {{
+          t(
+            'Open the verification link sent to',
+            'Abre el enlace de verificación enviado a'
+          )
+        }}
+        <strong>{{ session.pendingEmail() }}</strong>.
+        {{
+          t(
+            'Then return here to continue.',
+            'Después vuelve aquí para continuar.'
+          )
+        }}
+      </p>
+      @if (session.verificationFailed()) {
+        <p role="alert">
+          {{
+            t(
+              'We couldn’t send the link. Request another below.',
+              'No pudimos enviar el enlace. Solicita otro abajo.'
+            )
+          }}
+        </p>
+      }
+      @if (session.profileFailed()) {
+        <p>
+          {{
+            t(
+              'You can add your name from your profile after verification.',
+              'Puedes añadir tu nombre desde tu perfil tras la verificación.'
+            )
+          }}
+        </p>
+      }
+      <button class="primary" [disabled]="busy()" (click)="run('check')">
+        {{ t('I’ve verified my email', 'Ya verifiqué mi correo') }}
+      </button>
+      <button
+        class="secondary link"
+        [disabled]="busy() || remaining() > 0"
+        (click)="run('resend')"
+      >
+        {{ t('Resend verification email', 'Reenviar correo de verificación') }}
+        @if (remaining()) {
+          ({{ remaining() }} s)
+        }
+      </button>
+      <button
+        class="secondary link"
+        [disabled]="busy()"
+        (click)="run('logout')"
+      >
+        {{ t('Back to sign in', 'Volver al inicio de sesión') }}
+      </button>
+      <div role="status">{{ message() }}</div>
+    } @else {
+      <h1>
+        {{
+          signup
+            ? t('Create an account', 'Crear una cuenta')
+            : t('Reset your password', 'Restablece tu contraseña')
+        }}
+      </h1>
+      @if (sent()) {
+        <p role="status">
+          {{
+            t(
+              'If an account exists for this email, you’ll receive a password reset link. Check your inbox and spam folder.',
+              'Si existe una cuenta con este correo, recibirás un enlace para restablecer tu contraseña. Revisa también el correo no deseado.'
+            )
+          }}
+        </p>
+      } @else {
+        <p>
+          {{
+            signup
+              ? t(
+                  'Use an email you can access. We’ll send you a verification link.',
+                  'Usa un correo al que tengas acceso. Te enviaremos un enlace de verificación.'
+                )
+              : t(
+                  'Enter your email to request a password reset link.',
+                  'Escribe tu correo para solicitar un enlace de restablecimiento.'
+                )
+          }}
+        </p>
+        <form [formGroup]="form" (ngSubmit)="run('submit')">
+          <fieldset [disabled]="busy()">
+            @if (signup) {
+              <label for="name">{{ t('Full name', 'Nombre completo') }}</label>
+              <input
+                id="name"
+                formControlName="name"
+                required
+                maxlength="100"
+                autocomplete="name"
+                [attr.aria-invalid]="!!issue('name')"
+                aria-describedby="name-error"
+              />
+              <div class="error" id="name-error" aria-live="polite">
+                {{ issue('name') }}
+              </div>
+            }
+            <label for="email">{{
+              t('Email address', 'Correo electrónico')
+            }}</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              required
+              autocomplete="username"
+              [attr.aria-invalid]="!!issue('email')"
+              aria-describedby="email-error"
+            />
+            <div class="error" id="email-error" aria-live="polite">
+              {{ issue('email') }}
+            </div>
+            @if (signup) {
+              @for (key of keys; track key) {
+                <label [for]="key">{{
+                  key === 'password'
+                    ? t('Password', 'Contraseña')
+                    : t('Confirm password', 'Confirmar contraseña')
+                }}</label>
+                <div class="password">
+                  <input
+                    [id]="key"
+                    [formControlName]="key"
+                    required
+                    autocomplete="new-password"
+                    [type]="visible[key] ? 'text' : 'password'"
+                    [attr.aria-invalid]="!!issue(key)"
+                    [attr.aria-describedby]="key + '-help'"
+                  />
+                  <button
+                    class="link"
+                    type="button"
+                    (click)="visible[key] = !visible[key]"
+                    [attr.aria-controls]="key"
+                  >
+                    {{
+                      visible[key] ? t('Hide', 'Ocultar') : t('Show', 'Mostrar')
+                    }}
+                  </button>
+                </div>
+                <div
+                  [id]="key + '-help'"
+                  aria-live="polite"
+                  [class]="issue(key) ? 'error' : 'hint'"
+                >
+                  {{
+                    issue(key) ||
+                      (key === 'password'
+                        ? t('At least 8 characters.', 'Mínimo 8 caracteres.')
+                        : '')
+                  }}
+                </div>
+              }
+            }
+            <button class="primary">
+              {{
+                busy()
+                  ? t('Please wait…', 'Espera…')
+                  : signup
+                    ? t('Create account', 'Crear cuenta')
+                    : t('Send reset link', 'Enviar enlace')
+              }}
+            </button>
+          </fieldset>
+        </form>
+      }
+      <p class="account">
+        <a routerLink="/login">{{
+          t('Back to sign in', 'Volver al inicio de sesión')
+        }}</a>
+      </p>
+      @if (signup && error()) {
+        <a routerLink="/forgot-password">{{
+          t('Forgot password?', '¿Olvidaste tu contraseña?')
+        }}</a>
+      }
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  </section>
+</div>

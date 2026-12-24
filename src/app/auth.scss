@@ -1,0 +1,100 @@
+.welcome {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  background: white;
+  align-items: center;
+}
+.poolside {
+  background: url('/poolside.webp') center 54% / cover;
+  min-height: clamp(520px, 70vh, 800px);
+  align-self: stretch;
+}
+section {
+  padding: clamp(28px, 5vw, 82px);
+}
+.google {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  width: 100%;
+  border-radius: 5px;
+  padding: 12px;
+  font-weight: 500;
+}
+.google:hover {
+  background: #f4f6f3;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #52615d;
+  font-size: 14px;
+  margin-top: 22px;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #dbe1dd;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 74px;
+}
+.password button {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+}
+@media (max-width: 740px) {
+  .welcome {
+    display: block;
+  }
+  .poolside {
+    min-height: 190px;
+    aspect-ratio: 2.2;
+    background-position: center 55%;
+  }
+}
+
+a {
+  color: #174e43;
+  text-underline-offset: 3px;
+}
+.recovery {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.account {
+  margin: 20px 0 0;
+  text-align: center;
+}
+.hint {
+  color: #405c54;
+  font-size: 14px;
+  margin: 5px 0;
+}
+.error {
+  min-height: 0;
+}
+input[aria-invalid='true'] {
+  border-color: #9b2c18;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.secondary {
+  display: block;
+  margin: 12px auto 0;
+}
+.email {
+  overflow-wrap: anywhere;
+}

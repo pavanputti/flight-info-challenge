@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { FirebaseError } from 'firebase/app';
 import { Login } from './login';
@@ -12,7 +13,7 @@ describe('Guest sign-in', () => {
       'login',
     ]);
     TestBed.configureTestingModule({
-      providers: [{ provide: Session, useValue: session }],
+      providers: [provideRouter([]), { provide: Session, useValue: session }],
     });
     login = TestBed.createComponent(Login).componentInstance;
   });

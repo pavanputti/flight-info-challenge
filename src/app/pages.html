@@ -44,9 +44,12 @@
     }
     <dt>{{t('Email address','Correo electrónico')}}</dt>
     <dd>{{user.email}}</dd>
+    <dt>{{t('Email status','Estado del correo')}}</dt>
+    <dd>{{user.emailVerified ? t('Verified','Verificado') : t('Unverified','Sin verificar')}}</dd>
     <dt>{{t('Language','Idioma')}}</dt>
     <dd>{{t('English','Español')}}</dd>
   </dl>
+  <app-sign-in-methods />
   <a routerLink="/itineraries">{{t('View itineraries','Ver itinerarios')}}</a>}
   } @case('support'){
   <h1>{{t('How can we help?','¿Cómo podemos ayudarte?')}}</h1>

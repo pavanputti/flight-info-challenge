@@ -1,6 +1,7 @@
-import { requireGuest } from './session';
+import { requireGuest, requirePending } from './session';
 import { Routes } from '@angular/router';
 import { Login } from './login';
+const account = () => import('./account').then((m) => m.Account);
 const page = () => import('./pages').then((m) => m.Page);
 export const routes: Routes = [
   {
@@ -37,6 +38,18 @@ export const routes: Routes = [
   { path: 'about', loadComponent: page, title: 'About | Cala' },
   { path: 'blog', loadComponent: page, title: 'Blog | Cala' },
   { path: 'contact', loadComponent: page, title: 'Contact | Cala' },
+  { path: 'signup', loadComponent: account, title: 'Create account | Cala' },
+  {
+    path: 'forgot-password',
+    loadComponent: account,
+    title: 'Reset password | Cala',
+  },
+  {
+    path: 'verify-email',
+    canActivate: [requirePending],
+    loadComponent: account,
+    title: 'Verify email | Cala',
+  },
   { path: 'login', component: Login, title: 'Sign in | Cala' },
   {
     path: 'flight',
