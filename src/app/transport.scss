@@ -205,3 +205,64 @@ select {
     width: 100%;
   }
 }
+.sim {
+  margin-bottom: 12px;
+  border: 1px solid #c6d4cd;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 14px;
+}
+summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font-weight: 600;
+}
+.sim p {
+  margin: 0 0 10px;
+}
+.sim .actions {
+  padding-bottom: 14px;
+}
+.sim .actions button {
+  font-size: 14px;
+  padding: 8px 12px;
+  width: auto;
+}
+.sim .actions button[aria-pressed='true'] {
+  background: #174e43;
+  color: white;
+}
+.bell,
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bell {
+  margin-left: auto;
+  background: transparent;
+  font-weight: 600;
+}
+.bell b {
+  background: #174e43;
+  color: white;
+  border-radius: 20px;
+  padding: 1px 8px;
+}
+.alert-row {
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #c6d4cd;
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .switch a {
+    padding-inline: 8px;
+  }
+  .bell {
+    gap: 4px;
+    font-size: 14px;
+  }
+}

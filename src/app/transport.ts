@@ -6,6 +6,13 @@ import {
   DestroyRef,
   HostListener,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FlightTrackingService,
+  MockFlightTrackingService,
+  FlightState,
+  flightStates,
+} from './flight-tracking';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Language } from './language';
 import {
@@ -19,18 +26,45 @@ import {
   readPickups,
   samples,
   stages,
+  finished,
+  replacements,
+  updateFlight,
 } from './demo-pickups';
 
-const key = 'cala.transport-demo.v1';
+function samePickup(a: Pickup | undefined, b: Pickup | undefined) {
+  return (
+    !!a &&
+    !!b &&
+    a.status === b.status &&
+    a.stage === b.stage &&
+    a.offsetMinutes === b.offsetMinutes &&
+    a.missed === b.missed &&
+    a.replacement === b.replacement &&
+    a.alert?.reason === b.alert?.reason &&
+    a.alert?.previous === b.alert?.previous
+  );
+}
+
+const key = 'cala.transport-demo.v2';
 // Preserve demo progress on same-tab route changes if storage is disabled.
 let memory: Pickup[] | undefined;
 
 @Component({
   imports: [RouterLink],
+  providers: [
+    MockFlightTrackingService,
+    { provide: FlightTrackingService, useExisting: MockFlightTrackingService },
+  ],
   templateUrl: './transport.html',
   styleUrl: './transport.scss',
 })
 export class Transport {
+  readonly events = flightStates;
+  readonly simulation = inject(MockFlightTrackingService);
+  readonly alertsOpen = signal(false);
+  readonly later = signal<number | null>(null);
+  readonly pending = computed(() => this.list().filter((item) => item.alert));
+  readonly finished = finished;
   readonly lang = inject(Language);
   readonly t = this.lang.text;
   readonly driver =
@@ -59,6 +93,18 @@ export class Transport {
 
   constructor() {
     if (!this.rows()[this.selected()]) this.selected.set(0);
+    inject(FlightTrackingService)
+      .updates$.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        const rows = this.localOnly() ? this.rows() : this.read();
+        const next = updateFlight(rows, event);
+        if (next === rows) {
+          this.refresh();
+          return;
+        }
+        this.persist(next);
+        this.message.set(this.summary(event.tripId));
+      });
     try {
       this.channel = new BroadcastChannel(key);
       this.channel.onmessage = () => this.refresh();
@@ -83,11 +129,7 @@ export class Transport {
     if (this.localOnly()) return;
     const rows = this.read();
     const previous = this.rows();
-    const i = rows.findIndex(
-      (row, index) =>
-        row.scenario !== previous[index]?.scenario ||
-        row.stage !== previous[index]?.stage,
-    );
+    const i = rows.findIndex((row, index) => !samePickup(row, previous[index]));
     if (i < 0 && rows.length === previous.length) return;
     this.rows.set(rows);
     if (!rows[this.selected()]) this.selected.set(0);
@@ -120,6 +162,8 @@ export class Transport {
     this.channel?.postMessage('refresh');
   }
   reset() {
+    this.later.set(null);
+    this.alertsOpen.set(false);
     this.selected.set(0);
     this.persist(initialPickups());
     this.message.set(this.t('Demo reset.', 'Demo reiniciada.'));
@@ -129,15 +173,10 @@ export class Transport {
     this.selected.set(i);
     this.message.set('');
   }
-  apply(action: Action) {
-    const i = this.current().id;
+  apply(action: Action, i = this.current().id) {
     const latest = this.localOnly() ? this.rows() : this.read();
     const before = this.rows()[i];
-    if (
-      action !== 'add' &&
-      (latest[i]?.scenario !== before.scenario ||
-        latest[i]?.stage !== before.stage)
-    ) {
+    if (action !== 'add' && !samePickup(latest[i], before)) {
       this.refresh();
       return;
     }
@@ -147,21 +186,50 @@ export class Transport {
       return;
     }
     this.persist(next);
+    if (action === 'ack') {
+      this.message.set(this.t('Update acknowledged.', 'Aviso confirmado.'));
+      return;
+    }
+    this.later.set(null);
     if (action === 'add') this.selected.set(next.length - 1);
     this.message.set(this.summary(this.selected()));
   }
   time(minutes: number | null) {
     if (minutes === null) return '—';
-    return this.lang.time(Math.floor(minutes / 60) + ':' + (minutes % 60));
+    const clock = (minutes + 1440) % 1440;
+    return (
+      this.lang.time(Math.floor(clock / 60) + ':' + (clock % 60)) +
+      (minutes >= 1440 ? ' (+1)' : minutes < 0 ? ' (−1)' : '')
+    );
   }
   status(row: Pickup) {
+    if (row.missed) return this.t('Missed flight', 'Vuelo perdido');
+    const n = Math.abs(row.offsetMinutes);
     return {
       scheduled: this.t('On time', 'A tiempo'),
-      delayed: this.t('45 min late', '45 min de retraso'),
+      delayed: this.t(n + ' min late', n + ' min de retraso'),
+      early: this.t(n + ' min early', n + ' min de adelanto'),
+      landed: this.t('Landed', 'Aterrizó'),
+      diverted: this.t('Diverted', 'Desviado'),
       cancelled: this.t('Cancelled', 'Cancelado'),
-      missed: this.t('Missed connection', 'Conexión perdida'),
-      rebooked: this.t('Rebooked', 'Nuevo vuelo'),
-    }[row.scenario];
+    }[row.status];
+  }
+  eventLabel(state: FlightState) {
+    return {
+      scheduled: this.t('On time', 'A tiempo'),
+      delayed: this.t('45 min delay', 'Retraso de 45 min'),
+      early: this.t('20 min early', '20 min de adelanto'),
+      landed: this.t('Landed', 'Aterrizó'),
+      diverted: this.t('Diverted', 'Desviado'),
+      cancelled: this.t('Cancelled', 'Cancelado'),
+    }[state];
+  }
+  alertTitle(row: Pickup) {
+    if (row.alert?.reason === 'added')
+      return this.t('New pickup', 'Nueva recogida');
+    if (row.alert?.reason === 'replacement')
+      return this.t('Replacement flight', 'Vuelo alternativo');
+    return this.status(row);
   }
   progress(row: Pickup) {
     if (held(row)) return this.t('On hold', 'En pausa');
@@ -182,17 +250,14 @@ export class Transport {
     ][stages.indexOf(row.stage)];
   }
   label(action: Action) {
-    return {
-      scheduled: this.t('Restore original time', 'Restaurar horario'),
-      delayed: this.t('Simulate 45 min delay', 'Simular 45 min de retraso'),
-      missed: this.t('I missed my connection', 'Perdí mi conexión'),
-      cancelled: this.t('Simulate cancellation', 'Simular cancelación'),
-      rebooked: this.t(
-        'Use replacement flight DL 618',
-        'Usar vuelo alternativo DL 618',
-      ),
-      add: this.t('Add sample itinerary', 'Añadir itinerario de ejemplo'),
-      advance: '',
-    }[action];
+    if (action === 'missed')
+      return this.t('I missed my flight', 'Perdí mi vuelo');
+    if (action === 'add')
+      return this.t('Add sample itinerary', 'Añadir itinerario de ejemplo');
+    const flight =
+      replacements[this.current().replacement === 1 ? 1 : 0].flight;
+    return (
+      this.t('Use replacement flight ', 'Usar vuelo alternativo ') + flight
+    );
   }
 }

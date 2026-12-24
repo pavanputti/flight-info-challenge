@@ -66,11 +66,47 @@
           'Almacenamiento no disponible. Cambia de vista en esta pestaña.'
         )
       : t(
-          'Open both views in separate tabs of this browser. Try a delay as a guest, then update the pickup as the driver.',
-          'Abre ambas vistas en pestañas de este navegador. Simula un retraso como huésped y actualiza la recogida como conductor.'
+          'Open both views in this browser. Use Demo controls to simulate a flight update and watch the pickup change.',
+          'Abre ambas vistas en este navegador. Usa los controles de demo para simular un cambio de vuelo y ver cómo cambia la recogida.'
         )
   }}
 </p>
+@let trip = current();
+<details class="sim">
+  <summary>
+    {{ t('Demo controls', 'Controles de demo') }} · {{ trip.flight }}
+  </summary>
+  @if (trip.missed || finished(trip)) {
+    <p>
+      {{
+        t(
+          'Monitoring stopped for this flight. Choose another trip or reset the demo.',
+          'Seguimiento detenido. Elige otro viaje o reinicia la demo.'
+        )
+      }}
+    </p>
+  } @else {
+    <p>
+      {{
+        t(
+          'Simulate an airline update for',
+          'Simula un aviso de la aerolínea para'
+        )
+      }}
+      {{ trip.name }} · {{ trip.flight }}
+    </p>
+    <div class="actions">
+      @for (state of events; track state) {
+        <button
+          [attr.aria-pressed]="trip.status === state"
+          (click)="simulation.simulate(trip, state)"
+        >
+          {{ eventLabel(state) }}
+        </button>
+      }
+    </div>
+  }
+</details>
 <div class="switch">
   <a
     routerLink="/transport"
@@ -84,7 +120,58 @@
     [attr.aria-current]="!driver ? 'page' : null"
     >{{ t('Guest', 'Huésped') }}</a
   >
+  @if (driver) {
+    <button
+      class="bell"
+      [attr.aria-expanded]="alertsOpen()"
+      aria-controls="alerts"
+      (click)="alertsOpen.set(!alertsOpen())"
+    >
+      <svg
+        width="20"
+        height="20"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21q2 2 4 0" />
+      </svg>
+      {{ t('Alerts', 'Avisos') }}
+      <b aria-live="polite">{{ pending().length }}</b>
+    </button>
+  }
 </div>
+@if (driver) {
+  <div id="alerts" [hidden]="!alertsOpen()">
+    @for (item of pending(); track item.id) {
+      <div class="alert-row">
+        <div>
+          <strong
+            >{{ item.name }} · {{ item.flight }} ·
+            {{ alertTitle(item) }}</strong
+          >
+          <div>
+            {{ t('Pickup', 'Recogida') }} ·
+            @if (
+              item.alert?.previous != null &&
+              item.alert?.previous !== item.pickup
+            ) {
+              <s>{{ time(item.alert!.previous) }}</s> →
+            }
+            {{ held(item) ? progress(item) : time(item.pickup) }}
+          </div>
+        </div>
+        <button class="link" (click)="apply('ack', item.id)">
+          {{ t('Acknowledge', 'Confirmar') }} · {{ item.flight }}
+        </button>
+      </div>
+    } @empty {
+      <p>{{ t('You’re all caught up.', 'No hay avisos pendientes.') }}</p>
+    }
+  </div>
+}
 <div class="notice" role="status">{{ message() }}</div>
 <div class="layout">
   <section>
@@ -124,7 +211,7 @@
           >{{ item.flight }} · T{{ item.terminal
           }}<span>{{ progress(item) }}</span></span
         >
-        @if (item.scenario !== 'scheduled') {
+        @if (item.status !== 'scheduled' || item.missed) {
           <em [class.hold]="held(item)">{{ status(item) }}</em>
         }
       </button>
@@ -135,7 +222,6 @@
       </button>
     }
   </section>
-  @let trip = current();
   <section class="detail">
     <div class="title">
       <h2>{{ trip.name }}</h2>
@@ -148,7 +234,7 @@
     </p>
     <div class="ticket">
       <strong>{{ trip.flight }}</strong> · {{ status(trip) }}
-      @if (trip.scenario === 'rebooked') {
+      @if (trip.replacement) {
         <span>
           · {{ t('Replaces', 'Sustituye a') }} {{ listOriginal(trip.id) }}</span
         >
@@ -159,7 +245,13 @@
           <dd>{{ time(trip.scheduled) }}</dd>
         </div>
         <div>
-          <dt>{{ t('Est. arrival', 'Llegada est.') }}</dt>
+          <dt>
+            {{
+              trip.status === 'landed'
+                ? t('Landed', 'Aterrizó')
+                : t('Est. arrival', 'Llegada est.')
+            }}
+          </dt>
           <dd>{{ time(trip.arrival) }}</dd>
         </div>
         <div>
@@ -176,7 +268,16 @@
         )
       }}
     </p>
-    @if (held(trip)) {
+    @if (trip.status === 'diverted' && !trip.missed) {
+      <p>
+        {{
+          t(
+            'Pickup on hold. Confirm the arrival airport before resuming transportation.',
+            'Recogida en pausa. Confirma el aeropuerto de llegada antes de reanudar el traslado.'
+          )
+        }}
+      </p>
+    } @else if (held(trip)) {
       <p>
         {{
           driver
@@ -213,7 +314,22 @@
       </button>
     }
     @if (!driver) {
+      @if (held(trip) && later() === trip.id) {
+        <p role="status">
+          {{
+            t(
+              'Pickup remains on hold. Return here when you have a new flight.',
+              'La recogida sigue en pausa. Vuelve cuando tengas un nuevo vuelo.'
+            )
+          }}
+        </p>
+      }
       <div class="actions">
+        @if (held(trip) && later() !== trip.id) {
+          <button (click)="later.set(trip.id)">
+            {{ t('I’ll update later', 'Actualizaré más tarde') }}
+          </button>
+        }
         @for (a of actions(); track a) {
           <button [class.primary]="a === 'rebooked'" (click)="apply(a)">
             {{ label(a) }}
