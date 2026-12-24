@@ -35,6 +35,7 @@ describe('Guest arrivals', () => {
           useValue: {
             user: () => ({ uid: 'guest1' }),
             authenticated: async () => signedIn,
+            entryRoute: () => '/login',
           },
         },
       ],

@@ -235,8 +235,7 @@ export const requireGuest: CanActivateFn = async () => {
   const router = inject(Router);
   const session = inject(Session);
   return (
-    (await session.authenticated()) ||
-    router.parseUrl(session.pendingEmail?.() ? '/verify-email' : '/login')
+    (await session.authenticated()) || router.parseUrl(session.entryRoute())
   );
 };
 
