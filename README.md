@@ -16,13 +16,13 @@ Under **Profile → View profile**, you can edit your display name or add a seco
 
 Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) from the footer, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
 
-1. Choose Alex Rivera. Expand **Demo controls** in either tab and select **45 min delay**. The driver’s suggested pickup changes from 2:55 PM to 3:40 PM, Cancún time.
+1. Choose Alex Rivera. Under **Demo controls**, select **45 min delay** in either tab. The controls start open and can be collapsed. The driver’s suggested pickup changes from 2:55 PM to 3:40 PM, Cancún time.
 2. In **Driver**, open **Alerts** to see the original and updated pickup times. Select **Acknowledge**. Multiple changes to one pickup share a single alert until acknowledged.
 3. In **Guest**, select **I missed my flight** and **I’ll update later**. The driver sees **On hold** and can’t advance the pickup. Select **Use replacement flight DL 618** to resume with the same guest.
 4. In **Driver**, select **Start drive**, then **Arrived at airport**. The guest sees the driver’s progress. Continue through pickup and drop-off.
 5. Try **Add sample itinerary** in the guest view or **Reset demo** to restore the original examples in both tabs.
 
-The [simulated flight service](src/app/flight-tracking.ts) publishes on-time, delayed, early, cancelled, diverted and landed events. The [pickup rules](src/app/demo-pickups.ts) pause transport for cancellations and diversions. A missed flight is a guest report. Updates for the old flight cannot resume that pickup after the guest reports missing it or switches to a replacement. Alerts appear in the dashboard only.
+The [simulated flight service](src/app/flight-tracking.ts) publishes on-time, delayed, early, cancelled, diverted and landed events. The [pickup rules](src/app/demo-pickups.ts) pause transport for cancellations and diversions. A missed flight is a guest report. Updates for the old flight cannot resume that pickup after the guest reports missing it or switches to a replacement. The driver dashboard plays a short chime for each new delay. Use **Delay sound** to mute it or turn it back on and hear a preview. Some browsers require a click or tap in the driver tab before audio can play. The pickup time and visible alerts update even when sound is blocked or muted. No device notifications are sent.
 
 The demo is public and uses fictional data. It never reads submitted itineraries, grants staff access, contacts drivers, or sends flight details. Pickup times use a fixed 45-minute allowance after the simulated arrival. The demo stores scenario choices, pending alerts and pickup progress in this browser’s local storage until reset or cleared. BroadcastChannel and storage events keep the tabs in sync. Live tracking and dispatch would require a flight data provider, persistent reservations and server-enforced driver assignments.
 

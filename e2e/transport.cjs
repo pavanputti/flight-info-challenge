@@ -22,12 +22,17 @@ async function run() {
   const check = (page, text) =>
     page.locator('.detail').getByText(text, { exact: false }).first().waitFor();
   const capture = async (page, name) => {
+    await page.bringToFront();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await page.screenshot({ path: 'views/' + name + '.png', fullPage: true });
+    await page.screenshot({
+      path: 'views/' + name + '.png',
+      fullPage: true,
+      timeout: 30000,
+    });
   };
   mkdirSync('views', { recursive: true });
   try {
@@ -73,6 +78,7 @@ async function run() {
       .getByText(/2:55\s*PM/)
       .first()
       .waitFor();
+    await driver.waitForFunction(() => document.querySelector('audio').ended);
     await capture(driver, 'driver-alert');
     await click(driver, 'Acknowledge · AA 204');
     await driver
