@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - run: bash scripts/test-release.sh
       - run: npm ci
       - run: npm run test:jest
       - run: npm test -- --watch=false --browsers=ChromeHeadless
@@ -28,3 +29,16 @@ jobs:
           name: transport-views
           path: views/
           retention-days: 3
+
+      - name: Package tested Hosting files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: bash scripts/package-hosting.sh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: hosting-${{ github.sha }}
+          path: |
+            hosting.tar.gz
+            hosting.sha256
+          if-no-files-found: error
+          retention-days: 7

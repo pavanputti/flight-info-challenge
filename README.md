@@ -159,13 +159,14 @@ GitHub Actions runs both test suites and the build on pushes and pull requests. 
 
 With Firebase CLI access to the Cala project, run the following from the repository root.
 
-```sh
-npm run build
-firebase deploy --only hosting --project cala-guest-arrivals
-```
+After explicit approval to publish, use the [release guide](docs/release.md) to deploy the tested main commit.
 
 [Hosting configuration](firebase.json) rewrites application routes to `index.html` so direct links and refreshes work. [Route guards](src/app/app.routes.ts) require a verified email for the form, itineraries, and profile. The challenge headers are visible in the browser bundle. A production backend should verify the user's Firebase ID token and enforce access to each guest's records.
 
 ## Media
 
 The homepage video was adapted from [a beach drone clip posted by EVO on Pinterest](https://www.pinterest.com/pin/986710599613688485/). The login page uses the supplied poolside photo. The original coastal photo, `cala.jpg`, is by [Antonio Araujo on Unsplash](https://unsplash.com/photos/tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk).
+
+## Developing a feature
+
+Start with [AGENTS.md](AGENTS.md) for the approval process, [the project guide](docs/project-guide.md) for business rules and [the release guide](docs/release.md) for publishing the tested GitHub build. Assistants without automatic discovery can read the [feature delivery instructions](.agents/skills/feature-delivery/SKILL.md) directly.
