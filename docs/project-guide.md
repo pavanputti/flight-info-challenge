@@ -1,0 +1,22 @@
+# Cala project guide
+
+Read the relevant source and tests before relying on this map. Paths below are relative to src/app.
+
+| Area | Start here | Behavior to preserve |
+| --- | --- | --- |
+| Navigation and access | app.routes.ts, app.component.ts, session.ts | Home and pickup demos are public. Profile, flight and itinerary routes require verified access. |
+| Accounts | account.ts, login.ts, sign-in-methods.ts | Link methods through authenticated ownership checks. Display names do not identify accounts. |
+| Flight form | flight.ts, flight.html, time-picker.ts, flight-validation.ts | Track the final flight. Arrival date cannot be in the past. Include the traveler in the 1–15 guest range. |
+| Import | flight-import.ts, read-confirmation.ts, confirmation.ts | Review extracted values before sending. Allow retry and manual entry. |
+| Submission and list | flight.service.ts, itineraries.ts, trip-list.ts, trip-detail.ts | New submissions use the challenge POST. The tab keeps a guest-specific copy. Edit and delete affect that copy. |
+| Language and help | language.ts, mochi.ts, support-form.ts | Localize interface text. Preserve original guest comments. |
+| Pickup demo | transport.ts, demo-pickups.ts, flight-tracking.ts | Use fictional data. Driver and guest views share browser updates. A delay can trigger a driver chime. |
+
+## Decisions and reasons
+
+- The challenge supplies a submission endpoint. Local list edits cannot promise to update resort records.
+- Only the last flight is known. A flight delay comes from simulated events. A missed flight requires a guest report because flight status cannot establish who boarded.
+- Public demo views let a reviewer see both sides without a staff account. They must stay separate from real itineraries.
+- Keep approval in the conversation. GitHub tests each push. The approved release command selects the exact tested build, keeping Firebase credentials on the release machine.
+
+When changing a rule, update its row and append the decision, reason and relevant test or commit. Use git log for the chronological record.
