@@ -158,6 +158,7 @@ async function run() {
     await guest.locator('button[lang="en"]').click();
     await guest.goto(root + '/login');
     await guest.locator('input[type="password"]').first().waitFor();
+    await capture(guest, 'login-dark-narrow');
     await guest.setViewportSize({ width: 390, height: 844 });
     await capture(guest, 'login-dark-mobile');
     await guest.setViewportSize({ width: 1440, height: 900 });
