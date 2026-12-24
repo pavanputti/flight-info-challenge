@@ -17,7 +17,7 @@ dialog {
   margin: 0;
   padding: 0;
   background: none;
-  color: var(--green);
+  color: var(--accent);
   text-align: left;
   border-radius: 16px;
   max-width: 100%;
@@ -46,10 +46,10 @@ dialog {
   position: relative;
   overflow-wrap: anywhere;
   box-shadow: 0 3px 14px #103c3426;
-  background: white;
+  background: var(--surface);
   padding: 9px 18px;
   border-radius: 20px;
-  border: 1px solid #c5d8ce;
+  border: 1px solid var(--line);
   font-size: 16px;
   line-height: 1.35;
 }
@@ -60,7 +60,7 @@ dialog {
   top: calc(50% - 8px);
   width: 14px;
   height: 14px;
-  background: white;
+  background: var(--surface);
   border: solid;
   border-color: inherit;
   border-width: 1px 1px 0 0;
@@ -73,7 +73,7 @@ dialog {
   }
 }
 .launch:focus-visible {
-  outline: 3px solid #153f36;
+  outline: 3px solid var(--accent);
   box-shadow: 0 0 0 6px white;
 }
 :host:has(dialog[open]) .launch {
@@ -82,10 +82,10 @@ dialog {
 .greeting strong {
   display: block;
   font-size: 14px;
-  color: #345d53;
+  color: var(--muted);
 }
 .launch:hover .greeting {
-  border-color: var(--green);
+  border-color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -97,8 +97,8 @@ dialog {
   border: none;
   padding: 0;
   border-radius: 18px;
-  background: #fafaf6;
-  color: #163e35;
+  background: var(--page);
+  color: var(--ink);
   box-shadow: 0 15px 70px #052e2744;
   font-size: 15px;
   overflow-wrap: anywhere;
@@ -156,8 +156,8 @@ a {
 .option,
 .score,
 article {
-  border: 1px solid #77928a;
-  background: white;
+  border: 1px solid var(--edge-color);
+  background: var(--surface);
   border-radius: 10px;
   padding: 10px 12px;
 }
@@ -168,14 +168,14 @@ article {
 }
 .option:hover,
 .score:hover {
-  background: #e4f1eb;
+  background: var(--selected);
 }
 .score {
   flex: 1;
   padding: 4px;
 }
 .question {
-  background: #e3efe8;
+  background: var(--selected);
   border-radius: 14px 14px 0 14px;
   margin-left: auto;
   width: fit-content;
@@ -204,7 +204,7 @@ label {
 }
 input,
 textarea {
-  border-color: #687f79;
+  border-color: var(--edge-color);
   font-size: 16px;
 }
 form,
@@ -218,16 +218,16 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #155347;
+  color: var(--accent);
 }
 small {
   display: block;
   margin: 8px 0 14px;
-  color: #465e56;
+  color: var(--muted);
 }
 hr {
   border: 0;
-  border-top: 1px solid #cad6d1;
+  border-top: 1px solid var(--line);
   margin: 18px 0;
 }
 @media (max-width: 390px) {

@@ -89,7 +89,7 @@ import { Language } from './language';
       box-shadow: 0 0 0 3px #b7ba96;
     }
     article {
-      background: white;
+      background: var(--surface);
       max-width: 780px;
       margin: auto;
       padding: clamp(22px, 5vw, 65px);
@@ -100,16 +100,16 @@ import { Language } from './language';
       margin: 32px 0 8px;
     }
     a:not(.primary) {
-      color: #19584a;
+      color: var(--accent);
     }
     details,
     dt {
-      border-top: 1px solid #d4ddd7;
+      border-top: 1px solid var(--line);
       padding: 18px 0;
     }
     dt {
       padding-bottom: 3px;
-      color: #53665e;
+      color: var(--muted);
       font-size: 14px;
     }
     dd {

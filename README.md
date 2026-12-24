@@ -12,6 +12,10 @@ You can also [create an account](https://cala-guest-arrivals.web.app/signup) wit
 
 Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
 
+## Appearance
+
+Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
+
 ## Try the airport pickup demo
 
 Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) from the footer, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
@@ -156,8 +160,6 @@ Open [localhost:4200](http://localhost:4200) and choose **Continue with Google**
 GitHub Actions runs both test suites and the build on pushes and pull requests. It then [tests the transportation demo](e2e/transport.cjs) in two Chrome tabs and captures desktop and mobile views. Automated submission tests mock the challenge endpoint.
 
 ## Deploy
-
-With Firebase CLI access to the Cala project, run the following from the repository root.
 
 After explicit approval to publish, use the [release guide](docs/release.md) to deploy the tested main commit.
 

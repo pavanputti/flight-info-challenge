@@ -1,7 +1,7 @@
 .welcome {
   display: grid;
   grid-template-columns: 54% 46%;
-  background: white;
+  background: var(--surface);
   align-items: center;
 }
 .poolside {
@@ -22,13 +22,13 @@ section {
   font-weight: 500;
 }
 .google:hover {
-  background: #f4f6f3;
+  background: #edf1ee;
 }
 .divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #52615d;
+  color: var(--muted);
   font-size: 14px;
   margin-top: 22px;
 }
@@ -37,7 +37,7 @@ section {
   content: '';
   flex: 1;
   height: 1px;
-  background: #dbe1dd;
+  background: var(--line);
 }
 .password {
   position: relative;
@@ -62,7 +62,7 @@ section {
 }
 
 a {
-  color: #174e43;
+  color: var(--accent);
   text-underline-offset: 3px;
 }
 .recovery {
@@ -75,7 +75,7 @@ a {
   text-align: center;
 }
 .hint {
-  color: #405c54;
+  color: var(--muted);
   font-size: 14px;
   margin: 5px 0;
 }
@@ -83,7 +83,7 @@ a {
   min-height: 0;
 }
 input[aria-invalid='true'] {
-  border-color: #9b2c18;
+  border-color: var(--error);
 }
 fieldset {
   border: 0;

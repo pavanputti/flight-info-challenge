@@ -145,10 +145,10 @@ import { Itineraries } from './itineraries';
       margin-top: 22px;
     }
     dt {
-      color: #52655f;
+      color: var(--muted);
       font-size: 14px;
       padding-top: 12px;
-      border-top: 1px solid #d4ddd7;
+      border-top: 1px solid var(--line);
     }
     dd {
       margin: 3px 0 14px;
@@ -156,7 +156,7 @@ import { Itineraries } from './itineraries';
       overflow-wrap: anywhere;
     }
     .actions .primary {
-      color: white;
+      color: var(--on-action);
       text-decoration: none;
     }
   `,

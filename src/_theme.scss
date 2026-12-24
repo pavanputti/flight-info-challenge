@@ -1,0 +1,55 @@
+// Native controls and Cala components follow the same appearance.
+:root {
+  color-scheme: light;
+  --page: #f7f6f1;
+  --surface: #fff;
+  --field: #fff;
+  --ink: #183e36;
+  --muted: #4c5c58;
+  --line: #d5dfd9;
+  --edge-color: #697d78;
+  --soft: #f4f7f4;
+  --selected: #e1eee6;
+  --accent: #174e43;
+  --action: #174e43;
+  --action-hover: #0d3a32;
+  --on-action: white;
+  --error: #982a19;
+  --error-bg: #fff4ef;
+  --warning: #734900;
+  --warning-bg: #fff1d4;
+  --focus: #b45b20;
+  --sun: inline;
+  --moon: none;
+}
+@mixin night {
+  color-scheme: dark;
+  --page: #101716;
+  --surface: #1a2523;
+  --field: #121d1b;
+  --ink: #edf5ef;
+  --muted: #b8cbc3;
+  --line: #3d514c;
+  --edge-color: #809d94;
+  --soft: #22322f;
+  --selected: #29483f;
+  --accent: #9ce2c6;
+  --action: #97dfc2;
+  --action-hover: #b7efd8;
+  --on-action: #0c3127;
+  --error: #ffb39e;
+  --error-bg: #492720;
+  --warning: #ffda94;
+  --warning-bg: #49371e;
+  --focus: #ffc481;
+  --sun: none;
+  --moon: inline;
+}
+:root[data-theme='dark'] {
+  @include night;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include night;
+  }
+}

@@ -13,8 +13,8 @@ main {
   margin-block: 14px 54px;
 }
 header {
-  background: white;
-  border-bottom: 1px solid #dde3db;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 nav,
 .left,
@@ -72,8 +72,8 @@ i {
   position: absolute;
   right: 0;
   top: 100%;
-  background: white;
-  border: 1px solid #d6ded9;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: 0 8px 24px #17382f1c;
   padding: 5px;
   min-width: 174px;
@@ -89,7 +89,7 @@ i {
 }
 .panel :is(a, button):hover,
 [aria-pressed='true'] {
-  background: #eef4f0;
+  background: var(--selected);
 }
 svg {
   width: 20px;
@@ -144,7 +144,7 @@ footer nav {
   .left {
     order: 3;
     width: 100%;
-    border-top: 1px solid #edf0eb;
+    border-top: 1px solid var(--line);
     gap: 24px;
   }
   .brand {
@@ -183,7 +183,7 @@ footer nav {
   position: absolute;
   left: 12px;
   top: -200px;
-  background: white;
+  background: var(--surface);
   padding: 12px;
   z-index: 20;
 }
@@ -197,4 +197,54 @@ main:has(form :focus, fieldset:disabled) app-mochi {
 
 main#main:focus {
   outline: none;
+}
+
+#appearance {
+  justify-content: center;
+  width: 40px;
+  border-radius: 50%;
+}
+#appearance svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.sun {
+  display: var(--sun);
+}
+.moon {
+  display: var(--moon);
+}
+.themes strong {
+  display: block;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.themes [aria-pressed='true']::after {
+  content: '✓';
+  float: right;
+}
+@media (max-width: 540px) {
+  .right {
+    gap: 8px;
+  }
+  #appearance {
+    width: 32px;
+  }
+  .themes {
+    right: -56px;
+  }
+}
+@media (max-width: 360px) {
+  .right {
+    gap: 5px;
+  }
+  .right button {
+    gap: 4px;
+  }
+  .left {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
 }

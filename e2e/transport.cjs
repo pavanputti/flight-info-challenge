@@ -70,6 +70,22 @@ async function run() {
       .waitFor();
     assert.equal(await driver.locator('audio, .delay-sound').count(), 0);
     await capture(driver, 'driver-alert');
+    const scheme = (page) =>
+      page.locator('body').evaluate((el) => getComputedStyle(el).colorScheme);
+    const choose = async (page, label) => {
+      await page.locator('#appearance').click();
+      await page.locator('.themes button').filter({ hasText: label }).click();
+    };
+    await driver.emulateMedia({ colorScheme: 'dark' });
+    assert.equal(await scheme(driver), 'dark');
+    await driver.emulateMedia({ colorScheme: 'light' });
+    assert.equal(await scheme(driver), 'light');
+    await choose(driver, 'Dark');
+    assert.equal(await scheme(driver), 'dark');
+    await guest.waitForFunction(
+      () => getComputedStyle(document.body).colorScheme === 'dark',
+    );
+    await capture(driver, 'driver-dark');
     await click(driver, 'Acknowledge · AA 204');
     await driver
       .locator('.bell')
@@ -109,6 +125,15 @@ async function run() {
     await click(driver, 'Reset both views');
     await check(guest, 'Alex Rivera');
     await guest.setViewportSize({ width: 390, height: 844 });
+    await capture(guest, 'guest-dark-mobile');
+    await guest.reload();
+    await check(guest, 'Alex Rivera');
+    assert.equal(await scheme(guest), 'dark');
+    await guest.emulateMedia({ colorScheme: 'dark' });
+    await choose(guest, 'Light');
+    assert.equal(await scheme(guest), 'light');
+    await guest.emulateMedia({ colorScheme: 'light' });
+    await choose(guest, 'System');
     await capture(guest, 'guest-mobile');
     await guest.locator('.layout select').selectOption('1');
     await check(guest, 'Maya Chen');
@@ -116,6 +141,27 @@ async function run() {
     await check(guest, 'Maya Chen');
     await guest.setViewportSize({ width: 320, height: 700 });
     await capture(guest, 'driver-mobile');
+    await guest.locator('#language').click();
+    await guest.locator('button[lang="es"]').click();
+    await choose(guest, 'Oscuro');
+    await guest.locator('#appearance').focus();
+    await guest.keyboard.press('Enter');
+    await guest.locator('.themes').waitFor();
+    await capture(guest, 'appearance-es');
+    await guest.keyboard.press('Escape');
+    assert.ok(
+      await guest
+        .locator('#appearance')
+        .evaluate((el) => el === document.activeElement),
+    );
+    await guest.locator('#language').click();
+    await guest.locator('button[lang="en"]').click();
+    await guest.goto(root + '/login');
+    await guest.locator('input[type="password"]').first().waitFor();
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await capture(guest, 'login-dark-mobile');
+    await guest.setViewportSize({ width: 1440, height: 900 });
+    await capture(guest, 'login-dark');
     assert.deepEqual(submissions, []);
     console.log('Two-tab pickup demo passed');
   } catch (error) {

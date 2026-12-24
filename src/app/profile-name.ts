@@ -80,7 +80,7 @@ import { Session } from './session';
     }
     [role='status'] {
       font-size: 14px;
-      color: #19584a;
+      color: var(--accent);
     }
   `,
 })

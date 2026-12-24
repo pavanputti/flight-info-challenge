@@ -1,8 +1,8 @@
 section,
 dialog {
-  background: white;
+  background: var(--surface);
   border: 0;
-  border-top: 3px solid #174e43;
+  border-top: 3px solid var(--accent);
   padding: clamp(16px, 2.4vw, 32px);
   color: inherit;
   overflow-wrap: anywhere;
@@ -31,7 +31,7 @@ button {
   min-height: 44px;
 }
 .primary {
-  color: white;
+  color: var(--on-action);
   width: auto;
   margin: 0;
   padding: 10px 18px;
@@ -55,10 +55,10 @@ table {
 th,
 td {
   padding: 10px;
-  border-bottom: 1px solid #dae3de;
+  border-bottom: 1px solid var(--line);
 }
 th {
-  background: #e8f0ea;
+  background: var(--selected);
   font-size: 14px;
   white-space: nowrap;
   padding-block: 5px;
@@ -84,7 +84,7 @@ tbody tr {
 }
 tbody tr:hover,
 tbody tr:focus-within {
-  background: #f4f8f5;
+  background: var(--soft);
 }
 .open {
   font-weight: 600;
@@ -104,7 +104,7 @@ tbody tr:focus-within {
   font-weight: 600;
 }
 .danger {
-  color: #97291a;
+  color: var(--error);
 }
 dialog {
   width: min(92%, 440px);
@@ -159,14 +159,14 @@ dialog .danger {
     max-width: 310px;
     color: inherit;
     font: inherit;
-    background: white;
-    border: 1px solid #71857e;
+    background: var(--surface);
+    border: 1px solid var(--edge-color);
     border-radius: 6px;
     padding: 8px;
     min-height: 44px;
   }
   article {
-    border: 1px solid #c9dad1;
+    border: 1px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
     margin-top: 14px;
@@ -177,7 +177,7 @@ dialog .danger {
     padding: 16px;
   }
   .flight:hover {
-    background: #f7faf8;
+    background: var(--soft);
   }
   .flight:hover .identity strong {
     text-decoration: underline;
@@ -200,7 +200,7 @@ dialog .danger {
   .identity span {
     font-weight: 600;
     font-size: 14px;
-    background: #e6f1eb;
+    background: var(--selected);
     padding: 4px 10px;
     border-radius: 5px;
   }
@@ -209,12 +209,12 @@ dialog .danger {
   }
   .comment {
     margin-top: 10px;
-    color: #4c5c58;
+    color: var(--muted);
     font-size: 14px;
     white-space: pre-wrap;
   }
   .bottom {
-    background: #f5f8f5;
+    background: var(--soft);
     padding: 2px 12px 2px 16px;
     font-size: 15px;
   }

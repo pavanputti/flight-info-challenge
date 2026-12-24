@@ -115,7 +115,7 @@ import { Language } from './language';
       gap: 8px;
       min-height: 48px;
       flex-wrap: wrap;
-      border-bottom: 1px solid #dbe1dd;
+      border-bottom: 1px solid var(--line);
     }
     a {
       color: inherit;

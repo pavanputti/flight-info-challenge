@@ -32,6 +32,55 @@
       >
       <div class="dropdown">
         <button
+          id="appearance"
+          (click)="toggle('appearance')"
+          [attr.aria-label]="t('Appearance', 'Apariencia')"
+          [attr.title]="t('Appearance', 'Apariencia')"
+          [attr.aria-expanded]="menu === 'appearance'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round">
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+              />
+            </g>
+            <path
+              class="moon"
+              d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"
+            />
+          </svg>
+        </button>
+        @if (menu === 'appearance') {
+          <div
+            class="panel themes"
+            role="group"
+            [attr.aria-label]="t('Appearance', 'Apariencia')"
+          >
+            <strong>{{ t('Appearance', 'Apariencia') }}</strong>
+            @for (theme of themes; track theme) {
+              <button
+                [attr.aria-pressed]="appearance.choice() === theme"
+                (click)="appearance.select(theme); close()"
+              >
+                @switch (theme) {
+                  @case ('system') {
+                    {{ t('System', 'Sistema') }}
+                  }
+                  @case ('light') {
+                    {{ t('Light', 'Claro') }}
+                  }
+                  @case ('dark') {
+                    {{ t('Dark', 'Oscuro') }}
+                  }
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="dropdown">
+        <button
           id="language"
           (click)="toggle('language')"
           [attr.aria-label]="t('Language: English', 'Idioma: español')"
@@ -137,9 +186,18 @@
         >{{ t('About', 'Quiénes somos') }}</a
       ><a routerLink="/blog">Blog</a
       ><a routerLink="/contact">{{ t('Contact us', 'Contacto') }}</a>
-      <a routerLink="/transport" target="_blank" rel="noopener"
-        [attr.aria-label]="t('Transportation demo (opens in a new tab)', 'Demo de transporte (abre otra pestaña)')"
-        >{{ t('Transportation demo', 'Demo de transporte') }} ↗</a>
+      <a
+        routerLink="/transport"
+        target="_blank"
+        rel="noopener"
+        [attr.aria-label]="
+          t(
+            'Transportation demo (opens in a new tab)',
+            'Demo de transporte (abre otra pestaña)'
+          )
+        "
+        >{{ t('Transportation demo', 'Demo de transporte') }} ↗</a
+      >
     </nav>
   </div>
 </footer>

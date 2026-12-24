@@ -95,14 +95,14 @@ import type { Extracted } from './confirmation';
   styles: `
     section {
       margin-top: 20px;
-      border: 1px dashed #63857b;
+      border: 1px dashed var(--edge-color);
       border-radius: 10px;
       padding: 16px;
-      background: #f6faf7;
+      background: var(--soft);
       font-size: 14px;
     }
     .hover {
-      background: #dcefe4;
+      background: var(--selected);
       border-style: solid;
     }
     .intro,
@@ -120,7 +120,7 @@ import type { Extracted } from './confirmation';
     }
     small {
       display: block;
-      color: #445951;
+      color: var(--muted);
       font-size: 13px;
       margin-top: 4px;
     }
@@ -129,8 +129,8 @@ import type { Extracted } from './confirmation';
       margin-top: 12px;
     }
     button:not(.link) {
-      background: white;
-      border: 1px solid #22614d;
+      background: var(--surface);
+      border: 1px solid var(--accent);
       border-radius: 6px;
       padding: 8px 14px;
       font-weight: 600;

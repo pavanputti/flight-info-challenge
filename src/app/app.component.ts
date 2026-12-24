@@ -1,3 +1,4 @@
+import { Appearance } from './appearance';
 import { Mochi } from './mochi';
 import {
   Component,
@@ -28,7 +29,17 @@ export class AppComponent {
   readonly session = inject(Session);
   readonly lang = inject(Language);
   readonly t = this.lang.text;
+  readonly appearance = inject(Appearance);
+  readonly themes = ['system', 'light', 'dark'] as const;
   menu = '';
+
+  @HostListener('window:storage', ['$event'])
+  syncTheme(event: StorageEvent) {
+    if (event.key === 'cala.theme' || event.key === null) {
+      this.appearance.apply(event.newValue);
+    }
+  }
+
   constructor() {
     const injector = inject(Injector);
     const host = inject<ElementRef<HTMLElement>>(ElementRef);

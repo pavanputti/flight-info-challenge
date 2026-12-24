@@ -16,7 +16,7 @@ import { Language } from './language';
     }
     input,
     textarea {
-      border-color: #687f79;
+      border-color: var(--edge-color);
       font-size: 16px;
       scroll-margin-top: 86px;
     }
@@ -24,7 +24,7 @@ import { Language } from './language';
       resize: vertical;
     }
     [aria-invalid='true'] {
-      border-color: #9b2c18;
+      border-color: var(--error);
     }
     small {
       display: block;

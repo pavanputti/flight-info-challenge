@@ -6,6 +6,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
+import { Appearance } from './appearance';
 import { Flight } from './flight';
 import { Session, requireGuest } from './session';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
@@ -98,6 +99,26 @@ describe('Guest arrivals', () => {
     expect(flight.c.arrivalTime.value).toBe('');
     flight.prefill(null);
     expect(flight.form.getRawValue()).toEqual(trip);
+  });
+
+  it('preserves an invalid draft and accessible feedback in dark mode', async () => {
+    const appearance = TestBed.inject(Appearance);
+    const original = appearance.choice();
+    try {
+      flight.c.arrivalTime.setValue('');
+      flight.c.arrivalTime.markAsTouched();
+      fixture.detectChanges();
+      const draft = flight.form.getRawValue();
+      const input = fixture.nativeElement.querySelector('#arrivalTime');
+      appearance.apply('dark');
+      await audit();
+      expect(flight.form.getRawValue()).toEqual(draft);
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(getComputedStyle(input).colorScheme).toBe('dark');
+      expect(fixture.nativeElement.querySelector('#arrivalTime')).toBe(input);
+    } finally {
+      appearance.apply(original);
+    }
   });
 
   async function audit() {

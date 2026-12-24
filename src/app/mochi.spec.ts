@@ -84,6 +84,18 @@ describe('Mochi', () => {
       chat.lang.es.set(original);
     }
   });
+  it('keeps the assistant accessible in dark mode', async () => {
+    const root = document.documentElement;
+    const saved = root.dataset['theme'];
+    try {
+      root.dataset['theme'] = 'dark';
+      await audit();
+    } finally {
+      if (saved) root.dataset['theme'] = saved;
+      else delete root.dataset['theme'];
+    }
+  });
+
   async function audit() {
     fixture.detectChanges();
     const report = await axe.run(el.querySelector('dialog')!, {

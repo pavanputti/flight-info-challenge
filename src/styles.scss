@@ -1,10 +1,11 @@
+@use 'theme';
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #f7f6f1;
-  color: #183e36;
+  background: var(--page);
+  color: var(--ink);
   font:
     16px/1.5 system-ui,
     sans-serif;
@@ -17,7 +18,7 @@ h1 {
   margin: 0;
 }
 p {
-  color: #4c5c58;
+  color: var(--muted);
   margin: 12px 0 26px;
 }
 label {
@@ -34,8 +35,8 @@ button {
 }
 input,
 textarea {
-  background: white;
-  border: 1px solid #98a8a4;
+  background: var(--field);
+  border: 1px solid var(--edge-color);
   border-radius: 5px;
   padding: 11px;
   width: 100%;
@@ -49,15 +50,15 @@ button {
 }
 .primary {
   margin-top: 26px;
-  background: #174e43;
-  color: white;
+  background: var(--action);
+  color: var(--on-action);
   border-radius: 5px;
   padding: 14px 24px;
   width: 100%;
   font-weight: 600;
 }
 .primary:hover {
-  background: #0d3a32;
+  background: var(--action-hover);
 }
 .link {
   background: none;
@@ -71,11 +72,17 @@ button:disabled {
 }
 [role='alert'],
 .error {
-  color: #9b2c18;
+  color: var(--error);
   margin: 8px 0 0;
   font-size: 14px;
 }
 :focus-visible {
-  outline: 3px solid #b45b20;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }

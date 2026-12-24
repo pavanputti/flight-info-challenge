@@ -1,9 +1,9 @@
 article {
   max-width: 690px;
-  background: white;
+  background: var(--surface);
   margin: auto;
   padding: clamp(22px, 4vw, 48px);
-  border-top: 3px solid #174e43;
+  border-top: 3px solid var(--accent);
 }
 fieldset {
   border: 0;
@@ -26,7 +26,7 @@ fieldset {
 h2 {
   font: 26px Georgia;
   margin: 26px 0 0;
-  border-top: 1px solid #dee2de;
+  border-top: 1px solid var(--line);
   padding-top: 22px;
 }
 p {
@@ -40,14 +40,14 @@ p {
   margin: 0;
 }
 .step {
-  border: 1px solid #98a8a4;
+  border: 1px solid var(--edge-color);
   border-radius: 5px;
   gap: 0;
 }
 .step output,
 .step button {
   border: 0;
-  background: white;
+  background: var(--surface);
   padding: 4px;
   width: 44px;
   text-align: center;
@@ -64,7 +64,7 @@ span {
   font-weight: 400;
 }
 .summary {
-  background: #f4f6f3;
+  background: var(--soft);
   margin-top: 24px;
   padding: 20px;
   overflow-wrap: anywhere;
@@ -83,7 +83,7 @@ a {
   color: inherit;
 }
 .star {
-  color: #982a19;
+  color: var(--error);
   font-weight: 700;
 }
 .legend {
@@ -93,22 +93,22 @@ a {
 input,
 textarea,
 .step {
-  border-color: #697d78;
+  border-color: var(--edge-color);
 }
 input::placeholder {
-  color: #586863;
+  color: var(--muted);
   opacity: 1;
 }
 input[aria-invalid='true'],
 .step:has([aria-invalid='true']) {
-  border-color: #982a19;
-  box-shadow: inset 0 0 0 1px #982a19;
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
 }
 .notice {
   margin: 20px 0 0;
-  border-left: 4px solid #982a19;
-  background: #fff4ef;
-  color: #792215;
+  border-left: 4px solid var(--error);
+  background: var(--error-bg);
+  color: var(--error);
   padding: 14px 18px;
 }
 .notice ul {
@@ -145,18 +145,18 @@ input[aria-invalid='true'],
   justify-content: center;
 }
 .cancel {
-  background: white;
+  background: var(--surface);
   text-decoration: none;
-  border: 1px solid #617971;
+  border: 1px solid var(--edge-color);
 }
 .cancel:hover {
-  background: #eef5f2;
+  background: var(--selected);
 }
 .actions > :focus-visible,
 .step :focus-visible,
 .notice:focus,
 .notice button:focus-visible {
-  outline: 3px solid #173e36;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .check {
@@ -206,14 +206,14 @@ select {
   min-height: 48px;
   margin-top: 6px;
   padding: 10px;
-  background: white;
-  border: 1px solid #697d78;
+  background: var(--field);
+  border: 1px solid var(--edge-color);
   border-radius: 5px;
   font: inherit;
   color: inherit;
 }
 [aria-invalid='true'] {
-  border-color: #9b2c18;
+  border-color: var(--error);
 }
 
 .actions .clear {
