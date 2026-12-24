@@ -247,3 +247,7 @@ hr {
     border: 1px solid ButtonText;
   }
 }
+
+dialog p[tabindex='-1']:focus {
+  outline: none;
+}

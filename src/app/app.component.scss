@@ -194,3 +194,7 @@ footer nav {
 main:has(form :focus, fieldset:disabled) app-mochi {
   --greeting-display: none;
 }
+
+main#main:focus {
+  outline: none;
+}

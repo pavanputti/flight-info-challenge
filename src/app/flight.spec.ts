@@ -47,6 +47,19 @@ describe('Guest arrivals', () => {
     flight.trips.list.set([]);
     flight.form.setValue(trip);
   });
+  it('uses matching error borders and focus offsets for date and time', () => {
+    flight.form.patchValue({ arrivalDate: '', arrivalTime: '' });
+    flight.form.markAllAsTouched();
+    fixture.detectChanges();
+    const styles = ['arrivalDate', 'arrivalTime'].map((id) => {
+      const input = fixture.nativeElement.querySelector('#' + id);
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      input.focus();
+      const { borderColor, boxShadow, outlineOffset } = getComputedStyle(input);
+      return { borderColor, boxShadow, outlineOffset };
+    });
+    expect(styles[1]).toEqual(styles[0]);
+  });
   afterEach(() => {
     flight.trips.select();
     http.verify();

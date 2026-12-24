@@ -229,3 +229,7 @@ select {
     justify-content: flex-start;
   }
 }
+
+h1#entry-title:focus {
+  outline: none;
+}

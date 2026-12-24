@@ -38,6 +38,12 @@ describe('Mochi', () => {
     el.querySelector<HTMLButtonElement>('.launch')!.click();
     fixture.detectChanges();
   });
+  it('lets the greeting receive focus without a box around the text', () => {
+    const greeting = el.querySelector<HTMLElement>('#welcome')!;
+    greeting.focus();
+    expect(document.activeElement).toBe(greeting);
+    expect(getComputedStyle(greeting).outlineStyle).toBe('none');
+  });
   afterEach(() => {
     chat.close();
     chat.store.select();

@@ -45,6 +45,8 @@ describe('AppComponent', () => {
     expect(icon.width).toBe(68);
     expect(icon.height).toBe(68);
     const main = page.querySelector('main')!;
+    main.focus();
+    expect(getComputedStyle(main).outlineStyle).toBe('none');
     for (const width of [304, 625, 1160]) {
       main.style.width = width + 'px';
       const button = launch.getBoundingClientRect();
