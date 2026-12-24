@@ -72,7 +72,12 @@ export class Account {
   remaining = signal(0);
   message = signal('');
   error = signal('');
+  duplicate = signal(false);
   constructor() {
+    const changes = this.fields.email.valueChanges.subscribe(() =>
+      this.duplicate.set(false),
+    );
+    inject(DestroyRef).onDestroy(() => changes.unsubscribe());
     if (this.page === 'verify-email') {
       const tick = () => this.remaining.set(this.session.cooldown());
       tick();
@@ -82,6 +87,11 @@ export class Account {
   }
   issue(key: keyof typeof this.fields) {
     const c = this.fields[key];
+    if (key === 'email' && this.duplicate())
+      return this.t(
+        'This email is already registered.',
+        'Este correo ya está registrado.',
+      );
     if (!c.dirty && !c.touched) return '';
     if (c.hasError('required'))
       return this.t('This field is required.', 'Este campo es obligatorio.');
@@ -142,24 +152,31 @@ export class Account {
       }
     } catch (e) {
       const code = (e as { code?: string }).code;
+      if (this.signup && code === 'auth/email-already-in-use') {
+        this.duplicate.set(true);
+        return;
+      }
       this.error.set(
-        code === 'auth/email-already-in-use'
+        code === 'auth/too-many-requests'
           ? this.t(
-              'Try signing in with Google or your password, or reset your password.',
-              'Accede con Google o tu contraseña, o restablece tu contraseña.',
+              'Please wait a few minutes and try again.',
+              'Espera unos minutos y vuelve a intentarlo.',
             )
-          : code === 'auth/too-many-requests'
-            ? this.t(
-                'Please wait a few minutes and try again.',
-                'Espera unos minutos y vuelve a intentarlo.',
-              )
-            : this.t(
-                'We couldn’t finish that step. Check your connection and try again.',
-                'No pudimos completar este paso. Comprueba tu conexión e inténtalo de nuevo.',
-              ),
+          : this.t(
+              'We couldn’t finish that step. Check your connection and try again.',
+              'No pudimos completar este paso. Comprueba tu conexión e inténtalo de nuevo.',
+            ),
       );
     } finally {
       this.busy.set(false);
+      if (this.duplicate()) {
+        // Wait for Angular to re-enable the fieldset before moving focus.
+        requestAnimationFrame(() =>
+          this.host.nativeElement
+            .querySelector<HTMLInputElement>('#email')
+            ?.focus(),
+        );
+      }
     }
   }
 }

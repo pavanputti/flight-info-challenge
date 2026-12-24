@@ -53,6 +53,17 @@ describe('Guest account forms', () => {
     await Promise.all([account.run('submit'), account.run('submit')]);
     expect(session.register).toHaveBeenCalledTimes(1);
   });
+  it('clears a duplicate registration error as soon as the address changes', async () => {
+    const account = page('signup');
+    account.form.setValue(details);
+    session.register.mockRejectedValueOnce({
+      code: 'auth/email-already-in-use',
+    });
+    await account.run('submit');
+    expect(account.issue('email')).toContain('already registered');
+    account.fields.email.setValue('other@example.test');
+    expect(account.issue('email')).toBe('');
+  });
   it('requests a reset without requiring a password', async () => {
     const account = page('forgot-password');
     account.fields.email.setValue(details.email);

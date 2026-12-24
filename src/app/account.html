@@ -121,6 +121,17 @@
             />
             <div class="error" id="email-error" aria-live="polite">
               {{ issue('email') }}
+              @if (duplicate()) {
+                <a routerLink="/login" [info]="{ email: fields.email.value }">{{
+                  t('Sign in', 'Inicia sesión')
+                }}</a>
+                {{
+                  t(
+                    'to continue with your existing account.',
+                    'para continuar con tu cuenta.'
+                  )
+                }}
+              }
             </div>
             @if (signup) {
               @for (key of keys; track key) {
@@ -176,15 +187,12 @@
           </fieldset>
         </form>
       }
-      <p class="account">
-        <a routerLink="/login">{{
-          t('Back to sign in', 'Volver al inicio de sesión')
-        }}</a>
-      </p>
-      @if (signup && error()) {
-        <a routerLink="/forgot-password">{{
-          t('Forgot password?', '¿Olvidaste tu contraseña?')
-        }}</a>
+      @if (!duplicate()) {
+        <p class="account">
+          <a routerLink="/login">{{
+            t('Back to sign in', 'Volver al inicio de sesión')
+          }}</a>
+        </p>
       }
     }
     @if (error()) {

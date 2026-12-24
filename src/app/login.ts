@@ -1,4 +1,4 @@
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Language } from './language';
 import { FirebaseError } from 'firebase/app';
 import { Component, inject, signal } from '@angular/core';
@@ -44,6 +44,7 @@ import { Session } from './session';
           }}</label>
           <input
             #email
+            [value]="initialEmail"
             id="email"
             name="email"
             type="email"
@@ -101,6 +102,9 @@ import { Session } from './session';
 export class Login {
   private readonly session = inject(Session);
   readonly t = inject(Language).text;
+  private readonly info = inject(Router).getCurrentNavigation()?.extras.info as
+    { email?: string } | undefined;
+  readonly initialEmail = this.info?.email ?? '';
   visible = false;
   method = signal<'email' | 'google' | null>(null);
   busy = () => this.method() !== null;
