@@ -12,6 +12,26 @@ You can also [create an account](https://cala-guest-arrivals.web.app/signup) wit
 
 Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
 
+## Try the airport pickup demo
+
+Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) from the footer, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
+
+1. In **Guest**, choose Alex Rivera and **Simulate 45 min delay**. The driver’s suggested pickup changes from 2:55 PM to 3:40 PM, Cancún time.
+2. Select **I missed my connection**. The driver sees **On hold** and can’t advance the pickup. Select **Use replacement flight DL 618** to resume with the same guest.
+3. In **Driver**, select **Start drive**, then **Arrived at airport**. The guest sees the driver’s progress. Continue through pickup and drop-off.
+4. Try **Add sample itinerary** in the guest view or **Reset demo** to restore the original examples in both tabs.
+
+The demo is public and uses fictional data. It never reads submitted itineraries, grants staff access, contacts drivers, or sends flight details. Pickup times use a fixed 45-minute allowance after the simulated arrival. The demo stores scenario choices and pickup progress in this browser’s local storage until reset or cleared. BroadcastChannel and storage events keep the tabs in sync. Live tracking and dispatch would require a flight data provider, persistent reservations and server-enforced driver assignments.
+
+<details>
+<summary>See the driver dashboard and guest pickup screen</summary>
+
+| Driver · desktop | Guest · mobile |
+| --- | --- |
+| [<img src="docs/screenshots/transport-driver.png" width="650" alt="Driver dashboard with three assigned airport pickups and one on hold">](docs/screenshots/transport-driver.png) | [<img src="docs/screenshots/transport-guest-mobile.png" width="180" alt="Guest pickup details with delay and missed connection controls">](docs/screenshots/transport-guest-mobile.png) |
+
+</details>
+
 ## Desktop and mobile views
 
 | Desktop · 1440 px | Mobile · 390 px |
@@ -130,7 +150,7 @@ Open [localhost:4200](http://localhost:4200) and choose **Continue with Google**
 | `npm test -- --watch=false --browsers=ChromeHeadless` | Browser interactions, routing, uploads, responsive layouts, accessibility checks, and mocked submissions. Requires Chrome. |
 | `npm run build` | Production build in `dist/flight-info-challenge/browser` |
 
-GitHub Actions runs both test suites and the build on pushes and pull requests. Automated submission tests mock the challenge endpoint.
+GitHub Actions runs both test suites and the build on pushes and pull requests. It then [tests the transportation demo](e2e/transport.cjs) in two Chrome tabs and captures desktop and mobile views. Automated submission tests mock the challenge endpoint.
 
 ## Deploy
 
