@@ -4,6 +4,14 @@
 
 Cala lets resort guests share the last flight of their trip. Guests can enter the details themselves or import a confirmation, check the arrival information, and send it to the resort. The app uses Angular 19, TypeScript, Firebase Authentication, and Firebase Hosting.
 
+## Try Cala with your own account
+
+Open [Sign in](https://cala-guest-arrivals.web.app/login) and choose **Continue with Google**. Firebase creates your Cala account the first time you sign in. No shared credentials are required.
+
+You can also [create an account](https://cala-guest-arrivals.web.app/signup) with your email and a password of at least eight characters. Open the verification link in your inbox, return to the Cala tab, and select **I’ve verified my email**. If the message hasn’t arrived, check spam or request another link after one minute. Returning guests can [reset their password](https://cala-guest-arrivals.web.app/forgot-password).
+
+Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
+
 ## Desktop and mobile views
 
 | Desktop · 1440 px | Mobile · 390 px |
@@ -28,12 +36,21 @@ Cala lets resort guests share the last flight of their trip. Guests can enter th
 
 </details>
 
+<details>
+<summary>Create an account</summary>
+
+| Desktop · 1440 px | Mobile · 390 px |
+| --- | --- |
+| [<img src="docs/screenshots/signup-desktop.png" width="650" alt="Registration form beside the poolside photo">](docs/screenshots/signup-desktop.png) | [<img src="docs/screenshots/signup-mobile.png" width="180" alt="Mobile registration form with password visibility controls">](docs/screenshots/signup-mobile.png) |
+
+</details>
+
 Select a screenshot to view it at full size. These Chrome captures use fictional flights and a local test account.
 
 ## Try the guest experience
 
 1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Cala redirects you to sign-in.
-2. Choose **Continue with Google** or use an existing email and password account. After sign-in, select **Add itinerary** on the welcome page.
+2. Choose **Continue with Google** or sign in with a verified email and password. After sign-in, select **Add itinerary** on the welcome page.
 3. Enter the flight manually or try the sample below. Use the date and local time at the arrival airport. The guest count includes you and ranges from 1 to 15.
 4. Review the details. **Clear form** resets the draft. **Cancel** returns home.
 
@@ -103,13 +120,13 @@ In a second terminal, start Angular.
 npm start
 ```
 
-Open [localhost:4200](http://localhost:4200) and choose **Continue with Google** to use the emulator's test identity flow. [Session configuration](src/app/session.ts) connects localhost and 127.0.0.1 to the emulator on port 9099. The hosted app loads its configuration from Firebase Hosting. The emulator covers authentication only.
+Open [localhost:4200](http://localhost:4200) and choose **Continue with Google** to use the emulator's test identity flow. [Session configuration](src/app/session.ts) connects localhost and 127.0.0.1 to the emulator on port 9099. The hosted app loads its configuration from Firebase Hosting. For email signup and password resets, open the links printed in the emulator terminal. The emulator covers authentication only.
 
 ## Test and build
 
 | Command | Coverage |
 | --- | --- |
-| `npm run test:jest` | Flight validation, confirmation parsing, support form, and Cancel navigation |
+| `npm run test:jest` | Registration, verification, provider linking, flight validation, confirmation parsing, support form, and Cancel navigation |
 | `npm test -- --watch=false --browsers=ChromeHeadless` | Browser interactions, routing, uploads, responsive layouts, accessibility checks, and mocked submissions. Requires Chrome. |
 | `npm run build` | Production build in `dist/flight-info-challenge/browser` |
 
@@ -124,7 +141,7 @@ npm run build
 firebase deploy --only hosting --project cala-guest-arrivals
 ```
 
-[Hosting configuration](firebase.json) rewrites application routes to `index.html` so direct links and refreshes work. [Route guards](src/app/app.routes.ts) require sign-in for the form, itineraries, and profile. The challenge headers are visible in the browser bundle. A production backend should verify the user's Firebase ID token and enforce access to each guest's records.
+[Hosting configuration](firebase.json) rewrites application routes to `index.html` so direct links and refreshes work. [Route guards](src/app/app.routes.ts) require a verified email for the form, itineraries, and profile. The challenge headers are visible in the browser bundle. A production backend should verify the user's Firebase ID token and enforce access to each guest's records.
 
 ## Media
 
