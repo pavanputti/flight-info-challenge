@@ -137,6 +137,9 @@
         >{{ t('About', 'Quiénes somos') }}</a
       ><a routerLink="/blog">Blog</a
       ><a routerLink="/contact">{{ t('Contact us', 'Contacto') }}</a>
+      <a routerLink="/transport" target="_blank" rel="noopener"
+        [attr.aria-label]="t('Transportation demo (opens in a new tab)', 'Demo de transporte (abre otra pestaña)')"
+        >{{ t('Transportation demo', 'Demo de transporte') }} ↗</a>
     </nav>
   </div>
 </footer>

@@ -1,0 +1,225 @@
+<div class="strip">
+  <span
+    ><strong>{{ t('Demo mode', 'Modo de prueba') }}</strong> ·
+    {{
+      t(
+        'Sample data only. No bookings or messages are sent.',
+        'Solo datos de ejemplo. No se envían reservas ni mensajes.'
+      )
+    }}</span
+  >
+  <button class="link" (click)="resetPending.set(true)">
+    {{ t('Reset demo', 'Reiniciar demo') }}
+  </button>
+</div>
+@if (resetPending()) {
+  <div
+    class="bar"
+    role="group"
+    [attr.aria-label]="t('Reset demo', 'Reiniciar demo')"
+  >
+    <strong>{{
+      t(
+        'Reset sample trips in both views?',
+        '¿Reiniciar los viajes en ambas vistas?'
+      )
+    }}</strong>
+    <button class="link" (click)="resetPending.set(false)">
+      {{ t('Cancel', 'Cancelar') }}
+    </button>
+    <button class="primary" (click)="reset()">
+      {{ t('Reset both views', 'Reiniciar ambas vistas') }}
+    </button>
+  </div>
+}
+<div class="bar">
+  <div>
+    <small>{{ t('Cala transportation', 'Transporte de Cala') }} · CUN</small>
+    <h1>
+      {{
+        driver
+          ? t('Today’s pickups', 'Recogidas de hoy')
+          : t('Your airport pickup', 'Tu recogida en el aeropuerto')
+      }}
+    </h1>
+  </div>
+  <a
+    [routerLink]="other"
+    [queryParams]="{ trip: selected() }"
+    target="_blank"
+    rel="noopener"
+    class="open"
+  >
+    {{
+      driver
+        ? t('Open guest view', 'Abrir vista del huésped')
+        : t('Open driver view', 'Abrir vista del conductor')
+    }}
+    ↗
+  </a>
+</div>
+<p>
+  {{
+    localOnly()
+      ? t(
+          'Storage unavailable. Switch views in this tab.',
+          'Almacenamiento no disponible. Cambia de vista en esta pestaña.'
+        )
+      : t(
+          'Open both views in separate tabs of this browser. Try a delay as a guest, then update the pickup as the driver.',
+          'Abre ambas vistas en pestañas de este navegador. Simula un retraso como huésped y actualiza la recogida como conductor.'
+        )
+  }}
+</p>
+<div class="switch">
+  <a
+    routerLink="/transport"
+    [queryParams]="{ trip: selected() }"
+    [attr.aria-current]="driver ? 'page' : null"
+    >{{ t('Driver', 'Conductor') }}</a
+  >
+  <a
+    routerLink="/transport/guest"
+    [queryParams]="{ trip: selected() }"
+    [attr.aria-current]="!driver ? 'page' : null"
+    >{{ t('Guest', 'Huésped') }}</a
+  >
+</div>
+<div class="notice" role="status">{{ message() }}</div>
+<div class="layout">
+  <section>
+    <h2>
+      {{
+        driver
+          ? t('Assigned pickups', 'Recogidas asignadas')
+          : t('Sample itineraries', 'Itinerarios de ejemplo')
+      }}
+      ({{ list().length }})
+    </h2>
+    <select
+      #chooser
+      [value]="selected()"
+      [attr.aria-label]="
+        t('Select a sample trip', 'Elegir un viaje de ejemplo')
+      "
+      (change)="select(chooser.selectedIndex)"
+    >
+      @for (item of list(); track item.id) {
+        <option [value]="item.id" [selected]="selected() === item.id">
+          {{ item.name }} · {{ item.flight }} · {{ time(item.pickup) }}
+        </option>
+      }
+    </select>
+    @for (item of list(); track item.id) {
+      <button
+        class="trip"
+        [attr.aria-pressed]="current().id === item.id"
+        (click)="select(item.id)"
+      >
+        <span
+          ><strong>{{ item.name }}</strong
+          ><b>{{ time(item.pickup) }}</b></span
+        >
+        <span
+          >{{ item.flight }} · T{{ item.terminal
+          }}<span>{{ progress(item) }}</span></span
+        >
+        @if (item.scenario !== 'scheduled') {
+          <em [class.hold]="held(item)">{{ status(item) }}</em>
+        }
+      </button>
+    }
+    @if (!driver && canAdd()) {
+      <button class="link add" (click)="apply('add')">
+        + {{ label('add') }}
+      </button>
+    }
+  </section>
+  @let trip = current();
+  <section class="detail">
+    <div class="title">
+      <h2>{{ trip.name }}</h2>
+      <em [class.hold]="held(trip)">{{ progress(trip) }}</em>
+    </div>
+    <p>
+      {{ trip.guests }}
+      {{ trip.guests === 1 ? t('guest', 'huésped') : t('guests', 'huéspedes') }}
+      · Cancún (CUN) · Terminal {{ trip.terminal }}
+    </p>
+    <div class="ticket">
+      <strong>{{ trip.flight }}</strong> · {{ status(trip) }}
+      @if (trip.scenario === 'rebooked') {
+        <span>
+          · {{ t('Replaces', 'Sustituye a') }} {{ listOriginal(trip.id) }}</span
+        >
+      }
+      <dl>
+        <div>
+          <dt>{{ t('Scheduled', 'Prevista') }}</dt>
+          <dd>{{ time(trip.scheduled) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Est. arrival', 'Llegada est.') }}</dt>
+          <dd>{{ time(trip.arrival) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Pickup', 'Recogida') }}</dt>
+          <dd>{{ time(trip.pickup) }}</dd>
+        </div>
+      </dl>
+    </div>
+    <p class="hint">
+      {{
+        t(
+          'Cancún local time. Pickup is estimated 45 minutes after arrival.',
+          'Hora local de Cancún. Recogida estimada 45 minutos después de la llegada.'
+        )
+      }}
+    </p>
+    @if (held(trip)) {
+      <p>
+        {{
+          driver
+            ? t(
+                'Pickup paused. Wait for the guest’s replacement flight.',
+                'Recogida en pausa. Espera el nuevo vuelo del huésped.'
+              )
+            : t(
+                'Your pickup is on hold. Choose the sample replacement flight when you’re ready.',
+                'Tu recogida está en pausa. Elige el vuelo de ejemplo cuando quieras.'
+              )
+        }}
+      </p>
+    } @else if (trip.stage === 'complete') {
+      <p>
+        {{
+          t(
+            'Trip complete. Welcome to Cala!',
+            'Viaje completado. ¡Te damos la bienvenida a Cala!'
+          )
+        }}
+      </p>
+    } @else if (trip.stage === 'picked') {
+      <p>{{ t('On the way to Cala.', 'De camino a Cala.') }}</p>
+    } @else {
+      <p>
+        {{ t('Meeting point', 'Punto de encuentro') }} · Terminal
+        {{ trip.terminal }}, {{ t('arrivals hall', 'sala de llegadas') }}
+      </p>
+    }
+    @if (driver && !held(trip) && trip.stage !== 'complete') {
+      <button class="primary" (click)="apply('advance')">
+        {{ next(trip) }}
+      </button>
+    }
+    @if (!driver) {
+      <div class="actions">
+        @for (a of actions(); track a) {
+          <button [class.primary]="a === 'rebooked'" (click)="apply(a)">
+            {{ label(a) }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+</div>

@@ -3,7 +3,14 @@ import { Routes } from '@angular/router';
 import { Login } from './login';
 const account = () => import('./account').then((m) => m.Account);
 const page = () => import('./pages').then((m) => m.Page);
+const transport = () => import('./transport').then((m) => m.Transport);
 export const routes: Routes = [
+  {
+    path: 'transport/guest',
+    loadComponent: transport,
+    title: 'Guest pickup demo | Cala',
+  },
+  { path: 'transport', loadComponent: transport, title: 'Driver demo | Cala' },
   {
     path: '',
     pathMatch: 'full',
