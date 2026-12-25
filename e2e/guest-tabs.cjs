@@ -56,6 +56,22 @@ async function run() {
     await form.fill('#flightNumber', '12AB');
     await form.locator('#flightNumber').blur();
     await form.getByText(/Enter 1–4 digits/).waitFor();
+    const comment = 'Please meet us outside.';
+    await form.fill('#notes', comment);
+    async function language(page, option) {
+      await page.click('#language');
+      await page.getByRole('button', { name: option }).click();
+    }
+    await language(list, /Español/);
+    await form.locator('html[lang="es"] #flightNumber-error').waitFor();
+    await form.getByText(/Ingresa de 1 a 4 dígitos/).waitFor();
+    await form.getByRole('button', { name: /Hola, soy Mochi/ }).waitFor();
+    assert.equal(await form.inputValue('#flightNumber'), '12AB');
+    assert.equal(await form.inputValue('#notes'), comment);
+    assert.equal(await form.locator('#carrier-code').innerText(), 'AC');
+    await language(form, /English/);
+    await list.getByRole('heading', { name: 'List of itineraries' }).waitFor();
+    assert.equal(await list.locator('html').getAttribute('lang'), 'en');
     await form.fill('#flightNumber', '204A');
     await form.fill('#arrivalDate', '2099-03-10');
     await form.fill('#arrivalTime', '16:20');
@@ -64,7 +80,14 @@ async function run() {
     assert.deepEqual(submissions, ['AC 204A']);
     const flight = list.getByText('AC 204A', { exact: true }).filter({ visible: true });
     await flight.waitFor();
+    await language(form, /Español/);
+    await list.getByRole('heading', { name: 'Lista de itinerarios' }).waitFor();
+    await list.locator('article time').filter({ hasText: /marzo/ }).waitFor();
+    assert.equal(await list.locator('article .comment').innerText(), comment);
     await list.reload();
+    await list.getByRole('heading', { name: 'Lista de itinerarios' }).waitFor();
+    await language(list, /English/);
+    await form.locator('html[lang="en"] #profile').waitFor();
     await flight.waitFor();
     await form.click('#profile');
     await form.getByRole('button', { name: 'Sign out' }).click();

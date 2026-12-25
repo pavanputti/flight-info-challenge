@@ -116,7 +116,7 @@ Cala accepts one PDF, DOCX, TXT, JPG/JPEG, PNG, or WebP file up to 10 MB. It rea
 - **Review before sending.** [Document processing](src/app/read-confirmation.ts) runs in the browser. Image recognition loads English and Spanish language data on demand. The attachment and raw text stay on the device. Only the reviewed flight fields are sent on submission.
 - **Local arrival time.** The clock opens a [compact picker](src/app/time-picker.ts) with hour, minute, and AM/PM controls. **Done** applies the selection. **Cancel** or Escape discards it. Guests can also type directly. The app preserves the entered time without converting it to the device's time zone. The past-date check uses the device's calendar date because the form has no airport or time zone field.
 - **Validation and recovery.** Guests can choose **Other airline** for a carrier outside the list. Names such as `9 Air` and `Jet2` are valid. Numbers alone are rejected. Field messages explain corrections, and an error summary links to invalid fields on submission.
-- **Language and accessibility.** English and Spanish are available throughout the interface. Changing language leaves guest comments in their original language. The app includes keyboard navigation, visible focus indicators, a skip link, and a pause control for the homepage video.
+- **Language and accessibility.** English and Spanish are available throughout the interface. Changing language updates open Cala tabs in the same browser profile without reloading. Form drafts and guest comments keep their original text. The app includes keyboard navigation, visible focus indicators, a skip link, and a pause control for the homepage video.
 
 ## Submission and history
 

@@ -10,7 +10,7 @@ Read the relevant source and tests before relying on this map. Paths below are r
 | Import | flight-import.ts, read-confirmation.ts, confirmation.ts | Review extracted values before sending. Allow retry and manual entry. |
 | Submission and list | flight.service.ts, itineraries.ts, trip-list.ts, trip-detail.ts | New submissions use the challenge POST. Tabs in the same browser share a guest-specific copy. Edit and delete affect that copy. |
 | Appearance | appearance.ts, app.component.html, ../_theme.scss | Light is the default. System follows the device. Explicit preferences persist on this browser across sessions and tabs. Use shared colors for components. |
-| Language and help | language.ts, mochi.ts, support-form.ts | Localize interface text. Preserve original guest comments. |
+| Language and help | language.ts, mochi.ts, support-form.ts | Sync English and Spanish across tabs without reloading. Preserve drafts and original guest comments. |
 | Pickup demo | transport.ts, demo-pickups.ts, flight-tracking.ts | Use fictional data. Driver and guest views share browser updates. Delays update the pickup time and alerts silently. |
 
 ## Decisions and reasons
@@ -23,3 +23,5 @@ Read the relevant source and tests before relying on this map. Paths below are r
 When changing a rule, update its row and append the decision, reason and relevant test or commit. Use git log for the chronological record.
 
 - Use Firebase local persistence so protected links open in new tabs. Scope local flights by verified UID and clear them on sign-out or account switch. See the itinerary storage tests.
+
+- Read the current browser language on storage changes and page restoration so stale events cannot override a newer choice. See language.spec.ts and e2e/guest-tabs.cjs.

@@ -34,10 +34,16 @@ export class AppComponent {
   menu = '';
 
   @HostListener('window:storage', ['$event'])
-  syncTheme(event: StorageEvent) {
+  syncPreferences(event: StorageEvent) {
+    this.lang.sync(event);
     if (event.key === 'cala.theme' || event.key === null) {
       this.appearance.apply(event.newValue);
     }
+  }
+
+  @HostListener('window:pageshow', ['$event'])
+  onPageShow(event: PageTransitionEvent) {
+    if (event.persisted) this.lang.restore();
   }
 
   constructor() {

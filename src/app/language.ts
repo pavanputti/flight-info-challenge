@@ -3,20 +3,39 @@ import { Injectable, signal } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class Language {
   readonly es = signal(false);
+  private readonly key = 'cala.language';
+
   constructor() {
-    try {
-      this.es.set(localStorage.getItem('cala.language') === 'es');
-    } catch {}
-    document.documentElement.lang = this.es() ? 'es' : 'en';
+    this.restore();
   }
-  set(spanish: boolean) {
+
+  restore() {
+    try {
+      this.apply(localStorage.getItem(this.key) === 'es');
+    } catch {
+      this.apply(this.es());
+    }
+  }
+
+  sync(event: StorageEvent) {
+    // Read the latest choice without echoing the change to other tabs.
+    if (event.key === this.key || event.key === null) this.restore();
+  }
+
+  private apply(spanish: boolean) {
     this.es.set(spanish);
-    const lang = spanish ? 'es' : 'en';
-    document.documentElement.lang = lang;
-    try {
-      localStorage.setItem('cala.language', lang);
-    } catch {}
+    document.documentElement.lang = spanish ? 'es' : 'en';
   }
+
+  set(spanish: boolean) {
+    this.apply(spanish);
+    try {
+      localStorage.setItem(this.key, spanish ? 'es' : 'en');
+    } catch {
+      // Language switching still works in this tab without storage.
+    }
+  }
+
   text = (english: string, spanish: string) => (this.es() ? spanish : english);
   time(value: string) {
     const [h, m] = value.split(':').map(Number);
