@@ -47,11 +47,12 @@ async function run() {
     }
     await form.goto(root + '/login');
     async function capture(name) {
+      await form.bringToFront();
       for (const width of [1366, 390]) {
         await form.setViewportSize({width, height: 900});
         await form.evaluate(() => document.fonts.ready);
         assert.equal(await form.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name + width);
-        await form.screenshot({path: 'views/monster-' + name + '-' + width + '.png'});
+        await form.screenshot({timeout:30000, animations:'disabled', path: 'views/monster-' + name + '-' + width + '.png'});
       }
       await form.setViewportSize({width:1366,height:900});
     }
@@ -116,6 +117,7 @@ async function run() {
     await form.getByRole('heading', { name: 'List of itineraries' }).waitFor();
     assert.equal(await form.getByText('AC 204A', { exact: true }).count(), 0);
 
+    await list.close();
     // The same sign-in page must enforce the server-issued demo role on direct links.
     await form.goto(root + '/admin/dashboard');
     await form.waitForURL(root + '/');

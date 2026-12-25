@@ -316,3 +316,9 @@ header:has(.staff-role) {
 :host-context([data-theme='dark']) .brand sub.staff-role {
   color: #ffb5b5;
 }
+@media (max-width: 430px) {
+  header .wrap { width: 95%; }
+  header .brand { font-size: 23px; }
+  header .brand sub { font-size: 11px; }
+  .right, .right button { font-size: 13px; gap: 5px; }
+}
