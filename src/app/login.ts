@@ -11,7 +11,7 @@ import { Session } from './session';
     <div class="welcome">
       <div class="poolside" aria-hidden="true"></div>
       <section>
-        <h1>{{ t('Welcome to Cala', 'Te damos la bienvenida a Cala') }}</h1>
+        <h1>{{ t('Welcome to Monster', 'Te damos la bienvenida a Monster') }}</h1>
         <p>
           {{
             t(

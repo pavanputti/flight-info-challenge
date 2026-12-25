@@ -8,23 +8,22 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { fromEvent } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Manifest, Row, Simulation, arrivals, dateInCancun } from './manifest';
-
+import { dateInCancun } from './manifest';
+import { Reservation, Change, Row, project } from './reservations';
 @Injectable({ providedIn: 'root' })
 export class Desk {
   private http = inject(HttpClient);
-  private todayKey = signal(dateInCancun());
-  readonly today = this.todayKey.asReadonly();
-  readonly data = signal<Manifest | null>(null);
-  readonly failed = signal(false);
-  private readonly changes = signal<Record<string, Simulation>>({});
+  now = signal(Date.now());
+  today = computed(() => dateInCancun(new Date(this.now())));
+  data = signal<Reservation[] | null>(null);
+  failed = signal(false);
+  private changes = signal<Change[]>([]);
   private get key() {
-    return 'cala.demo.desk.' + this.today();
+    return 'monster.demo.events.' + this.today();
   }
-  readonly rows = computed(() => {
-    const data = this.data();
-    return data ? arrivals(data, this.today(), this.changes()) : [];
-  });
+  rows = computed(() =>
+    project(this.data() || [], this.today(), this.changes()),
+  );
   constructor() {
     this.restore();
     this.load();
@@ -33,63 +32,61 @@ export class Desk {
       .subscribe((e) => {
         if (!e.key || e.key === this.key) this.restore();
       });
-    const refresh = () => {
-      const now = dateInCancun();
-      if (now !== this.today()) {
-        this.todayKey.set(now);
-        this.restore();
-      }
+    const tick = () => {
+      const old = this.today();
+      this.now.set(Date.now());
+      if (old !== this.today()) this.restore();
     };
-    const timer = window.setInterval(refresh, 60000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    const id = setInterval(tick, 60000);
+    inject(DestroyRef).onDestroy(() => clearInterval(id));
     fromEvent(document, 'visibilitychange')
       .pipe(takeUntilDestroyed())
-      .subscribe(refresh);
+      .subscribe(tick);
   }
   load() {
     this.failed.set(false);
-    this.http.get<Manifest>('/dummy.json').subscribe({
+    this.http.get<Reservation[]>('/dummy.json').subscribe({
       next: (data) => {
         if (
-          !Array.isArray(data?.guests) ||
-          !Array.isArray(data?.trips) ||
-          !data.trips.every(
-            (t) =>
-              data.guests.some((g) => g.id === t.guest) &&
-              typeof t.time === 'string',
+          Array.isArray(data) &&
+          data.length &&
+          data.every(
+            (r) => r?.id && r.name && r.resort && Number.isInteger(r.day),
           )
-        ) {
-          this.failed.set(true);
-          return;
-        }
-        this.data.set(data);
+        )
+          this.data.set(data);
+        else this.failed.set(true);
       },
       error: () => this.failed.set(true),
     });
   }
   private restore() {
     try {
+      const events = JSON.parse(localStorage.getItem(this.key) || '[]');
       this.changes.set(
-        JSON.parse(localStorage.getItem(this.key) || '{}') ?? {},
+        Array.isArray(events)
+          ? events.filter((e) => e?.id && Number.isFinite(e.at))
+          : [],
       );
     } catch {
-      this.changes.set({});
+      this.changes.set([]);
     }
   }
-  change(row: Row, patch: Partial<Simulation>) {
-    const { status, driver, stage } = row;
-    this.changes.update((old) => ({
-      ...old,
-      [row.id]: { status, driver, stage, ...patch, changed: Date.now() },
-    }));
+  private save(events: Change[]) {
+    this.changes.set(events);
     try {
-      localStorage.setItem(this.key, JSON.stringify(this.changes()));
+      localStorage.setItem(this.key, JSON.stringify(events));
     } catch {}
   }
+  apply(row: Row) {
+    const fresh = this.rows().find((r) => r.id === row.id);
+    if (!fresh?.action || fresh.action !== row.action) return;
+    this.save([
+      { id: row.id, action: fresh.action, at: Date.now() },
+      ...this.changes(),
+    ]);
+  }
   reset() {
-    this.changes.set({});
-    try {
-      localStorage.removeItem(this.key);
-    } catch {}
+    this.save([]);
   }
 }

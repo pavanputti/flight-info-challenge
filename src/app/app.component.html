@@ -6,7 +6,7 @@
 >
 <header>
   <nav class="wrap" [attr.aria-label]="t('Main', 'Principal')">
-    <a [routerLink]="session.home()" class="brand">Cala</a>
+    <a [routerLink]="session.home()" class="brand">monster@if (session.user()) {<sub [class.staff-role]="session.admin()">{{ session.admin() ? 'admin' : 'guest' }}</sub>}</a>
     @if (session.admin()) {
       <div class="left staff">
         <a
@@ -16,22 +16,22 @@
           >{{ t('Dashboard', 'Panel') }}</a
         >
         <a
-          routerLink="/admin/arrivals"
+          routerLink="/admin/reservations"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >{{ t('Arrivals', 'Llegadas') }}</a
+          >{{ t('Reservations', 'Reservas') }}</a
         >
         <a
-          routerLink="/admin/guests"
+          routerLink="/admin/partners"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >{{ t('Guests', 'Huéspedes') }}</a
+          >{{ t('Resort Partners', 'Hoteles asociados') }}</a
         >
         <a
-          routerLink="/admin/transportation"
+          routerLink="/admin/activity"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >{{ t('Transportation', 'Transporte') }}</a
+          >{{ t('Activity Log', 'Actividad') }}</a
         >
       </div>
     } @else if (session.user()) {
@@ -176,9 +176,9 @@
 <footer>
   <div class="wrap">
     <div class="footline">
-      <a class="brand" [routerLink]="session.home()">Cala</a>
+      <a class="brand" [routerLink]="session.home()">monster@if (session.user()) {<sub [class.staff-role]="session.admin()">{{ session.admin() ? 'admin' : 'guest' }}</sub>}</a>
       <div class="social">
-        <span>{{ t('Share Cala', 'Comparte Cala') }}</span>
+        <span>{{ t('Share Monster', 'Comparte Monster') }}</span>
         <a
           href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcala-guest-arrivals.web.app%2F"
           target="_blank"

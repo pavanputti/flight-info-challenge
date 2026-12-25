@@ -1,10 +1,10 @@
-# Cala project guide
+# Monster project guide
 
 Read the relevant source and tests before relying on this map. Paths below are relative to src/app.
 
 | Area | Start here | Behavior to preserve |
 | --- | --- | --- |
-| Navigation and access | app.routes.ts, app.component.ts, session.ts | Home and pickup demos are public. Profile, flight and itinerary routes require verified access. |
+| Navigation and access | app.routes.ts, app.component.ts, session.ts | Home is public. Pickup prototypes are localhost-only. Profile, flight and itinerary routes require verified access. |
 | Accounts | account.ts, login.ts, sign-in-methods.ts | Link methods through authenticated ownership checks. Display names do not identify accounts. |
 | Flight form | flight.ts, flight.html, time-picker.ts, flight-validation.ts | Track the final flight. Arrival date cannot be in the past. Include the traveler in the 1–15 guest range. |
 | Import | flight-import.ts, read-confirmation.ts, confirmation.ts | Review extracted values before sending. Allow retry and manual entry. |
@@ -30,4 +30,4 @@ When changing a rule, update its row and append the decision, reason and relevan
 
 The shared login resolves the Firebase token claim `calaDemoAdmin: true` in session.ts. Only a trusted administrator should issue this demo claim. Never infer it from the email address or a local preference. Keep the demo role isolated from any future production roles. The route guard protects navigation only. The public JSON fixture must contain fictional records exclusively. Any future real records require server-side authorization.
 
-Use src/app/admin/manifest.ts for date and pickup calculations, desk.ts for shared state and admin.ts for the four staff views, drawer and staff Mochi. The emulator check in e2e/guest-tabs.cjs covers direct navigation, the shared login, filters, guest history and a simulated assignment.
+Guest login opens /flight. Staff login opens /admin/dashboard. Use src/app/admin/reservations.ts for delivery transitions, desk.ts for simulated changes and admin.ts for dashboard, reservations, partners, activity and staff Mochi. Test both roles with e2e/guest-tabs.cjs. The guest POST remains separate from all simulations.

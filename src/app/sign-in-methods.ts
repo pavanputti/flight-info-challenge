@@ -38,8 +38,8 @@ import { Language } from './language';
             {{
               mode === 'google'
                 ? t(
-                    'Confirm your Cala password, then choose the Google account for',
-                    'Confirma tu contraseña de Cala y elige la cuenta de Google de'
+                    'Confirm your Monster password, then choose the Google account for',
+                    'Confirma tu contraseña de Monster y elige la cuenta de Google de'
                   )
                 : t(
                     'Choose at least 8 characters, then confirm your Google account for',

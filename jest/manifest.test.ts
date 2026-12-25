@@ -7,7 +7,7 @@ import {
   includesText,
   Manifest,
 } from '../src/app/admin/manifest';
-const data: Manifest = require('../public/dummy.json');
+const data: Manifest = require('./fixtures/pickups.json');
 const rows = arrivals(data, '2026-12-31', {});
 describe('Monster Reservations sample arrivals', () => {
   it('rolls over in Cancún including leap days', () => {

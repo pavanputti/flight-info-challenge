@@ -70,3 +70,43 @@ select {
   margin: 4px 0 12px;
   color: var(--ink);
 }
+dialog.confirm {
+  margin: auto;
+  height: auto;
+  padding: 26px;
+}
+.confirm h2 {
+  margin-bottom: 20px;
+}
+.summary {
+  flex-wrap: wrap;
+}
+.tools input,
+select {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+.tools label {
+  min-width: 0;
+}
+.directory section {
+  min-width: 0;
+}
+.filters {
+  justify-content: flex-start;
+}
+.line span {
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .summary label {
+    width: 100%;
+  }
+  .summary {
+    gap: 6px;
+  }
+  .tools label {
+    max-width: 100%;
+  }
+}

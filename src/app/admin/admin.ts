@@ -8,231 +8,243 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { Language } from '../language';
 import { Session } from '../session';
 import { Desk } from './desk';
-import { Row, includesText, matches, total } from './manifest';
+import { includesText, relativeDate } from './manifest';
+import { Row, matches } from './reservations';
 import { Mochi } from '../mochi';
 
-type Sort =
-  | 'name'
-  | 'airline'
-  | 'flight'
-  | 'sortTime'
-  | 'count'
-  | 'status'
-  | 'pickup'
-  | 'driver';
 @Component({
   imports: [RouterLink, NgTemplateOutlet, Mochi],
   templateUrl: './admin.html',
   styleUrls: ['./admin.scss', './admin-dialog.scss'],
 })
 export class Admin {
-  readonly session = inject(Session);
-  readonly lang = inject(Language);
-  readonly t = this.lang.text;
-  readonly desk = inject(Desk);
-  private route = inject(ActivatedRoute);
-  private params = toSignal(this.route.paramMap, { requireSync: true });
-  readonly page = this.route.snapshot.url[1].path;
-  readonly transport = this.page === 'transportation';
-  readonly rows = this.desk.rows;
-  readonly period = signal(
-    this.route.snapshot.queryParamMap.get('filter') ||
-      (this.transport ? 'today' : 'all'),
-  );
-  readonly term = signal('');
-  readonly tab = signal('overview');
-  readonly order = signal<Sort>('sortTime');
-  readonly reverse = signal(false);
-  readonly selected = signal('');
-  readonly current = computed(() =>
-    this.rows().find((r) => r.id === this.selected()),
-  );
-  readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
-  private cd = inject(ChangeDetectorRef);
-  readonly labels = computed<Record<string, string>>(() => ({
-    dashboard: this.t('Dashboard', 'Panel'),
-    arrivals: this.t('Arrivals', 'Llegadas'),
-    guests: this.t('Guests', 'Huéspedes'),
-    transportation: this.t('Transportation', 'Transporte'),
-    profile: this.t('Admin profile', 'Perfil de administración'),
-    today: this.t('Today', 'Hoy'),
-    tomorrow: this.t('Tomorrow', 'Mañana'),
-    week: this.t('Next 7 days', 'Próximos 7 días'),
-    all: this.t('All arrivals', 'Todas las llegadas'),
-    people: this.t('Guests expected today', 'Huéspedes previstos hoy'),
-    delayed: this.t('Delayed', 'Con retraso'),
-    pending: this.t('Pending', 'Pendiente'),
-    scheduled: this.t('On time', 'A tiempo'),
-    missed: this.t('Missed', 'Perdido'),
-    landed: this.t('Landed', 'Aterrizó'),
-    hold: this.t('On hold', 'En pausa'),
-    assigned: this.t('Assigned', 'Asignado'),
-    driving: this.t('En route', 'En camino'),
-    arrived: this.t('At airport', 'En aeropuerto'),
-    picked: this.t('Picked up', 'Recogido'),
-    complete: this.t('Completed', 'Completado'),
-    overview: this.t('Overview', 'Resumen'),
-    upcoming: this.t('Upcoming itineraries', 'Próximos itinerarios'),
-    past: this.t('Past itineraries', 'Itinerarios anteriores'),
-    name: this.t('Guest', 'Huésped'),
-    airline: this.t('Airline', 'Aerolínea'),
-    flight: this.t('Flight', 'Vuelo'),
-    sortTime: this.t('Arrival', 'Llegada'),
-    count: this.t('Party', 'Personas'),
-    status: this.t('Flight status', 'Estado del vuelo'),
-    pickup: this.t('Pickup', 'Recogida'),
-    driver: this.t('Driver', 'Conductor'),
-  }));
-  readonly metrics = computed(() =>
-    [
-      ['today', this.t('Arrivals today', 'Llegadas hoy')],
-      ['people', this.labels()['people']],
-      ['delayed', this.t('Delayed flights', 'Vuelos con retraso')],
-      ['pending', this.t('Pending pickups', 'Recogidas pendientes')],
-    ].map(([key, label]) => ({
-      key,
-      label,
-      value:
-        key === 'people'
-          ? total(this.rows())
-          : this.rows().filter((r) => matches(r, key)).length,
-    })),
-  );
-  readonly attention = computed(() =>
+  session = inject(Session);
+  lang = inject(Language);
+  t = this.lang.text;
+  desk = inject(Desk);
+  private route = inject(ActivatedRoute).snapshot;
+  page = this.route.url[1].path;
+  rows = this.desk.rows;
+  filter = signal<string>(this.route.queryParams['filter'] || 'all');
+  resort = signal<string>(this.route.queryParams['resort'] || '');
+  term = signal('');
+  date = signal('');
+  event = signal('');
+  order = signal<'name' | 'resort' | 'date' | 'status'>('date');
+  reverse = signal(false);
+  selected = signal('');
+  current = computed(() => this.rows().find((r) => r.id === this.selected()));
+  drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
+  cd = inject(ChangeDetectorRef);
+  labels = computed<Record<string, string>>(() => {
+    const t = this.t;
+    return {
+      dashboard: t('Welcome, Admin!', '¡Hola, Admin!'),
+      reservations: t('Reservations', 'Reservas'),
+      partners: t('Resort Partners', 'Hoteles asociados'),
+      activity: t('Activity Log', 'Registro de actividad'),
+      profile: t('Admin profile', 'Perfil de administración'),
+      all: t('All reservations', 'Todas las reservas'),
+      received: t('Flight details received', 'Datos recibidos'),
+      missing: t('Awaiting details', 'Faltan datos'),
+      failed: t('Delivery failed', 'Error de entrega'),
+      delivered: t('Delivered', 'Entregado'),
+      ready: t('Ready to forward', 'Listo para enviar'),
+      today: t('Today', 'Hoy'),
+      tomorrow: t('Tomorrow', 'Mañana'),
+      week: t('Next 7 days', 'Próximos 7 días'),
+      soon: t('Within 48 hours', 'Próximas 48 horas'),
+      reminders: t('Needs reminder', 'Requiere recordatorio'),
+      name: t('Guest', 'Huésped'),
+      resort: t('Resort', 'Hotel'),
+      date: t('Arrival', 'Llegada'),
+      status: t('Delivery status', 'Estado del envío'),
+      reminder: t('Send reminder', 'Enviar recordatorio'),
+      forward: t('Forward to resort', 'Enviar al hotel'),
+      retry: t('Retry delivery', 'Reintentar envío'),
+      invited: t('Invitation sent', 'Invitación enviada'),
+      reminded: t('Reminder sent', 'Recordatorio enviado'),
+      retried: t('Retry successful', 'Reintento exitoso'),
+      empty: t('No matching records', 'Sin resultados'),
+      demo: t('Simulated', 'Simulación'),
+    };
+  });
+  keys = ['all', 'received', 'missing', 'failed'];
+  filters = [
+    'all',
+    'today',
+    'tomorrow',
+    'week',
+    'soon',
+    'received',
+    'missing',
+    'failed',
+    'ready',
+    'delivered',
+    'reminders',
+  ];
+  partners = ['Cala Resort', 'Azure Resort', 'Palma Resort'];
+  locations = [
+    'Cancún, México',
+    'Punta Cana, República Dominicana',
+    'Montego Bay, Jamaica',
+  ];
+  match = (r: Row, k: string) => matches(r, k, this.desk.now());
+  count(key: string, resort = '') {
+    return this.rows().filter(
+      (r) => (!resort || r.resort === resort) && this.match(r, key),
+    ).length;
+  }
+  attention = computed(() =>
     this.rows().filter(
-      (r) => r.pending || r.status === 'missed' || r.status === 'delayed',
+      (r) =>
+        r.status === 'failed' ||
+        (r.status === 'missing' && this.match(r, 'soon')) ||
+        r.action === 'reminder',
     ),
   );
-  readonly upcoming = computed(() =>
+  upcoming = computed(() =>
     this.rows()
-      .filter((r) => r.day >= 0 && ['scheduled', 'delayed'].includes(r.status))
-      .slice(0, 5),
+      .filter((r) => r.day >= 0)
+      .slice(0, 6),
   );
-  readonly recent = computed(() =>
+  fits(r: Row) {
+    return (
+      (!this.resort() || r.resort === this.resort()) &&
+      [r.name, r.email, r.id, r.flight || ''].some((x) =>
+        includesText(x, this.term()),
+      )
+    );
+  }
+  filtered = computed(() =>
     this.rows()
-      .filter((r) => r.changed || (r.day === 0 && r.status !== 'scheduled'))
-      .sort(
-        (a, b) => b.changed - a.changed || b.sortTime.localeCompare(a.sortTime),
-      )
-      .slice(0, 4),
-  );
-  readonly columns: Sort[] = this.transport
-    ? ['name', 'flight', 'sortTime', 'driver', 'status', 'pickup']
-    : ['name', 'airline', 'flight', 'sortTime', 'count', 'status', 'pickup'];
-  readonly filtered = computed(() => {
-    const key = this.order(),
-      sign = this.reverse() ? -1 : 1;
-    return this.rows()
-      .filter(
-        (r) =>
-          matches(r, this.period()) &&
-          [r.name, r.person.email, r.flight].some((v) =>
-            includesText(v, this.term()),
-          ),
-      )
+      .filter((r) => this.fits(r) && this.match(r, this.filter()))
       .sort(
         (a, b) =>
-          sign *
-          String(a[key]).localeCompare(String(b[key]), undefined, {
-            numeric: true,
-          }),
-      );
-  });
-  readonly guests = computed(
-    () =>
-      this.desk.data()?.guests.map((person) => {
-        const trips = this.rows().filter((r) => r.guest === person.id);
-        const upcoming = trips.filter(
-          (r) => r.day >= 0 && ['scheduled', 'delayed'].includes(r.status),
-        );
-        const past = trips.filter((r) => !upcoming.includes(r)).reverse();
-        return {
-          ...person,
-          trips,
-          upcoming,
-          past,
-          next: upcoming[0],
-          last: past.find((r) => r.status === 'landed'),
-        };
-      }) ?? [],
+          a[this.order()].localeCompare(b[this.order()]) *
+          (this.reverse() ? -1 : 1),
+      ),
   );
-  readonly guest = computed(() =>
-    this.guests().find((g) => g.id === this.params().get('id')),
+  log = computed(() =>
+    this.rows()
+      .flatMap((row, i) => {
+        const base = relativeDate(this.desk.today(), -1);
+        const steps = ['invited'];
+        if (row.status !== 'missing') steps.push('received');
+        if (row.events[0]?.action === 'retry' || row.status === 'failed')
+          steps.push('failed');
+        else if (row.status === 'delivered' && !row.events.length)
+          steps.push('delivered');
+        return [
+          ...row.events.map((e) => ({
+            row,
+            kind:
+              e.action === 'retry'
+                ? 'retried'
+                : e.action === 'reminder'
+                  ? 'reminded'
+                  : 'delivered',
+            at: e.at,
+          })),
+          ...steps.map((kind, j) => ({
+            row,
+            kind,
+            at:
+              Date.parse(base + 'T18:00:00-05:00') -
+              i * 600000 +
+              j * 60000 -
+              Math.max(0, -row.day) * 86400000,
+          })),
+        ];
+      })
+      .sort((a, b) => b.at - a.at),
   );
-  readonly guestId = computed(() => this.params().get('id'));
-  readonly directory = computed(() =>
-    this.guests().filter(
-      (g) =>
-        includesText(g.name, this.term()) || includesText(g.email, this.term()),
+  history = computed(() =>
+    this.log().filter((e) => e.row.id === this.selected()),
+  );
+  entries = computed(() =>
+    this.log().filter(
+      (e) =>
+        this.fits(e.row) &&
+        (!this.event() || this.event() === e.kind) &&
+        (!this.date() ||
+          this.date() === new Date(e.at - 18000000).toISOString().slice(0, 10)),
     ),
   );
-  sort(key: Sort) {
-    this.reverse.set(this.order() === key && !this.reverse());
-    this.order.set(key);
+  stamp(at: number) {
+    const iso = new Date(at - 18000000).toISOString();
+    return (
+      this.lang.date(iso.slice(0, 10)) +
+      ' · ' +
+      this.lang.time(iso.slice(11, 16))
+    );
   }
-  clear() {
-    this.period.set('all');
+  resetFilters() {
+    this.filter.set('all');
+    this.resort.set('');
+    this.date.set('');
+    this.event.set('');
     this.term.set('');
-    this.order.set('sortTime');
-    this.reverse.set(false);
   }
   show(r: Row) {
     this.selected.set(r.id);
     this.cd.detectChanges();
-    const dialog = this.drawer().nativeElement;
-    dialog.showModal();
-    dialog.scrollTop = 0;
+    const el = this.drawer().nativeElement;
+    el.showModal();
+    el.scrollTop = 0;
   }
-  readonly questions = computed(() => [
-    ['today', this.t('Who is arriving today?', '¿Quién llega hoy?')],
-    ['tomorrow', this.t('Who is arriving tomorrow?', '¿Quién llega mañana?')],
-    [
-      'date',
-      this.t('Find guests by arrival date', 'Buscar por fecha de llegada'),
-    ],
-    ['name', this.t('Find a guest by name', 'Buscar por nombre')],
-    [
-      'flight',
-      this.t('Find a guest by flight number', 'Buscar por número de vuelo'),
-    ],
-    ['delayed', this.t('Show delayed flights', 'Ver vuelos con retraso')],
-    ['pending', this.t('Show pending pickups', 'Ver recogidas pendientes')],
-    [
-      'requests',
-      this.t('Show guests with special requests', 'Ver solicitudes especiales'),
-    ],
-    [
-      'people',
-      this.t(
-        'How many guests are arriving today?',
-        '¿Cuántos huéspedes llegan hoy?',
-      ),
-    ],
-  ]);
-  readonly question = signal('');
-  readonly query = signal('');
-  readonly prompt = computed(
+  question = signal('');
+  query = signal('');
+  questions = computed(() => {
+    const t = this.t;
+    return [
+      ['today', t('Who is arriving today?', '¿Quién llega hoy?')],
+      ['tomorrow', t('Who is arriving tomorrow?', '¿Quién llega mañana?')],
+      [
+        'missing',
+        t(
+          'Who hasn’t submitted flight details?',
+          '¿Quién no ha enviado los datos?',
+        ),
+      ],
+      [
+        'reminders',
+        t('Who needs a reminder?', '¿Quién necesita un recordatorio?'),
+      ],
+      ['failed', t('Show failed deliveries', 'Ver envíos fallidos')],
+      ['name', t('Find a guest by name', 'Buscar por nombre')],
+      ['id', t('Find a reservation by ID', 'Buscar por código de reserva')],
+      ['resort', t('Find reservations by resort', 'Buscar por hotel')],
+      [
+        'soon',
+        t(
+          'Who arrives within 48 hours?',
+          '¿Quién llega en las próximas 48 horas?',
+        ),
+      ],
+    ];
+  });
+  lookup = computed(() => ['name', 'id', 'resort'].includes(this.question()));
+  prompt = computed(
     () => this.questions().find((q) => q[0] === this.question())?.[1],
   );
-  readonly lookup = computed(() =>
-    ['name', 'flight', 'date'].includes(this.question()),
-  );
-  readonly results = computed(() =>
-    this.rows().filter((row) => {
-      const key = this.question();
-      if (key === 'date') return row.date === this.query();
-      if (key === 'name' || key === 'flight')
-        return !!this.query().trim() && includesText(row[key], this.query());
-      if (key === 'today' || key === 'tomorrow') return row.status !== 'missed' && matches(row, key);
-      return matches(row, key);
+  results = computed(() =>
+    this.rows().filter((r) => {
+      const k = this.question();
+      return this.lookup()
+        ? !!this.query().trim() &&
+            includesText(
+              k === 'id' ? r.id : k === 'resort' ? r.resort : r.name,
+              this.query(),
+            )
+        : this.match(r, k);
     }),
   );
-  readonly passengers = computed(() => total(this.rows()));
+  chatBody = viewChild.required<ElementRef<HTMLElement>>('chatBody');
   ask(key: string) {
     this.question.set(key);
     this.query.set('');
@@ -241,5 +253,4 @@ export class Admin {
       .nativeElement.querySelector<HTMLElement>('input, #welcome')
       ?.focus();
   }
-  readonly chatBody = viewChild.required<ElementRef<HTMLElement>>('chatBody');
 }

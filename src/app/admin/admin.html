@@ -1,73 +1,74 @@
 @let l = labels();
 @if (session.admin()) {
   <div class="mast">
-    <span>Cala Resort · {{ t('Operations Dashboard', 'Panel de operaciones') }}</span>
-    <span>{{ t('Demo environment · Sample data', 'Entorno de prueba · Datos de ejemplo') }}</span>
-    <span>{{ lang.date(desk.today()) }} · Cancún (CUN)</span>
+    <span
+      >Monster Reservations ·
+      {{ t('Admin demo', 'Demo de administración') }}</span
+    >
+    <span>{{ lang.date(desk.today()) }} · UTC−5</span>
+    <button class="btn" (click)="reset.showModal()">
+      {{ t('Reset demo', 'Restablecer demo') }}
+    </button>
   </div>
+  <dialog #reset class="confirm">
+    <form method="dialog">
+      <h2>
+        {{ t('Clear simulated actions?', '¿Borrar acciones simuladas?') }}
+      </h2>
+      <button class="btn">{{ t('Cancel', 'Cancelar') }}</button>
+      <button class="primary" (click)="desk.reset()">
+        {{ t('Reset demo', 'Restablecer demo') }}
+      </button>
+    </form>
+  </dialog>
+  <h1 id="entry-title" tabindex="-1">{{ l[page] }}</h1>
+  <p class="intro">
+    {{
+      t(
+        'Sample data only. Reminders and resort deliveries are simulated.',
+        'Datos de ejemplo. Los recordatorios y envíos a hoteles son simulados.'
+      )
+    }}
+  </p>
   @if (desk.failed()) {
     <p role="alert">
       {{
-        t(
-          'Sample arrivals could not be loaded.',
-          'No se pudieron cargar las llegadas de ejemplo.'
-        )
+        t('Could not load reservations.', 'No se pudieron cargar las reservas.')
       }}
     </p>
     <button class="btn" (click)="desk.load()">
       {{ t('Try again', 'Reintentar') }}
     </button>
   } @else if (!desk.data()) {
-    <p role="status">{{ t('Loading arrivals…', 'Cargando llegadas…') }}</p>
+    <p role="status">{{ t('Loading…', 'Cargando…') }}</p>
   } @else {
-    @if (guestId()) {
-      <a class="back" routerLink="/admin/guests">← {{ l['guests'] }}</a>
-    }
-    <h1 id="entry-title" tabindex="-1">
-      {{
-        page === 'dashboard'
-          ? t('Welcome, Admin!', '¡Te damos la bienvenida, Admin!')
-          : guest()?.name || l[page]
-      }}
-    </h1>
     @if (page === 'profile') {
       <section>
-        <h2>{{ session.user()?.displayName }}</h2>
+        <h2>Monster Admin</h2>
         {{ session.user()?.email }}
-        <p>
-          {{
-            t(
-              'Demo administrator · Fictional guest data only',
-              'Administrador de demostración · Solo datos ficticios'
-            )
-          }}
-        </p>
-        <a routerLink="/admin/dashboard">← {{ l['dashboard'] }}</a>
       </section>
     } @else if (page === 'dashboard') {
-      <p class="intro">
-        {{ t('Today’s guest arrivals and transportation at a glance.',
-             'Resumen de las llegadas de huéspedes y el transporte de hoy.') }}
-      </p>
       <div class="metrics">
-        @for (m of metrics(); track m.key) {
+        @for (k of keys; track k) {
           <a
-            routerLink="/admin/arrivals"
-            [queryParams]="{ filter: m.key }"
-            [class.warn]="m.key === 'delayed' || m.key === 'pending'"
-          >
-            <span>{{ m.label }}</span><b>{{ m.value }}</b
+            routerLink="/admin/reservations"
+            [queryParams]="{ filter: k }"
+            [class.warn]="k === 'failed'"
+            ><span>{{
+              k === 'all' ? t('Total reservations', 'Total de reservas') : l[k]
+            }}</span
+            ><b>{{ count(k) }}</b
             ><span aria-hidden="true">↗</span></a
           >
         }
       </div>
       <div class="board">
         <section>
-          <h2>{{ t('Needs attention', 'Requiere atención') }}</h2>
+          <h2>{{ t('Needs attention', 'Requieren atención') }}</h2>
           @for (r of attention(); track r.id) {
             <ng-container *ngTemplateOutlet="line; context: { $implicit: r }" />
           } @empty {
-            <p>{{ t('All caught up.', 'Todo al día.') }}</p>
+            <p>{{ l['empty'] }}</p>
           }
         </section>
         <section class="upcoming">
@@ -75,163 +76,130 @@
           @for (r of upcoming(); track r.id) {
             <ng-container *ngTemplateOutlet="line; context: { $implicit: r }" />
           }
-          <a class="back" routerLink="/admin/arrivals"
-            >{{ t('All arrivals', 'Todas las llegadas') }} →</a
-          >
         </section>
         <section>
           <h2>{{ t('Recent activity', 'Actividad reciente') }}</h2>
-          @for (r of recent(); track r.id) {
-            <button class="line" (click)="show(r)">
-              <span
-                ><strong>{{ r.name }}</strong> · {{ r.flight }}</span
-              ><span>{{ l[r.status] }} · {{ l[r.pickup] }} →</span>
-            </button>
+          @for (e of log().slice(0, 4); track $index) {
+            <ng-container
+              *ngTemplateOutlet="entry; context: { $implicit: e }"
+            />
           }
         </section>
       </div>
-    } @else if (page === 'guests' && guestId()) {
-      @if (guest(); as g) {
-        <p>{{ g.email }}</p>
-        <div class="filters">
-          @for (key of ['overview', 'upcoming', 'past']; track key) {
-            <button [attr.aria-pressed]="tab() === key" (click)="tab.set(key)">
-              {{ l[key] }}
-            </button>
-          }
-        </div>
-        <section>
-          @if (tab() === 'overview') {
-            <dl>
-              <dt>{{ t('Total itineraries', 'Total de itinerarios') }}</dt>
-              <dd>{{ g.trips.length }}</dd>
-              <dt>{{ t('Next arrival', 'Próxima llegada') }}</dt>
-              <dd>{{ g.next ? lang.date(g.next.date) : '—' }}</dd>
-              <dt>{{ t('Last arrival', 'Última llegada') }}</dt>
-              <dd>{{ g.last ? lang.date(g.last.date) : '—' }}</dd>
-            </dl>
-          }
-          <h2>
-            {{
-              tab() === 'overview'
-                ? t('All itineraries', 'Todos los itinerarios')
-                : l[tab()]
-            }}
-          </h2>
-          @for (
-            r of tab() === 'overview'
-              ? g.trips
-              : tab() === 'past'
-                ? g.past
-                : g.upcoming;
-            track r.id
-          ) {
-            <ng-container *ngTemplateOutlet="line; context: { $implicit: r }" />
-          } @empty {
-            <p>
-              {{
-                t(
-                  'No itineraries in this group.',
-                  'No hay itinerarios en este grupo.'
-                )
-              }}
-            </p>
-          }
-        </section>
-      } @else {
-        <p role="alert">
-          {{ t('Guest not found.', 'No se encontró al huésped.') }}
-        </p>
-      }
+    } @else if (page === 'partners') {
+      <div class="directory">
+        @for (p of partners; track p) {
+          <section>
+            <h2>{{ p }}</h2>
+            <p>{{ locations[$index] }}</p>
+            @for (k of ['all', 'received', 'missing', 'failed']; track k) {
+              <a
+                class="line"
+                routerLink="/admin/reservations"
+                [queryParams]="{ resort: p, filter: k }"
+                >{{ l[k] }}<strong>{{ count(k, p) }}</strong></a
+              >
+            }
+            <a
+              class="back"
+              routerLink="/admin/activity"
+              [queryParams]="{ resort: p }"
+              >{{ l['activity'] }} →</a
+            >
+          </section>
+        }
+      </div>
     } @else {
       <div class="tools">
         <label
-          >{{
-            page === 'guests'
-              ? t('Name or email', 'Nombre o correo')
-              : t(
-                  'Guest, email or flight number',
-                  'Huésped, correo o número de vuelo'
-                )
-          }}
-          <input
+          >{{ t('Search reservations', 'Buscar reservas')
+          }}<input
             type="search"
+            [placeholder]="
+              t('Name, email, ID or flight', 'Nombre, correo, código o vuelo')
+            "
             [value]="term()"
             (input)="term.set($any($event.target).value)"
-            [placeholder]="t('Search', 'Buscar')"
-          />
-        </label>
-        @if (page !== 'guests') {
-          <div class="filters">
-            @for (
-              key of ['today', 'tomorrow', 'week', 'all', 'delayed', 'pending'];
-              track key
-            ) {
-              <button
-                [attr.aria-pressed]="period() === key"
-                (click)="period.set(key)"
-              >
-                {{ l[key] }}
-              </button>
+        /></label>
+        <label
+          >{{ l['resort']
+          }}<select (change)="resort.set($any($event.target).value)">
+            <option value="" [selected]="!resort()">
+              {{ t('All resorts', 'Todos los hoteles') }}
+            </option>
+            @for (p of partners; track p) {
+              <option [selected]="p === resort()">{{ p }}</option>
             }
-            @if (period() === 'people') {
-              <button aria-pressed="true" (click)="clear()">
-                {{ l['people'] }} ×
-              </button>
-            }
-          </div>
+          </select></label
+        >
+        @if (page === 'activity') {
+          <label
+            >{{ t('Event date', 'Fecha del evento')
+            }}<input
+              type="date"
+              [value]="date()"
+              (change)="date.set($any($event.target).value)"
+          /></label>
+          <label
+            >{{ t('Event', 'Evento')
+            }}<select (change)="event.set($any($event.target).value)">
+              <option value="" [selected]="!event()">
+                {{ t('All events', 'Todos los eventos') }}
+              </option>
+              @for (
+                k of [
+                  'invited',
+                  'received',
+                  'reminded',
+                  'failed',
+                  'delivered',
+                  'retried',
+                ];
+                track k
+              ) {
+                <option [value]="k" [selected]="event() === k">
+                  {{ l[k] }}
+                </option>
+              }
+            </select></label
+          >
         }
-        <button class="link" (click)="clear()">
-          {{ t('Clear filters', 'Quitar filtros') }}
+        <button class="btn" (click)="resetFilters()">
+          {{ t('Clear filters', 'Borrar filtros') }}
         </button>
       </div>
-      @if (page === 'guests') {
-        <div class="directory">
-          @for (g of directory(); track g.id) {
-            <a [routerLink]="['/admin/guests', g.id]"
-              ><h2>{{ g.name }} →</h2>
-              {{ g.email }}
-              <dl>
-                <dt>{{ t('Itineraries', 'Itinerarios') }}</dt>
-                <dd>{{ g.trips.length }}</dd>
-                <dt>{{ t('Next arrival', 'Próxima llegada') }}</dt>
-                <dd>{{ g.next ? lang.date(g.next.date) : '—' }}</dd>
-                <dt>{{ t('Last arrival', 'Última llegada') }}</dt>
-                <dd>{{ g.last ? lang.date(g.last.date) : '—' }}</dd>
-              </dl></a
-            >
+      @if (page === 'activity') {
+        <section>
+          @for (e of entries(); track $index) {
+            <ng-container
+              *ngTemplateOutlet="entry; context: { $implicit: e }"
+            />
           } @empty {
-            <p role="status">
-              {{ t('No guests found.', 'No se encontraron huéspedes.') }}
-            </p>
+            <p role="status">{{ l['empty'] }}</p>
           }
-        </div>
+        </section>
       } @else {
-        <div class="summary">
-          <span role="status"
-            >{{ filtered().length }}
-            {{
-              t(
-                'itineraries · Cancún local time',
-                'itinerarios · hora de Cancún'
-              )
-            }}</span
-          >
-          @if (transport) {
-            <button class="link" (click)="desk.reset()">
-              {{ t('Reset simulation', 'Reiniciar simulación') }}
+        <div class="filters">
+          @for (k of filters; track k) {
+            <button
+              [attr.aria-pressed]="filter() === k"
+              (click)="filter.set(k)"
+            >
+              {{ l[k] }}
             </button>
           }
         </div>
-        <div class="mobile-sort">
+        <div class="summary">
+          <span role="status"
+            >{{ l['reservations'] }} · {{ filtered().length }}</span
+          >
           <label
-            >{{ t('Sort by', 'Ordenar por') }}
-            <select
-              [value]="order()"
-              (change)="order.set($any($event.target).value)"
-            >
-              @for (key of columns; track key) {
-                <option [value]="key" [selected]="key === order()">{{ l[key] }}</option>
+            >{{ t('Sort by', 'Ordenar por')
+            }}<select (change)="order.set($any($event.target).value)">
+              @for (k of ['name', 'date', 'resort', 'status']; track k) {
+                <option [value]="k" [selected]="order() === k">
+                  {{ l[k] }}
+                </option>
               }
             </select></label
           >
@@ -243,124 +211,63 @@
             }}
           </button>
         </div>
-        @if (filtered().length) {
-          <table aria-labelledby="entry-title">
-            <thead>
-              <tr>
-                @for (key of columns; track key) {
-                  <th
-                    scope="col"
-                    [attr.aria-sort]="
-                      order() === key
-                        ? reverse()
-                          ? 'descending'
-                          : 'ascending'
-                        : null
-                    "
+        <table [attr.aria-label]="l['reservations']">
+          <thead>
+            <tr>
+              <th>{{ l['name'] }}</th>
+              <th>{{ l['resort'] }}</th>
+              <th>{{ l['date'] }}</th>
+              <th>{{ t('Flight details', 'Datos del vuelo') }}</th>
+              <th>{{ l['status'] }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of filtered(); track r.id) {
+              <tr (click)="show(r)">
+                <td>
+                  <button
+                    class="person"
+                    (click)="$event.stopPropagation(); show(r)"
                   >
-                    <button (click)="sort(key)">
-                      {{ l[key] }}
-                      <span aria-hidden="true">{{
-                        order() === key ? (reverse() ? '↓' : '↑') : '↕'
-                      }}</span>
-                    </button>
-                  </th>
-                }
-                <th scope="col">
-                  {{
-                    transport
-                      ? t('Pickup time', 'Hora de recogida')
-                      : t('Request', 'Solicitud')
-                  }}
-                </th>
+                    {{ r.name }}<small>{{ r.id }}</small>
+                  </button>
+                </td>
+                <td>{{ r.resort }}</td>
+                <td>
+                  {{ lang.date(r.date)
+                  }}<small>{{ r.time ? lang.time(r.time) : '' }}</small>
+                </td>
+                <td>
+                  {{ r.flight || l['missing'] }}
+                  @if (r.flight) {
+                    <small>{{ l['received'] }}</small>
+                  }
+                </td>
+                <td>
+                  <span class="pill" [class.warn]="r.status === 'failed'">{{
+                    r.status === 'missing'
+                      ? t('Awaiting submission', 'Falta el envío')
+                      : l[r.status]
+                  }}</span>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (r of filtered(); track r.id) {
-                <tr (click)="show(r)">
-                  <td>
-                    <button
-                      class="person"
-                      (click)="$event.stopPropagation(); show(r)"
-                    >
-                      {{ r.name
-                      }}<span class="sr">
-                        {{ r.flight }} {{ lang.date(r.date) }}</span
-                      >
-                    </button>
-                  </td>
-                  @if (!transport) {
-                    <td>{{ r.airline }}</td>
-                  }
-                  <td>
-                    <b>{{ r.flight }}</b>
-                  </td>
-                  <td>
-                    {{ lang.date(r.date)
-                    }}<small>{{ lang.time(r.time) }}</small>
-                    @if (r.status === 'delayed') {
-                      <strong
-                        >{{ t('Now', 'Ahora') }}
-                        {{ lang.time(r.estimate) }}</strong
-                      >
-                    }
-                  </td>
-                  @if (transport) {
-                    <td>{{ r.driver || t('Unassigned', 'Sin asignar') }}</td>
-                  } @else {
-                    <td>
-                      <span class="mobile">{{ l['count'] }} · </span
-                      >{{ r.count }}
-                    </td>
-                  }
-                  <td>
-                    <span
-                      class="pill"
-                      [class.warn]="
-                        r.status === 'delayed' || r.status === 'missed'
-                      "
-                      >{{ l[r.status] }}</span
-                    >
-                  </td>
-                  <td>
-                    <span class="mobile">{{ l['pickup'] }} · </span
-                    >{{ l[r.pickup] }}
-                  </td>
-                  <td>
-                    @if (transport) {
-                      <span class="mobile"
-                        >{{ t('Pickup time', 'Hora de recogida') }} · </span
-                      >{{ r.pickupTime ? lang.time(r.pickupTime) : '—' }}
-                    } @else if (r.comments) {
-                      <span class="flag">{{ t('Request', 'Solicitud') }}</span>
-                    } @else {
-                      <span class="dash">—</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        } @else {
-          <p role="status">
-            {{
-              t(
-                'No matching arrivals. Try clearing the filters.',
-                'No hay llegadas. Prueba a quitar los filtros.'
-              )
-            }}
-          </p>
-        }
+            } @empty {
+              <tr>
+                <td colspan="5">{{ l['empty'] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
       }
     }
     <app-mochi #chat [staff]="true" (opened)="question.set(''); query.set('')">
       <div #chatBody class="assistant">
-        <p tabindex="-1" id="welcome">
+        <p id="welcome" tabindex="-1">
           {{
             prompt() ||
               t(
-                'Hi, I’m Mochi. How can I help with arrivals today?',
-                'Hola, soy Mochi. ¿En qué puedo ayudarte con las llegadas de hoy?'
+                'Hi, I’m Mochi! How can I help you manage reservations today?',
+                '¡Hola! Soy Mochi. ¿Cómo puedo ayudarte con las reservas?'
               )
           }}
         </p>
@@ -370,171 +277,108 @@
           }
         } @else {
           @if (lookup()) {
-            <label
-              >{{
-                question() === 'date'
-                  ? t('Arrival date', 'Fecha de llegada')
-                  : l[question()]
-              }}
-              <input
-                [type]="question() === 'date' ? 'date' : 'search'"
-                [value]="query()"
-                (input)="query.set($any($event.target).value)"
-              />
-            </label>
-          }
-          @if (!lookup() || query().trim()) {
-            <p role="status">
-              {{
-                question() === 'people'
-                  ? l['people'] + ' · ' + passengers()
-                  : t('Matches', 'Resultados') + ' · ' + results().length
-              }}
-            </p>
-            @for (r of results(); track r.id) {
-              <button (click)="chat.close(); show(r)">
-                {{ r.name }} · {{ r.flight
-                }}<small
-                  >{{ lang.date(r.date) }} · {{ lang.time(r.estimate) }} ·
-                  {{ l[r.status] }}</small
-                >
-              </button>
-            } @empty {
-              <p>
-                {{
-                  t(
-                    'No matches. Try another search.',
-                    'Sin resultados. Prueba otra búsqueda.'
-                  )
-                }}
-              </p>
-            }
+            <input
+              type="search"
+              [attr.aria-label]="prompt()"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+            />
           }
           <button (click)="ask('')">
             ← {{ t('All options', 'Todas las opciones') }}
           </button>
+          @if (question() === 'soon') {
+            <small>{{
+              t(
+                'Without a flight time, matches use the arrival date only.',
+                'Sin hora de vuelo, se usa solo la fecha de llegada.'
+              )
+            }}</small>
+          }
+          @if (!lookup() || query().trim()) {
+            <p role="status">
+              {{ l['reservations'] }} · {{ results().length }}
+            </p>
+            @for (r of results(); track r.id) {
+              <button (click)="chat.close(); show(r)">
+                {{ r.name }} · {{ r.id
+                }}<small
+                  >{{ r.resort }} · {{ lang.date(r.date) }} ·
+                  {{ l[r.status] }}</small
+                >
+              </button>
+            }
+          }
         }
-      </div>
-    </app-mochi>
+      </div></app-mochi
+    >
   }
-  <ng-template #line let-r>
-    <button class="line" (click)="show(r)">
+  <ng-template #line let-r
+    ><button class="line" (click)="show(r)">
       <span
         ><strong>{{ r.name }}</strong
-        ><small>{{ r.flight }} · {{ lang.date(r.date) }}</small></span
+        ><small>{{ r.resort }} · {{ r.id }}</small></span
+      ><span
+        >{{ lang.date(r.date)
+        }}<small [class.flag]="r.status === 'failed'">{{
+          r.events[0]?.action === 'reminder' ? l['reminded'] : l[r.status]
+        }}</small></span
       >
+    </button></ng-template
+  >
+  <ng-template #entry let-e
+    ><button class="line" (click)="show(e.row)">
       <span
-        >{{ lang.time(r.estimate)
-        }}<small
-          [class.flag]="
-            r.pending || r.status === 'missed' || r.status === 'delayed'
-          "
-          >{{ l[r.status] }} · {{ l[r.pickup] }}</small
-        ></span
+        >{{ e.row.name }} · {{ e.row.id
+        }}<small>{{ e.row.resort }}</small></span
+      ><span
+        >{{ l[e.kind] }}<small>{{ stamp(e.at) }}</small></span
       >
-    </button>
-  </ng-template>
+    </button></ng-template
+  >
   <dialog #drawer aria-labelledby="details-title" (close)="selected.set('')">
     @if (current(); as r) {
       <header>
         <strong id="details-title"
-          >{{ t('Itinerary details', 'Datos del itinerario') }} ·
-          {{ r.id }}</strong
-        >
-        <button
-          autofocus
-          (click)="drawer.close()"
+          >{{ t('Reservation', 'Reserva') }} · {{ r.id }}</strong
+        ><button
           [attr.aria-label]="t('Close details', 'Cerrar detalles')"
+          (click)="drawer.close()"
         >
           ×
         </button>
       </header>
       <h2>{{ r.name }}</h2>
-      {{ r.person.email }}
-      <a
-        class="back"
-        [routerLink]="['/admin/guests', r.guest]"
-        (click)="drawer.close()"
-        >{{ t('View all guest itineraries', 'Ver todos los itinerarios') }} →</a
-      >
-      <h3>{{ r.airline }} · {{ r.flight }}</h3>
+      {{ r.email }}
       <dl>
-        <dt>{{ l['sortTime'] }}</dt>
-        <dd>
-          {{ lang.date(r.date)
-          }}<small>{{ lang.time(r.time) }} · CUN T{{ r.terminal }}</small>
-        </dd>
+        <dt>{{ l['resort'] }}</dt>
+        <dd>{{ r.resort }}</dd>
+        <dt>{{ l['date'] }}</dt>
+        <dd>{{ lang.date(r.date) }} {{ r.time ? lang.time(r.time) : '' }}</dd>
+        @if (r.flight) {
+          <dt>{{ t('Flight', 'Vuelo') }}</dt>
+          <dd>{{ r.airline }} · {{ r.flight }}</dd>
+          <dt>{{ t('Guests', 'Huéspedes') }}</dt>
+          <dd>{{ r.count }}</dd>
+          <dt>{{ t('Comments', 'Comentarios') }}</dt>
+          <dd>{{ r.comments || '—' }}</dd>
+        }
         <dt>{{ l['status'] }}</dt>
         <dd>{{ l[r.status] }}</dd>
-        @if (r.status === 'delayed') {
-          <dt>{{ t('Estimated arrival', 'Llegada estimada') }}</dt>
-          <dd>{{ lang.time(r.estimate) }}</dd>
-        }
-        <dt>{{ l['count'] }}</dt>
-        <dd>{{ r.count }}</dd>
       </dl>
-      <h3>{{ t('Guest comments', 'Comentarios') }}</h3>
-      <p>
-        {{
-          r.comments || t('No special requests.', 'Sin solicitudes especiales.')
-        }}
+      <p role="status">
+        {{ l['demo'] }} · {{ history().length ? l[history()[0].kind] : '' }}
       </p>
-      <h3>{{ l['transportation'] }}</h3>
-      <dl>
-        <dt>{{ l['driver'] }}</dt>
-        <dd>{{ r.driver || t('Unassigned', 'Sin asignar') }}</dd>
-        <dt>{{ l['pickup'] }}</dt>
-        <dd>{{ l[r.pickup] }}</dd>
-        <dt>{{ t('Pickup time', 'Hora de recogida') }}</dt>
-        <dd>{{ r.pickupTime ? lang.time(r.pickupTime) : '—' }}</dd>
-      </dl>
-      @if (transport && r.day >= 0 && r.stage !== 'complete') {
-        <fieldset>
-          <legend>
-            {{ t('Simulation controls', 'Controles de simulación') }}
-          </legend>
-          @if (r.stage === 'waiting') {
-            <label
-              >{{ l['status']
-              }}<select
-                [value]="r.status"
-                (change)="desk.change(r, { status: $any($event.target).value })"
-              >
-                @for (
-                  s of ['scheduled', 'delayed', 'missed', 'landed'];
-                  track s
-                ) {
-                  <option [value]="s" [selected]="s === r.status">{{ l[s] }}</option>
-                }
-              </select></label
-            >
-            @if (r.status !== 'missed') {
-              <label
-                >{{ l['driver']
-                }}<select
-                  [value]="r.driver"
-                  (change)="
-                    desk.change(r, { driver: $any($event.target).value })
-                  "
-                >
-                  <option value="">{{ t('Unassigned', 'Sin asignar') }}</option>
-                  @for (driver of ['Rosa', 'Luis', 'Marco']; track driver) {
-                    <option [value]="driver" [selected]="driver === r.driver">{{ driver }}</option>
-                  }
-                </select></label
-              >
-            }
-          }
-          @if (r.driver && r.status !== 'missed') {
-            <button
-              class="primary"
-              (click)="desk.change(r, { stage: r.nextStage, status: r.nextStage === 'picked' ? 'landed' : r.status })"
-            >
-              {{ t('Advance pickup', 'Avanzar recogida') }} →
-              {{ l[r.nextStage] }}
-            </button>
-          }
-        </fieldset>
+      @if (r.action) {
+        <button class="primary" (click)="desk.apply(r)">
+          {{ l[r.action] }}
+        </button>
+      }
+      <h3>{{ l['activity'] }}</h3>
+      @for (e of history(); track $index) {
+        <p>
+          {{ l[e.kind] }}<small>{{ stamp(e.at) }}</small>
+        </p>
       }
     }
   </dialog>

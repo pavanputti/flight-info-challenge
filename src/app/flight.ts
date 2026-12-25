@@ -366,7 +366,7 @@ export class Flight {
           ? this.t('Itinerary received', 'Itinerario recibido')
           : this.editId
             ? this.t('Edit itinerary', 'Editar itinerario')
-            : this.t('Add itinerary', 'Añadir itinerario')) + ' | Cala',
+            : this.t('Add itinerary', 'Añadir itinerario')) + ' | Monster',
       ),
     );
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {

@@ -9,7 +9,7 @@
   </video>
   <div>
     @if (session.user(); as guest) {
-      <h1>{{guest.displayName ? t('Welcome, ', 'Hola, ') + guest.displayName + '!' : t('Welcome to Cala!', '¡Te damos la bienvenida a Cala!')}}</h1>
+      <h1>{{guest.displayName ? t('Welcome, ', 'Hola, ') + guest.displayName + '!' : t('Welcome to Monster!', '¡Te damos la bienvenida a Monster!')}}</h1>
     } @else {
       <h1>{{t('Plan your arrival','Prepara tu llegada')}}</h1>
     }
@@ -88,11 +88,11 @@
   <h2>{{t('Still need help?','¿Necesitas más ayuda?')}}</h2>
   <a routerLink="/contact">{{t('Contact us','Contacto')}}</a>
   } @case('about'){
-  <h1>{{t('About Cala','Sobre Cala')}}</h1>
+  <h1>{{t('About Monster','Sobre Monster')}}</h1>
   <p>
-    {{t('Cala helps guests share arrival details with their resort. One person
+    {{t('Monster helps guests share arrival details with their resort. One person
     can submit a flight for everyone on the same reservation arriving
-    together.','Cala permite a los huéspedes compartir sus datos de llegada con
+    together.','Monster permite a los huéspedes compartir sus datos de llegada con
     el hotel. Una persona puede enviar el vuelo de todos los viajeros de la
     misma reserva que llegan juntos.')}}
   </p>
@@ -123,9 +123,9 @@
   <h1>{{t('Contact us','Contacto')}}</h1>
   <p>
     {{t('For help with your arrival, reply to the email that invited you to
-    Cala. If you no longer have it, use the resort phone number on your booking
+    Monster. If you no longer have it, use the resort phone number on your booking
     confirmation.','Para recibir ayuda con tu llegada, responde al correo de
-    invitación a Cala. Si ya no lo tienes, llama al número del hotel que figura
+    invitación a Monster. Si ya no lo tienes, llama al número del hotel que figura
     en la confirmación de tu reserva.')}}
   </p>
   <a routerLink="/support"
