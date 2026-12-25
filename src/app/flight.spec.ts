@@ -145,6 +145,19 @@ describe('Guest arrivals', () => {
     expect(flight.receipt()?.flightNumber).toBe('B6 0012A');
   });
 
+  it('explains optional flight suffixes when an airline is selected', () => {
+    flight.chooseAirline('Air Canada');
+    for (const value of ['1', '204A', '1234z', 'AC 204']) {
+      flight.c.flightNumber.setValue(value);
+      expect(flight.c.flightNumber.valid).withContext(value).toBeTrue();
+    }
+    for (const value of ['ABC', '12AB', '12345', '@123']) {
+      flight.c.flightNumber.setValue(value);
+      expect(flight.c.flightNumber.invalid).withContext(value).toBeTrue();
+      expect(flight.message('flightNumber')).toContain('1–4 digits');
+    }
+  });
+
   it('blocks conflicting imported codes until the user corrects the airline', async () => {
     flight.prefill({
       ...trip,

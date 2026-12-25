@@ -258,6 +258,11 @@ export class Flight {
             'Flight number is required.',
             'El número de vuelo es obligatorio.',
           );
+        if (this.prefix)
+          return this.t(
+            'Enter 1–4 digits, optionally followed by one letter, such as 204 or 204A.',
+            'Ingresa de 1 a 4 dígitos y, si corresponde, una letra al final, como 204 o 204A.',
+          );
         if (field.hasError('symbolsOnly'))
           return this.t(
             'Enter a valid flight number, such as DL 204.',
