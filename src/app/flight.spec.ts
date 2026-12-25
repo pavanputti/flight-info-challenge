@@ -154,7 +154,9 @@ describe('Guest arrivals', () => {
     for (const value of ['ABC', '12AB', '12345', '@123']) {
       flight.c.flightNumber.setValue(value);
       expect(flight.c.flightNumber.invalid).withContext(value).toBeTrue();
-      expect(flight.message('flightNumber')).toContain('1–4 digits');
+      expect(flight.message('flightNumber')).toContain(
+        value === '@123' ? 'unsupported character “@”' : '1–4 digits',
+      );
     }
   });
 

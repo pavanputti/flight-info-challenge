@@ -151,7 +151,7 @@ describe('Itinerary management', () => {
     expect(store.list()[1].comments).toBe('Changed');
     expect(store.list()[0].comments).toBe(trip.comments);
     expect(harness.routeNativeElement!.textContent).toContain('Changed');
-    const restored = new Itineraries();
+    const restored = TestBed.runInInjectionContext(() => new Itineraries());
     restored.select('guest');
     expect(restored.list()).toEqual(store.list());
   });
