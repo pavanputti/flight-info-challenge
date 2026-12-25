@@ -148,6 +148,8 @@ async function run() {
     await form.locator('.assistant').getByText('Show delayed flights').click();
     await form.locator('.assistant button').filter({ hasText: 'Maya' }).click();
     await form.locator('dialog[open] dd').filter({ hasText: 'Rosa' }).waitFor();
+    assert.equal(await form.getByRole('combobox', { name: 'Flight status' }).inputValue(), 'delayed');
+    assert.equal(await form.getByRole('combobox', { name: 'Driver' }).inputValue(), 'Rosa');
     assert.deepEqual(submissions, ['AC 204A']);
   } finally {
     await browser.close();

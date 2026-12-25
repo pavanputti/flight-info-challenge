@@ -230,7 +230,7 @@
               (change)="order.set($any($event.target).value)"
             >
               @for (key of columns; track key) {
-                <option [value]="key">{{ l[key] }}</option>
+                <option [value]="key" [selected]="key === order()">{{ l[key] }}</option>
               }
             </select></label
           >
@@ -503,7 +503,7 @@
                   s of ['scheduled', 'delayed', 'missed', 'landed'];
                   track s
                 ) {
-                  <option [value]="s">{{ l[s] }}</option>
+                  <option [value]="s" [selected]="s === r.status">{{ l[s] }}</option>
                 }
               </select></label
             >
@@ -518,7 +518,7 @@
                 >
                   <option value="">{{ t('Unassigned', 'Sin asignar') }}</option>
                   @for (driver of ['Rosa', 'Luis', 'Marco']; track driver) {
-                    <option [value]="driver">{{ driver }}</option>
+                    <option [value]="driver" [selected]="driver === r.driver">{{ driver }}</option>
                   }
                 </select></label
               >
