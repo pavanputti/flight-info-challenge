@@ -1,10 +1,8 @@
 @let l = labels();
 @if (session.admin()) {
   <div class="mast">
-    <span
-      >Monster Reservations ·
-      {{ t('Admin demo', 'Demo de administración') }}</span
-    >
+    <span>Cala Resort · {{ t('Operations Dashboard', 'Panel de operaciones') }}</span>
+    <span>{{ t('Demo environment · Sample data', 'Entorno de prueba · Datos de ejemplo') }}</span>
     <span>{{ lang.date(desk.today()) }} · Cancún (CUN)</span>
   </div>
   @if (desk.failed()) {
@@ -28,8 +26,7 @@
     <h1 id="entry-title" tabindex="-1">
       {{
         page === 'dashboard'
-          ? t('Welcome, ', 'Te damos la bienvenida, ') +
-            (session.user()?.displayName || 'Admin')
+          ? t('Welcome, Admin!', '¡Te damos la bienvenida, Admin!')
           : guest()?.name || l[page]
       }}
     </h1>
@@ -48,6 +45,10 @@
         <a routerLink="/admin/dashboard">← {{ l['dashboard'] }}</a>
       </section>
     } @else if (page === 'dashboard') {
+      <p class="intro">
+        {{ t('Today’s guest arrivals and transportation at a glance.',
+             'Resumen de las llegadas de huéspedes y el transporte de hoy.') }}
+      </p>
       <div class="metrics">
         @for (m of metrics(); track m.key) {
           <a

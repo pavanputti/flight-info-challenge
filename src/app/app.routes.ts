@@ -19,7 +19,7 @@ const adminRoutes: Routes = [
   path: 'admin/' + path,
   canActivate: [requireAdmin],
   loadComponent: () => import('./admin/admin').then((m) => m.Admin),
-  title: 'Monster Reservations | Cala',
+  title: 'Resort Operations | Cala',
 }));
 export const routes: Routes = [
   { path: 'admin', pathMatch: 'full', redirectTo: 'admin/dashboard' },

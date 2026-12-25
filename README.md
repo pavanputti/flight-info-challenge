@@ -14,7 +14,7 @@ Under **Profile → View profile**, you can edit your display name or add a seco
 
 When adding an itinerary, select an airline and enter 1–4 digits with an optional final letter, such as `204A`. For example, choosing Delta Air Lines and entering `204` submits `DL 204`. Pasting `DL 204` also works. If the code differs, check the airline before submitting. For **Other airline**, enter the full flight number manually.
 
-## Monster Reservations admin demo
+## Cala Resort operations demo
 
 Use the same [sign-in page](https://cala-guest-arrivals.web.app/login) with the separately supplied demo admin credentials. The dashboard opens automatically. Select **Delayed flights**, then **Maya Chen** to compare the scheduled arrival, revised arrival and pickup time. Close the drawer to return to the same results.
 

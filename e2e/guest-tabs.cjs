@@ -121,6 +121,9 @@ async function run() {
     await form.fill('#password', staff.password);
     await form.getByRole('button', { name: 'Sign in', exact: true }).click();
     await form.waitForURL(root + '/admin/dashboard');
+    await form.getByRole('heading', { name: 'Welcome, Admin!', exact: true }).waitFor();
+    await form.getByText('Cala Resort · Operations Dashboard').waitFor();
+    await form.getByText('Demo environment · Sample data').waitFor();
     await form.locator('.metrics a').first().waitFor();
     assert.equal(await form.locator('.metrics a').count(), 4);
     assert.equal(await form.locator('header a[href="/flight"], header a[href="/itineraries"]').count(), 0);
