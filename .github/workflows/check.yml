@@ -16,13 +16,15 @@ jobs:
       - run: npm run test:jest
       - run: npm test -- --watch=false --browsers=ChromeHeadless
       - run: npm run build
-      - name: Check the two-tab transportation demo
+      - name: Check guest and transportation tabs
         run: |
-          npm install --prefix "$RUNNER_TEMP/transport" playwright-core@1.55.0 --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/transport" playwright-core@1.55.0 firebase-tools@16.0.1 --no-audit --no-fund
           (cd dist/flight-info-challenge/browser && exec python3 "$GITHUB_WORKSPACE/e2e/serve.py") &
           server=$!
           trap 'kill "$server"' EXIT
-          NODE_PATH="$RUNNER_TEMP/transport/node_modules" node e2e/transport.cjs
+          export NODE_PATH="$RUNNER_TEMP/transport/node_modules"
+          node e2e/transport.cjs
+          "$NODE_PATH/.bin/firebase" emulators:exec --only auth --project demo-cala "node e2e/guest-tabs.cjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

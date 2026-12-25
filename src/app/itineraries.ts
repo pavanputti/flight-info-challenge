@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { FlightInfoPayload, normalizeFlight } from './flight.service';
 
 export type Arrival = FlightInfoPayload & { id: string };
@@ -15,27 +15,46 @@ export class Itineraries {
     this.sorting.set({ ...defaults });
   }
   private owner?: string;
-  private key = 'cala.arrivals';
+  private get key() {
+    return 'cala.arrivals.' + this.owner;
+  }
   readonly list = signal<Arrival[]>([]);
+
+  constructor() {
+    const sync = (event: StorageEvent) => {
+      if (this.owner && (event.key === this.key || event.key === null))
+        this.refresh();
+    };
+    window.addEventListener('storage', sync);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', sync));
+  }
+
   select(uid?: string) {
-    if (uid && this.owner === uid) return;
+    if (this.owner === uid) return;
+    if (this.owner) {
+      try {
+        localStorage.removeItem(this.key);
+      } catch {}
+    }
     this.owner = uid;
     this.resetSorting();
     this.list.set([]);
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(this.key) ?? 'null');
-      if (uid && saved?.owner === uid && Array.isArray(saved.list))
-        this.save(
-          saved.list.map((trip: Arrival) => ({
-            ...trip,
-            id: trip.id || crypto.randomUUID(),
-          })),
-        );
-      else sessionStorage.removeItem(this.key);
-    } catch {}
+    if (uid) this.refresh();
   }
+
+  // Read the latest copy before writing, even if a storage event is queued.
+  private refresh() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.key) ?? '[]');
+      this.list.set(Array.isArray(saved) ? saved : []);
+    } catch {
+      // Keep this tab usable when browser storage is unavailable.
+    }
+  }
+
   record(uid: string | undefined, trip: FlightInfoPayload) {
     if (!uid || uid !== this.owner) return;
+    this.refresh();
     this.resetSorting();
     this.save([
       { ...normalizeFlight(trip), id: crypto.randomUUID() },
@@ -43,7 +62,9 @@ export class Itineraries {
     ]);
   }
   update(id: string, trip: FlightInfoPayload) {
-    if (!this.owner || !this.list().some((item) => item.id === id))
+    if (!this.owner) return false;
+    this.refresh();
+    if (!this.list().some((item) => item.id === id))
       return false;
     this.save(
       this.list().map((item) =>
@@ -53,15 +74,14 @@ export class Itineraries {
     return true;
   }
   remove(id: string) {
-    if (this.owner) this.save(this.list().filter((item) => item.id !== id));
+    if (!this.owner) return;
+    this.refresh();
+    this.save(this.list().filter((item) => item.id !== id));
   }
   private save(list: Arrival[]) {
     this.list.set(list);
     try {
-      sessionStorage.setItem(
-        this.key,
-        JSON.stringify({ owner: this.owner, list }),
-      );
+      localStorage.setItem(this.key, JSON.stringify(list));
     } catch {}
   }
 }

@@ -8,7 +8,7 @@ Read the relevant source and tests before relying on this map. Paths below are r
 | Accounts | account.ts, login.ts, sign-in-methods.ts | Link methods through authenticated ownership checks. Display names do not identify accounts. |
 | Flight form | flight.ts, flight.html, time-picker.ts, flight-validation.ts | Track the final flight. Arrival date cannot be in the past. Include the traveler in the 1–15 guest range. |
 | Import | flight-import.ts, read-confirmation.ts, confirmation.ts | Review extracted values before sending. Allow retry and manual entry. |
-| Submission and list | flight.service.ts, itineraries.ts, trip-list.ts, trip-detail.ts | New submissions use the challenge POST. The tab keeps a guest-specific copy. Edit and delete affect that copy. |
+| Submission and list | flight.service.ts, itineraries.ts, trip-list.ts, trip-detail.ts | New submissions use the challenge POST. Tabs in the same browser share a guest-specific copy. Edit and delete affect that copy. |
 | Appearance | appearance.ts, app.component.html, ../_theme.scss | Light is the default. System follows the device. Explicit preferences persist on this browser across sessions and tabs. Use shared colors for components. |
 | Language and help | language.ts, mochi.ts, support-form.ts | Localize interface text. Preserve original guest comments. |
 | Pickup demo | transport.ts, demo-pickups.ts, flight-tracking.ts | Use fictional data. Driver and guest views share browser updates. Delays update the pickup time and alerts silently. |
@@ -21,3 +21,5 @@ Read the relevant source and tests before relying on this map. Paths below are r
 - Keep approval in the conversation. GitHub tests each push. The approved release command selects the exact tested build, keeping Firebase credentials on the release machine.
 
 When changing a rule, update its row and append the decision, reason and relevant test or commit. Use git log for the chronological record.
+
+- Use Firebase local persistence so protected links open in new tabs. Scope local flights by verified UID and clear them on sign-out or account switch. See the itinerary storage tests.

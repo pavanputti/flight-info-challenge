@@ -12,7 +12,7 @@ You can also [create an account](https://cala-guest-arrivals.web.app/signup) wit
 
 Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
 
-When adding an itinerary, select an airline and enter the flight digits. For example, choosing Delta Air Lines and entering `204` submits `DL 204`. Pasting `DL 204` also works. If the code differs, check the airline before submitting. For **Other airline**, enter the full flight number manually.
+When adding an itinerary, select an airline and enter 1–4 digits with an optional final letter, such as `204A`. For example, choosing Delta Air Lines and entering `204` submits `DL 204`. Pasting `DL 204` also works. If the code differs, check the airline before submitting. For **Other airline**, enter the full flight number manually.
 
 ## Appearance
 
@@ -135,13 +135,13 @@ Cala accepts one PDF, DOCX, TXT, JPG/JPEG, PNG, or WebP file up to 10 MB. It rea
 
 The service trims surrounding whitespace, uppercases the flight number, and omits blank comments. The form blocks duplicate clicks while a request is pending. Only a response of `true` produces a receipt. A rejection, network error, or 20-second timeout leaves the entries available for review. Cala does not automatically retry because a timeout can leave delivery uncertain.
 
-**Edits and deletions affect the current tab only.** The challenge API provides a submission endpoint without history, update, or delete operations. [Itineraries](src/app/itineraries.ts) stores confirmed flights in `sessionStorage` for the signed-in user. The list survives refreshes and clears on sign-out or when the tab closes. Guests should contact the resort to change an already submitted arrival.
+**Edits and deletions affect your browser copy only.** The challenge API provides a submission endpoint without history, update, or delete operations. [Itineraries](src/app/itineraries.ts) stores confirmed flights in `localStorage` by verified user ID. Sign-in and confirmed flights persist across tabs and browser restarts. Sign out on shared devices to clear your list and end access across tabs. Guests should contact the resort to change an already submitted arrival.
 
 The list sorts by airline, flight number, arrival date, or arrival time. Open a flight to see its details. The accompanying [city guides](src/app/destinations.ts) rotate through ten destinations for inspiration because the payload has no destination field.
 
 ### Mochi
 
-Mochi is a bilingual, menu-driven assistant. It can find the most recently added flight or look up flights by airline, flight number, or arrival date in the current tab. No chat content goes to an AI service. The support form demonstrates validation and confirmation without sending or storing a support request. Ratings clear when the chat closes.
+Mochi is a bilingual, menu-driven assistant. It can find the most recently added flight or look up flights by airline, flight number, or arrival date in the current browser. No chat content goes to an AI service. The support form demonstrates validation and confirmation without sending or storing a support request. Ratings clear when the chat closes.
 
 ## Run locally
 

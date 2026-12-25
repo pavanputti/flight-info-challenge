@@ -19,7 +19,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   browserPopupRedirectResolver,
-  browserSessionPersistence,
+  browserLocalPersistence,
   connectAuthEmulator,
   signInWithEmailAndPassword,
   signOut,
@@ -37,7 +37,7 @@ async function startAuth() {
     : await fetch('/__/firebase/init.json').then((r) => r.json());
   const auth = initializeAuth(initializeApp(config), {
     popupRedirectResolver: browserPopupRedirectResolver,
-    persistence: browserSessionPersistence,
+    persistence: browserLocalPersistence,
   });
   if (local)
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
@@ -69,7 +69,13 @@ export class Session {
       .then((auth) => {
         this.update(auth.currentUser);
         onAuthStateChanged(auth, (user) => {
+          const previous = this.user()?.uid;
           this.update(user);
+          // Discard any open draft if another tab switches accounts.
+          if (previous && user?.emailVerified && previous !== user.uid) {
+            void this.router.navigateByUrl('/', { replaceUrl: true });
+            return;
+          }
           if (
             !user?.emailVerified &&
             /^\/(flight|profile|itineraries)(?:[/?#]|$)/.test(this.router.url)
