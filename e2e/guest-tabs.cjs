@@ -41,6 +41,8 @@ async function run() {
       await form.fill('#email', credentials.email);
       await form.fill('#password', credentials.password);
       await form.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await form.locator('#profile').or(form.locator('form [role=alert]')).waitFor();
+      assert.deepEqual(await form.locator('form [role=alert]').allTextContents(), []);
       await form.waitForURL(root + '/');
     }
     await form.goto(root + '/login');
@@ -67,6 +69,13 @@ async function run() {
     await form.click('#profile');
     await form.getByRole('button', { name: 'Sign out' }).click();
     await Promise.all([form.waitForURL(root + '/login'), list.waitForURL(root + '/login')]);
+    for (const page of [form, list]) {
+      await page.locator('#email').waitFor();
+      assert.equal(await page.evaluate(uid => localStorage.getItem('cala.arrivals.' + uid), localId), null);
+    }
+    // Reopen a protected URL to verify sign-out survives a fresh document.
+    await form.goto(root + '/itineraries');
+    await form.waitForURL(root + '/login');
     await login();
     await form.goto(root + '/itineraries');
     await form.getByRole('heading', { name: 'List of itineraries' }).waitFor();
