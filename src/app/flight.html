@@ -237,19 +237,32 @@
                 >{{ t('Flight number', 'Número de vuelo') }}
                 <span class="star" aria-hidden="true">*</span></label
               >
-              <input
-                id="flightNumber"
-                (focus)="activeFlightNumber = true"
-                (blur)="activeFlightNumber = false"
-                formControlName="flightNumber"
-                [placeholder]="t('e.g. DL 204', 'Ej. DL 204')"
-                autocapitalize="characters"
-                required
-                [attr.aria-invalid]="showError('flightNumber') ? 'true' : null"
-                [attr.aria-describedby]="
-                  showError('flightNumber') ? 'flightNumber-error' : null
-                "
-              />
+              <div class="flight-number" [class.prefixed]="!!prefix">
+                @if (prefix) {
+                  <span id="carrier-code">{{ prefix }}</span>
+                }
+                <input
+                  id="flightNumber"
+                  (focus)="activeFlightNumber = true"
+                  (blur)="activeFlightNumber = false"
+                  formControlName="flightNumber"
+                  [placeholder]="
+                    prefix
+                      ? t('e.g. 204', 'Ej. 204')
+                      : t('e.g. DL 204', 'Ej. DL 204')
+                  "
+                  autocapitalize="characters"
+                  required
+                  [attr.aria-invalid]="
+                    showError('flightNumber') ? 'true' : null
+                  "
+                  [attr.aria-describedby]="
+                    (prefix ? 'carrier-code ' : '') +
+                      (showError('flightNumber') ? 'flightNumber-error' : '') ||
+                    null
+                  "
+                />
+              </div>
               @if (showError('flightNumber')) {
                 <div role="alert" class="error" id="flightNumber-error">
                   {{ message('flightNumber') }}
@@ -317,7 +330,10 @@
                 <span class="star" aria-hidden="true">*</span></label
               >
               <span id="guest-hint">{{
-                t('Include yourself. Maximum 15 guests.', 'Inclúyete en el total. Máximo 15 huéspedes.')
+                t(
+                  'Include yourself. Maximum 15 guests.',
+                  'Inclúyete en el total. Máximo 15 huéspedes.'
+                )
               }}</span>
             </div>
             <div class="step">

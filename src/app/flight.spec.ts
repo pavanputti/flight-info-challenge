@@ -121,6 +121,56 @@ describe('Guest arrivals', () => {
     }
   });
 
+  it('displays a fixed code, accepts a pasted flight and submits the prefix once', async () => {
+    flight.chooseAirline('Delta Air Lines');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector<HTMLInputElement>('#flightNumber')!;
+    expect(el.querySelector('#carrier-code')?.textContent).toBe('DL');
+    expect(input.value).toBe('204');
+    flight.chooseAirline('JetBlue');
+    fixture.detectChanges();
+    expect(el.querySelector('#carrier-code')?.textContent).toBe('B6');
+    expect(input.value).toBe('204');
+    input.value = 'b6-0012a';
+    input.dispatchEvent(new Event('input'));
+    await audit();
+    expect(input.value).toBe('0012a');
+    const pending = flight.submit();
+    await Promise.resolve();
+    const req = http.expectOne((r) => r.method === 'POST');
+    expect(req.request.body.flightNumber).toBe('B6 0012A');
+    req.flush(true);
+    await pending;
+    expect(flight.receipt()?.flightNumber).toBe('B6 0012A');
+  });
+
+  it('blocks conflicting imported codes until the user corrects the airline', async () => {
+    flight.prefill({
+      ...trip,
+      airline: 'American Airlines',
+      flightNumber: 'UA 123',
+    });
+    fixture.detectChanges();
+    expect(flight.c.flightNumber.hasError('carrierMismatch')).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector('#flightNumber-error').textContent,
+    ).toContain('AA');
+    await flight.submit();
+    http.expectNone((r) => r.method === 'POST');
+    flight.chooseAirline('United Airlines');
+    expect(flight.c.flightNumber.value).toBe('123');
+    expect(flight.c.flightNumber.valid).toBeTrue();
+    flight.chooseAirline('other');
+    flight.c.airline.setValue('Island Air');
+    flight.c.flightNumber.setValue('XY 222');
+    expect(flight.prefix).toBe('');
+    expect(flight.c.flightNumber.valid).toBeTrue();
+    flight.resetForm();
+    expect(flight.prefix).toBe('');
+    expect(flight.c.flightNumber.value).toBe('');
+  });
+
   async function audit() {
     fixture.detectChanges();
     const report = await axe.run(fixture.nativeElement as HTMLElement, {

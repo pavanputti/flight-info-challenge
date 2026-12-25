@@ -1,28 +1,8 @@
+import { carriers } from './airlines';
 import type { FlightInfoPayload } from './flight.service';
 
 export type Extracted = Partial<Omit<FlightInfoPayload, 'comments'>>;
 
-const carriers: Record<string, string> = {
-  AA: 'American Airlines',
-  AC: 'Air Canada',
-  AS: 'Alaska Airlines',
-  BA: 'British Airways',
-  B6: 'JetBlue',
-  DL: 'Delta Air Lines',
-  UA: 'United Airlines',
-  WN: 'Southwest Airlines',
-  WS: 'WestJet',
-  NK: 'Spirit Airlines',
-  F9: 'Frontier Airlines',
-  LH: 'Lufthansa',
-  AF: 'Air France',
-  EK: 'Emirates',
-  AI: 'Air India',
-  IB: 'Iberia',
-  AM: 'Aeroméxico',
-  KL: 'KLM',
-  QR: 'Qatar Airways',
-};
 const months = [
   'jan ene',
   'feb',

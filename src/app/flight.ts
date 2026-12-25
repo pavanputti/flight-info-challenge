@@ -1,3 +1,4 @@
+import { airlineCode, airlines, flightDigits } from './airlines';
 import { TimePicker } from './time-picker';
 import { airlineName, flightNumber, arrivalDate } from './flight-validation';
 import { FlightImport } from './flight-import';
@@ -34,7 +35,13 @@ import { Session } from './session';
 
 @Component({
   selector: 'app-flight',
-  imports: [TimePicker, FlightImport, ReactiveFormsModule, RouterLink, UpperCasePipe],
+  imports: [
+    TimePicker,
+    FlightImport,
+    ReactiveFormsModule,
+    RouterLink,
+    UpperCasePipe,
+  ],
   templateUrl: './flight.html',
   styleUrl: './flight.scss',
 })
@@ -70,27 +77,11 @@ export class Flight {
     this.c.arrivalDate.updateValueAndValidity({ emitEvent: false });
   }
 
-  readonly airlines = [
-    'Aeroméxico',
-    'Air Canada',
-    'Air France',
-    'Air India',
-    'Alaska Airlines',
-    'American Airlines',
-    'British Airways',
-    'Delta Air Lines',
-    'Emirates',
-    'Frontier Airlines',
-    'Iberia',
-    'JetBlue',
-    'KLM',
-    'Lufthansa',
-    'Qatar Airways',
-    'Southwest Airlines',
-    'Spirit Airlines',
-    'United Airlines',
-    'WestJet',
-  ];
+  readonly airlines = airlines;
+  get prefix(): string {
+    return this.custom ? '' : airlineCode(this.c.airline.value);
+  }
+
   private custom = false;
   get customAirline() {
     const name = this.c.airline.value;
@@ -154,7 +145,21 @@ export class Flight {
   readonly maxGuests = 15;
   readonly form = inject(NonNullableFormBuilder).group({
     airline: ['', [Validators.required, airlineName]],
-    flightNumber: ['', [Validators.required, flightNumber]],
+    flightNumber: [
+      '',
+      [
+        Validators.required,
+        (control: AbstractControl<string>) => {
+          const error = flightNumber(control);
+          if (error || !this.prefix) return error;
+          return /^\d{1,4}[a-z]?$/i.test(
+            flightDigits(this.prefix, control.value.trim()),
+          )
+            ? null
+            : { carrierMismatch: true };
+        },
+      ],
+    ],
     arrivalDate: [
       '',
       [
@@ -243,6 +248,11 @@ export class Flight {
           'Escribe un nombre de aerolínea con al menos una letra.',
         );
       case 'flightNumber':
+        if (field.hasError('carrierMismatch'))
+          return this.t(
+            `This airline uses ${this.prefix}. Enter the flight digits or change the airline.`,
+            `Esta aerolínea usa ${this.prefix}. Ingresa los dígitos del vuelo o cambia de aerolínea.`,
+          );
         if (field.hasError('required'))
           return this.t(
             'Flight number is required.',
@@ -327,6 +337,17 @@ export class Flight {
     window.scrollTo(0, 0);
   }
   constructor() {
+    const number = this.c.flightNumber;
+    const stripCode = () => {
+      const value = number.value.trim();
+      const digits = flightDigits(this.prefix, value);
+      if (digits !== value) number.setValue(digits, { emitEvent: false });
+    };
+    number.valueChanges.pipe(takeUntilDestroyed()).subscribe(stripCode);
+    this.c.airline.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      stripCode();
+      number.updateValueAndValidity({ emitEvent: false, onlySelf: true });
+    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.editId = params.get('id');
       if (this.editId) {
@@ -380,7 +401,12 @@ export class Flight {
     this.attempted.set(false);
     const details = this.form.getRawValue();
     details.airline = details.airline.trim();
-    details.flightNumber = details.flightNumber.trim().toUpperCase();
+    details.flightNumber = [
+      this.prefix,
+      flightDigits(this.prefix, details.flightNumber.trim().toUpperCase()),
+    ]
+      .filter(Boolean)
+      .join(' ');
     this.busy.set(true);
     try {
       if (!(await this.session.authenticated())) {

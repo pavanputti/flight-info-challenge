@@ -12,6 +12,8 @@ You can also [create an account](https://cala-guest-arrivals.web.app/signup) wit
 
 Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
 
+When adding an itinerary, select an airline and enter the flight digits. For example, choosing Delta Air Lines and entering `204` submits `DL 204`. Pasting `DL 204` also works. If the code differs, check the airline before submitting. For **Other airline**, enter the full flight number manually.
+
 ## Appearance
 
 Cala opens in **Light** on first use. Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
