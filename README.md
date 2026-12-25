@@ -28,6 +28,17 @@ All actions are simulations. No reminders or resort requests leave the browser. 
 
 Monster opens in **Light** on first use. Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Monster remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
 
+## Desktop and mobile views
+
+These screenshots use the Firebase Auth emulator and fictional reservations. Select any image for a larger view.
+
+| Desktop | Mobile |
+| --- | --- |
+| [<img src="docs/screenshots/monster-guest-1366.png" width="580" alt="Guest flight form at 1366 pixels">](docs/screenshots/monster-guest-1366.png) | [<img src="docs/screenshots/monster-guest-390.png" width="170" alt="Guest flight form at 390 pixels">](docs/screenshots/monster-guest-390.png) |
+| [<img src="docs/screenshots/monster-dashboard-1366.png" width="580" alt="Admin dashboard at 1366 pixels">](docs/screenshots/monster-dashboard-1366.png) | [<img src="docs/screenshots/monster-dashboard-390.png" width="170" alt="Admin dashboard at 390 pixels">](docs/screenshots/monster-dashboard-390.png) |
+| [<img src="docs/screenshots/monster-reservations-1366.png" width="580" alt="Reservations by resort at 1366 pixels">](docs/screenshots/monster-reservations-1366.png) | [<img src="docs/screenshots/monster-reservations-390.png" width="170" alt="Reservations by resort at 390 pixels">](docs/screenshots/monster-reservations-390.png) |
+| [<img src="docs/screenshots/monster-activity-es-1366.png" width="580" alt="Activity log in Spanish at 1366 pixels">](docs/screenshots/monster-activity-es-1366.png) | [<img src="docs/screenshots/monster-activity-es-390.png" width="170" alt="Activity log in Spanish at 390 pixels">](docs/screenshots/monster-activity-es-390.png) |
+
 ## Try the guest experience
 
 1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Monster redirects you to sign-in.
