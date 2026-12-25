@@ -14,6 +14,14 @@ Under **Profile → View profile**, you can edit your display name or add a seco
 
 When adding an itinerary, select an airline and enter 1–4 digits with an optional final letter, such as `204A`. For example, choosing Delta Air Lines and entering `204` submits `DL 204`. Pasting `DL 204` also works. If the code differs, check the airline before submitting. For **Other airline**, enter the full flight number manually.
 
+## Monster Reservations admin demo
+
+Use the same [sign-in page](https://cala-guest-arrivals.web.app/login) with the separately supplied demo admin credentials. The dashboard opens automatically. Select **Delayed flights**, then **Maya Chen** to compare the scheduled arrival, revised arrival and pickup time. Close the drawer to return to the same results.
+
+Open **Transportation** to assign a driver or simulate a missed flight. Check the updated pickup in **Arrivals** or ask **Mochi** for pending pickups. **Guests** groups each person's past and upcoming trips.
+
+The demo uses four fictional guests in [dummy.json](public/dummy.json). Dates roll forward with the calendar in Cancún. Today's arrival count includes missed flights, while the expected headcount excludes them. Changes stay in this browser and reset each day. This demo has no live dispatch connection or access to submitted guest records.
+
 ## Appearance
 
 Cala opens in **Light** on first use. Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.

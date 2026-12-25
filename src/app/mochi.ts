@@ -9,6 +9,8 @@ import {
   computed,
   effect,
   inject,
+  input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -28,6 +30,8 @@ const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, '');
   styleUrl: './mochi.scss',
 })
 export class Mochi {
+  readonly staff = input(false);
+  readonly opened = output<void>();
   readonly lang = inject(Language);
   readonly t = this.lang.text;
   readonly session = inject(Session);
@@ -170,6 +174,7 @@ export class Mochi {
     this.supportPreview.set(false);
   }
   open() {
+    this.opened.emit();
     this.greeting.set(false);
     this.reset();
     this.panel().nativeElement.showModal();

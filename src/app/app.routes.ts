@@ -5,7 +5,6 @@ import {
   requirePending,
 } from './session';
 import { Routes } from '@angular/router';
-import { Login } from './login';
 const account = () => import('./account').then((m) => m.Account);
 const page = () => import('./pages').then((m) => m.Page);
 const transport = () => import('./transport').then((m) => m.Transport);
@@ -81,7 +80,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [redirectAdmin],
-    component: Login,
+    loadComponent: () => import('./login').then((m) => m.Login),
     title: 'Sign in | Cala',
   },
   {

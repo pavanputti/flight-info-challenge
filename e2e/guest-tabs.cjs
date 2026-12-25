@@ -103,6 +103,52 @@ async function run() {
     await form.goto(root + '/itineraries');
     await form.getByRole('heading', { name: 'List of itineraries' }).waitFor();
     assert.equal(await form.getByText('AC 204A', { exact: true }).count(), 0);
+
+    // The same sign-in page must enforce the server-issued demo role on direct links.
+    await form.goto(root + '/admin/dashboard');
+    await form.waitForURL(root + '/');
+    await form.click('#profile');
+    await form.getByRole('button', { name: 'Sign out' }).click();
+    await form.waitForURL(root + '/login');
+    await form.goto(root + '/admin/guests');
+    await form.waitForURL(root + '/login');
+    const staff = { email: randomUUID() + '@example.test', password: randomUUID() };
+    const created = await account('signUp', staff);
+    await account('update', {
+      localId: created.localId, customAttributes: JSON.stringify({ calaDemoAdmin: true }),
+    });
+    await form.fill('#email', staff.email);
+    await form.fill('#password', staff.password);
+    await form.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await form.waitForURL(root + '/admin/dashboard');
+    await form.locator('.metrics a').first().waitFor();
+    assert.equal(await form.locator('.metrics a').count(), 4);
+    assert.equal(await form.locator('header a[href="/flight"], header a[href="/itineraries"]').count(), 0);
+    await form.getByRole('link', { name: /Delayed flights/ }).click();
+    const search = form.getByRole('searchbox');
+    await search.fill('UA785');
+    const maya = form.locator('.person').filter({ hasText: 'Maya' });
+    await maya.click();
+    await form.locator('dialog[open]').getByText(/wheelchair/).waitFor();
+    await form.keyboard.press('Escape');
+    await form.locator('dialog[open]').waitFor({ state: 'hidden' });
+    assert.equal(await search.inputValue(), 'UA785');
+    await form.getByRole('link', { name: 'Guests', exact: true }).click();
+    await form.locator('.directory a').first().waitFor();
+    assert.equal(await form.locator('.directory a').count(), 4);
+    await form.locator('.directory a').filter({ hasText: 'Maya' }).click();
+    await form.locator('.line').first().click();
+    await form.getByRole('button', { name: 'Close details' }).click();
+    await form.setViewportSize({ width: 390, height: 844 });
+    await form.getByRole('link', { name: 'Transportation', exact: true }).click();
+    await maya.click();
+    await form.locator('dialog fieldset select').last().selectOption('Rosa');
+    await form.keyboard.press('Escape');
+    await form.locator('.launch').click();
+    await form.locator('.assistant').getByText('Show delayed flights').click();
+    await form.locator('.assistant button').filter({ hasText: 'Maya' }).click();
+    await form.locator('dialog[open] dd').filter({ hasText: 'Rosa' }).waitFor();
+    assert.deepEqual(submissions, ['AC 204A']);
   } finally {
     await browser.close();
   }

@@ -25,3 +25,9 @@ When changing a rule, update its row and append the decision, reason and relevan
 - Use Firebase local persistence so protected links open in new tabs. Scope local flights by verified UID and clear them on sign-out or account switch. See the itinerary storage tests.
 
 - Read the current browser language on storage changes and page restoration so stale events cannot override a newer choice. See language.spec.ts and e2e/guest-tabs.cjs.
+
+## Staff demo
+
+The shared login resolves the Firebase token claim `calaDemoAdmin: true` in session.ts. Only a trusted administrator should issue this demo claim. Never infer it from the email address or a local preference. Keep the demo role isolated from any future production roles. The route guard protects navigation only. The public JSON fixture must contain fictional records exclusively. Any future real records require server-side authorization.
+
+Use src/app/admin/manifest.ts for date and pickup calculations, desk.ts for shared state and admin.ts for the four staff views, drawer and staff Mochi. The emulator check in e2e/guest-tabs.cjs covers direct navigation, the shared login, filters, guest history and a simulated assignment.

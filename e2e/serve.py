@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 class DemoHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if urlsplit(self.path).path in ("/transport", "/transport/guest", "/login", "/flight", "/itineraries"):
+        if self.path.startswith("/admin/") or urlsplit(self.path).path in ("/transport", "/transport/guest", "/login", "/flight", "/itineraries"):
             self.path = "/index.html"
         super().do_GET()
 

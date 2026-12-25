@@ -1,0 +1,72 @@
+dialog {
+  margin: 0 0 0 auto;
+  max-width: 100%;
+  width: 450px;
+  max-height: 100dvh;
+  height: 100dvh;
+  border: none;
+  padding: 0 24px 32px;
+  color: var(--ink);
+  background: var(--surface);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+dialog::backdrop {
+  background: #061e1a66;
+}
+header {
+  position: sticky;
+  top: 0;
+  padding: 12px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+header button {
+  min-width: 44px;
+  font-size: 27px;
+}
+dialog h2 {
+  margin: 0;
+}
+.back {
+  display: block;
+  width: fit-content;
+  padding: 12px 0;
+}
+dl {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 10px;
+  color: var(--muted);
+}
+dd {
+  text-align: right;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  background: var(--field);
+}
+.assistant button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-top: 9px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.assistant p {
+  margin: 4px 0 12px;
+  color: var(--ink);
+}

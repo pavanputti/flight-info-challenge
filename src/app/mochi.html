@@ -64,6 +64,7 @@
     </button>
   </header>
   <div class="body">
+    @if (staff()) { <ng-content /> } @else {
     @let key = choice();
     @if (done()) {
       <p tabindex="-1" id="bye">
@@ -282,6 +283,7 @@
           {{ options()[item] }} <span aria-hidden="true">→</span>
         </button>
       }
+    }
     }
   </div>
 </dialog>
