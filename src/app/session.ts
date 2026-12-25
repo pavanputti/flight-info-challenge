@@ -23,7 +23,7 @@ import {
   connectAuthEmulator,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged,
+  onIdTokenChanged,
 } from 'firebase/auth';
 
 async function startAuth() {
@@ -56,33 +56,59 @@ export class Session {
   readonly verificationFailed = signal(false);
   readonly profileFailed = signal(false);
   private trips = inject(Itineraries);
-  private update(user: User | null) {
-    const verified = user?.emailVerified ? user : null;
-    this.pendingEmail.set(verified ? '' : (user?.email ?? ''));
-    this.trips.select(verified?.uid);
-    this.user.set(verified);
+  private readonly demoRole = signal(false);
+  readonly admin = this.demoRole.asReadonly();
+  home() {
+    return this.admin() ? '/admin/dashboard' : '/';
+  }
+  private update(user: User | null, admin = false) {
+    const allowed = user?.emailVerified || admin ? user : null;
+    this.demoRole.set(admin);
+    this.pendingEmail.set(allowed ? '' : (user?.email ?? ''));
+    this.trips.select(admin ? undefined : allowed?.uid);
+    this.user.set(allowed);
   }
   private pending?: ReturnType<typeof startAuth>;
 
+  private async resolveUser(
+    auth: Awaited<ReturnType<typeof startAuth>>,
+    user: User | null,
+  ) {
+    const token = await user?.getIdTokenResult();
+    if (auth.currentUser !== user) return;
+    // A server-issued claim grants access to the fictional demo only.
+    this.update(user, token?.claims['calaDemoAdmin'] === true);
+  }
+
   private auth() {
     return (this.pending ??= startAuth()
-      .then((auth) => {
-        this.update(auth.currentUser);
-        onAuthStateChanged(auth, (user) => {
+      .then(async (auth) => {
+        await this.resolveUser(auth, auth.currentUser);
+        onIdTokenChanged(auth, async (user) => {
           const previous = this.user()?.uid;
-          this.update(user);
-          // Discard any open draft if another tab switches accounts.
-          if (previous && user?.emailVerified && previous !== user.uid) {
-            void this.router.navigateByUrl('/', { replaceUrl: true });
-            return;
+          const wasAdmin = this.admin();
+          try {
+            await this.resolveUser(auth, user);
+          } catch {
+            if (auth.currentUser === user) this.update(null);
           }
+          if (auth.currentUser !== user) return;
           if (
-            !user?.emailVerified &&
-            /^\/(flight|profile|itineraries)(?:[/?#]|$)/.test(this.router.url)
-          )
+            previous &&
+            this.user() &&
+            (previous !== user?.uid || wasAdmin !== this.admin())
+          ) {
+            void this.router.navigateByUrl(this.home(), { replaceUrl: true });
+          } else if (
+            !this.user() &&
+            /^\/(admin|flight|profile|itineraries)(?:[/?#]|$)/.test(
+              this.router.url,
+            )
+          ) {
             void this.router.navigateByUrl(this.entryRoute(), {
               replaceUrl: true,
             });
+          }
         });
         return auth;
       })
@@ -97,9 +123,9 @@ export class Session {
   }
 
   private async finishLogin(user: User) {
-    this.update(user);
+    await this.resolveUser(await this.auth(), user);
     await this.router.navigateByUrl(
-      user.emailVerified ? '/' : '/verify-email',
+      this.user() ? this.home() : this.entryRoute(),
       { replaceUrl: true },
     );
   }
@@ -222,7 +248,10 @@ export class Session {
   }
   async authenticated() {
     try {
-      return (await this.auth()).currentUser?.emailVerified === true;
+      const auth = await this.auth();
+      if (auth.currentUser !== this.user())
+        await this.resolveUser(auth, auth.currentUser);
+      return !!this.user() && this.user() === auth.currentUser;
     } catch {
       return false;
     }
@@ -240,9 +269,25 @@ export class Session {
 export const requireGuest: CanActivateFn = async () => {
   const router = inject(Router);
   const session = inject(Session);
-  return (
-    (await session.authenticated()) || router.parseUrl(session.entryRoute())
-  );
+  if (!(await session.authenticated()))
+    return router.parseUrl(session.entryRoute());
+  return session.admin() ? router.parseUrl(session.home()) : true;
+};
+
+export const requireAdmin: CanActivateFn = async () => {
+  const session = inject(Session);
+  const router = inject(Router);
+  if (!(await session.authenticated()))
+    return router.parseUrl(session.entryRoute());
+  return session.admin() || router.parseUrl('/');
+};
+
+export const redirectAdmin: CanActivateFn = async () => {
+  const session = inject(Session);
+  const router = inject(Router);
+  return (await session.authenticated()) && session.admin()
+    ? router.parseUrl(session.home())
+    : true;
 };
 
 export const requirePending: CanActivateFn = async () => {

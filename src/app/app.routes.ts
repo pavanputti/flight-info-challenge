@@ -1,10 +1,30 @@
-import { requireGuest, requirePending } from './session';
+import {
+  requireAdmin,
+  redirectAdmin,
+  requireGuest,
+  requirePending,
+} from './session';
 import { Routes } from '@angular/router';
 import { Login } from './login';
 const account = () => import('./account').then((m) => m.Account);
 const page = () => import('./pages').then((m) => m.Page);
 const transport = () => import('./transport').then((m) => m.Transport);
+const adminRoutes: Routes = [
+  'dashboard',
+  'arrivals',
+  'guests',
+  'guests/:id',
+  'transportation',
+  'profile',
+].map((path) => ({
+  path: 'admin/' + path,
+  canActivate: [requireAdmin],
+  loadComponent: () => import('./admin/admin').then((m) => m.Admin),
+  title: 'Monster Reservations | Cala',
+}));
 export const routes: Routes = [
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/dashboard' },
+  ...adminRoutes,
   {
     path: 'transport/guest',
     loadComponent: transport,
@@ -13,6 +33,7 @@ export const routes: Routes = [
   { path: 'transport', loadComponent: transport, title: 'Driver demo | Cala' },
   {
     path: '',
+    canActivate: [redirectAdmin],
     pathMatch: 'full',
     loadComponent: page,
     title: 'Cala | Guest arrivals',
@@ -57,7 +78,12 @@ export const routes: Routes = [
     loadComponent: account,
     title: 'Verify email | Cala',
   },
-  { path: 'login', component: Login, title: 'Sign in | Cala' },
+  {
+    path: 'login',
+    canActivate: [redirectAdmin],
+    component: Login,
+    title: 'Sign in | Cala',
+  },
   {
     path: 'flight',
     canActivate: [requireGuest],

@@ -14,7 +14,12 @@ describe('AppComponent', () => {
         provideRouter([]),
         {
           provide: Session,
-          useValue: { user, authenticated: async () => false },
+          useValue: {
+            user,
+            home: () => '/',
+            admin: () => false,
+            authenticated: async () => false,
+          },
         },
       ],
     });

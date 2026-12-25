@@ -36,6 +36,7 @@ describe('Itinerary management', () => {
           provide: Session,
           useValue: {
             authenticated: async () => true,
+            admin: () => false,
             user: () => ({ uid: 'guest' }),
           },
         },

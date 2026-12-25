@@ -6,8 +6,35 @@
 >
 <header>
   <nav class="wrap" [attr.aria-label]="t('Main', 'Principal')">
-    <a routerLink="/" class="brand">Cala</a>
-    @if (session.user()) {
+    <a [routerLink]="session.home()" class="brand">Cala</a>
+    @if (session.admin()) {
+      <div class="left staff">
+        <a
+          routerLink="/admin/dashboard"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Dashboard', 'Panel') }}</a
+        >
+        <a
+          routerLink="/admin/arrivals"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Arrivals', 'Llegadas') }}</a
+        >
+        <a
+          routerLink="/admin/guests"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Guests', 'Huéspedes') }}</a
+        >
+        <a
+          routerLink="/admin/transportation"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Transportation', 'Transporte') }}</a
+        >
+      </div>
+    } @else if (session.user()) {
       <div class="left">
         <a
           routerLink="/itineraries"
@@ -24,12 +51,14 @@
       </div>
     }
     <div class="right">
-      <a
-        routerLink="/support"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >{{ t('Support', 'Ayuda') }}</a
-      >
+      @if (!session.admin()) {
+        <a
+          routerLink="/support"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ t('Support', 'Ayuda') }}</a
+        >
+      }
       <div class="dropdown">
         <button
           id="appearance"
@@ -121,9 +150,11 @@
           </button>
           @if (menu === 'profile') {
             <div class="panel">
-              <a routerLink="/profile" (click)="menu = ''">{{
-                t('View profile', 'Ver perfil')
-              }}</a>
+              <a
+                [routerLink]="session.admin() ? '/admin/profile' : '/profile'"
+                (click)="menu = ''"
+                >{{ t('View profile', 'Ver perfil') }}</a
+              >
               <button (click)="menu = ''; session.logout()">
                 {{ t('Sign out', 'Cerrar sesión') }}
               </button>
@@ -137,12 +168,15 @@
   </nav>
 </header>
 <main #content tabindex="-1" id="main" class="wrap">
-  <app-mochi /><router-outlet />
+  @if (!session.admin()) {
+    <app-mochi />
+  }
+  <router-outlet />
 </main>
 <footer>
   <div class="wrap">
     <div class="footline">
-      <a class="brand" routerLink="/">Cala</a>
+      <a class="brand" [routerLink]="session.home()">Cala</a>
       <div class="social">
         <span>{{ t('Share Cala', 'Comparte Cala') }}</span>
         <a
@@ -181,7 +215,7 @@
     </div>
     <h2>{{ t('Our company', 'Nuestra empresa') }}</h2>
     <nav [attr.aria-label]="t('Company', 'Empresa')">
-      <a routerLink="/">{{ t('Overview', 'Resumen') }}</a><a
+      <a [routerLink]="session.home()">{{ t('Overview', 'Resumen') }}</a><a
         routerLink="/about"
         >{{ t('About', 'Quiénes somos') }}</a
       ><a routerLink="/blog">Blog</a

@@ -248,3 +248,23 @@ main#main:focus {
     gap: 0 12px;
   }
 }
+
+@media (max-width: 1120px) {
+  header nav:has(.staff) {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .left.staff {
+    order: 3;
+    width: 100%;
+    border-top: 1px solid var(--line);
+    gap: 0 18px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 490px) {
+  .left.staff {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
