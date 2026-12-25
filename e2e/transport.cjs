@@ -43,7 +43,11 @@ async function run() {
       await page.locator(selector).click();
       return next;
     }
-    const driver = await open(home, 'footer a[href="/transport"]');
+    await home.locator('footer').waitFor();
+    assert.equal(await home.locator('footer a[href="/transport"]').count(), 0);
+    const driver = await context.newPage();
+    await driver.emulateMedia({ colorScheme: 'dark' });
+    await driver.goto(root + '/transport');
     const guest = await open(driver, 'a.open');
     await check(driver, 'Alex Rivera');
     await driver.locator('.sim[open]').waitFor();
@@ -76,7 +80,8 @@ async function run() {
       await page.locator('#appearance').click();
       await page.locator('.themes button').filter({ hasText: label }).click();
     };
-    await driver.emulateMedia({ colorScheme: 'dark' });
+    assert.equal(await scheme(driver), 'light');
+    await choose(driver, 'System');
     assert.equal(await scheme(driver), 'dark');
     await driver.emulateMedia({ colorScheme: 'light' });
     assert.equal(await scheme(driver), 'light');

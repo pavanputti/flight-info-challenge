@@ -11,11 +11,17 @@ describe('Appearance', () => {
     else delete root.dataset['theme'];
   });
 
-  it('defaults to System when preferences are missing or invalid', () => {
+  it('defaults to Light when preferences are missing or invalid', () => {
     const read = spyOn(Storage.prototype, 'getItem').and.returnValue(null);
-    expect(new Appearance().choice()).toBe('system');
+    expect(new Appearance().choice()).toBe('light');
     read.and.returnValue('bad value');
+    expect(new Appearance().choice()).toBe('light');
+  });
+
+  it('honors a saved System preference', () => {
+    spyOn(Storage.prototype, 'getItem').and.returnValue('system');
     expect(new Appearance().choice()).toBe('system');
+    expect(root.dataset['theme']).toBe('system');
   });
 
   it('writes the explicit choice and restores it on startup', () => {
@@ -32,8 +38,8 @@ describe('Appearance', () => {
     spyOn(Storage.prototype, 'getItem').and.throwError('Unavailable');
     spyOn(Storage.prototype, 'setItem').and.throwError('Unavailable');
     const appearance = new Appearance();
-    expect(appearance.choice()).toBe('system');
-    appearance.select('light');
-    expect(root.dataset['theme']).toBe('light');
+    expect(appearance.choice()).toBe('light');
+    appearance.select('dark');
+    expect(root.dataset['theme']).toBe('dark');
   });
 });

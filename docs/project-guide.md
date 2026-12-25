@@ -9,7 +9,7 @@ Read the relevant source and tests before relying on this map. Paths below are r
 | Flight form | flight.ts, flight.html, time-picker.ts, flight-validation.ts | Track the final flight. Arrival date cannot be in the past. Include the traveler in the 1–15 guest range. |
 | Import | flight-import.ts, read-confirmation.ts, confirmation.ts | Review extracted values before sending. Allow retry and manual entry. |
 | Submission and list | flight.service.ts, itineraries.ts, trip-list.ts, trip-detail.ts | New submissions use the challenge POST. The tab keeps a guest-specific copy. Edit and delete affect that copy. |
-| Appearance | appearance.ts, app.component.html, ../_theme.scss | System follows the device. Explicit preferences persist on this browser across sessions and tabs. Use shared colors for components. |
+| Appearance | appearance.ts, app.component.html, ../_theme.scss | Light is the default. System follows the device. Explicit preferences persist on this browser across sessions and tabs. Use shared colors for components. |
 | Language and help | language.ts, mochi.ts, support-form.ts | Localize interface text. Preserve original guest comments. |
 | Pickup demo | transport.ts, demo-pickups.ts, flight-tracking.ts | Use fictional data. Driver and guest views share browser updates. Delays update the pickup time and alerts silently. |
 

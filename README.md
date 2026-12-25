@@ -14,7 +14,7 @@ Under **Profile → View profile**, you can edit your display name or add a seco
 
 ## Appearance
 
-Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
+Cala opens in **Light** on first use. Select the sun or moon beside the language menu. **System** follows your device as it changes. **Light** and **Dark** override it. Cala remembers your choice in this browser across tabs and sign-ins. Switching appearance keeps your form entries intact.
 
 <details>
 <summary>Preview dark mode on desktop and mobile</summary>
@@ -27,7 +27,7 @@ Select the sun or moon beside the language menu. **System** follows your device 
 
 ## Try the airport pickup demo
 
-Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) from the footer, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
+Open [Transportation demo](https://cala-guest-arrivals.web.app/transport) directly, then select **Open guest view**. Place both tabs side by side in the same browser profile. On a phone, use the **Driver** and **Guest** links to switch views.
 
 1. Choose Alex Rivera. Under **Demo controls**, select **45 min delay** in either tab. The controls start open and can be collapsed. The driver’s suggested pickup changes from 2:55 PM to 3:40 PM, Cancún time.
 2. In **Driver**, open **Alerts** to see the original and updated pickup times. Select **Acknowledge**. Multiple changes to one pickup share a single alert until acknowledged.

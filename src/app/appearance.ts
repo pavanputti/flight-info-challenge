@@ -4,7 +4,7 @@ export type Theme = 'system' | 'light' | 'dark';
 
 @Injectable({ providedIn: 'root' })
 export class Appearance {
-  readonly choice = signal<Theme>('system');
+  readonly choice = signal<Theme>('light');
 
   constructor() {
     try {
@@ -15,7 +15,7 @@ export class Appearance {
   }
 
   apply(value: string | null) {
-    const theme = value === 'light' || value === 'dark' ? value : 'system';
+    const theme = value === 'system' || value === 'dark' ? value : 'light';
     this.choice.set(theme);
     document.documentElement.dataset['theme'] = theme;
   }
