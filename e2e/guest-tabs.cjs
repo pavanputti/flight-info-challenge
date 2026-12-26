@@ -203,7 +203,7 @@ async function run() {
     await drawer.getByRole('button',{name:'Send reminder'}).click();
     await drawer.getByRole('status').filter({hasText:'Reminder sent'}).waitFor();
     await form.keyboard.press('Escape');
-    await form.locator('header a[href="/admin/dashboard"]').click();
+    await form.locator('header .staff a[href="/admin/dashboard"]').click();
     const recent = form.locator('section').filter({hasText:'Recent activity'}).locator('.line');
     await recent.filter({hasText:'Retry successful'}).waitFor();
     await recent.filter({hasText:'Reminder sent'}).waitFor();
@@ -216,7 +216,7 @@ async function run() {
     await form.locator('.person').click();
     await checkAction('Forward to resort');
     await form.keyboard.press('Escape');
-    await form.locator('header a[href="/admin/dashboard"]').click();
+    await form.locator('header .staff a[href="/admin/dashboard"]').click();
     await language(form,/Español/);
     await form.getByRole('heading',{name:'Actividad reciente'}).waitFor();
     await capture('dashboard-es');
