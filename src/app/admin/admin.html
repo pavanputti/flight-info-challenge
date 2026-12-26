@@ -10,9 +10,9 @@
       {{ t('Reset demo', 'Restablecer demo') }}
     </button>
   </div>
-  <dialog #reset class="confirm">
+  <dialog #reset class="confirm" aria-labelledby="reset-title">
     <form method="dialog">
-      <h2>
+      <h2 id="reset-title">
         {{ t('Clear simulated actions?', '¿Borrar acciones simuladas?') }}
       </h2>
       <button class="btn">{{ t('Cancel', 'Cancelar') }}</button>

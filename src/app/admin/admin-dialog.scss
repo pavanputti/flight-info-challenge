@@ -75,8 +75,20 @@ dialog.confirm {
   height: auto;
   padding: 26px;
 }
+.confirm form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
 .confirm h2 {
-  margin-bottom: 20px;
+  flex-basis: 100%;
+  margin-bottom: 8px;
+}
+.confirm .primary {
+  width: auto;
+  margin: 0;
+  padding: 10px 16px;
 }
 .summary {
   flex-wrap: wrap;

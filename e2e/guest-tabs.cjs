@@ -140,12 +140,42 @@ async function run() {
     assert.equal(await form.locator('header .brand sub').innerText(), 'admin');
     assert.equal(await form.locator('header a[href="/flight"], header a[href="/itineraries"]').count(), 0);
     assert.deepEqual(await form.locator('.metrics b').allTextContents(),['24','18','6','2']);
+    async function checkAction(label) {
+      const button = form.locator('dialog[open] .primary');
+      await button.waitFor();
+      assert.equal(await button.innerText(), label);
+      await form.mouse.move(0, 0);
+      const contrast = await button.evaluate(el => {
+        const style = getComputedStyle(el);
+        const luminance = color => {
+          const [r, g, b] = color.match(/\d+/g).map(Number).map(n => n / 255)
+            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        if (!style.backgroundColor.startsWith('rgb(')) return 0;
+        const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+      });
+      assert.ok(contrast >= 4.5, label + ' contrast ' + contrast);
+    }
     await capture('dashboard');
+    for (const theme of ['Dark', 'Light']) {
+      await form.click('#appearance');
+      await form.locator('.themes button').filter({ hasText: theme }).click();
+      await form.locator('.mast button').click();
+      await checkAction('Reset demo');
+      await form.keyboard.press('Tab');
+      assert.ok(await form.locator('.confirm .primary').evaluate(el =>
+        el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+      await form.screenshot({path: 'views/reset-' + theme + '.png', timeout: 30000});
+      await form.locator('.confirm .btn').click();
+    }
     await form.getByRole('link', {name:/Delivery failed/}).click();
     const search=form.getByRole('searchbox');
     await search.fill('MR-3103');
     await form.locator('.person').click();
     const drawer=form.locator('dialog[open]');
+    await checkAction('Retry delivery');
     await drawer.getByRole('button',{name:'Retry delivery'}).click();
     await drawer.getByRole('status').filter({hasText:'Retry successful'}).waitFor();
     await form.keyboard.press('Escape');
@@ -161,12 +191,23 @@ async function run() {
     await form.locator('.launch').click();
     await form.locator('.assistant').getByText(/Who needs a reminder/).click();
     await form.locator('.assistant button').filter({hasText:'MR-3102'}).click();
+    await checkAction('Send reminder');
     await drawer.getByRole('button',{name:'Send reminder'}).click();
     await drawer.getByRole('status').filter({hasText:'Reminder sent'}).waitFor();
     await form.keyboard.press('Escape');
     await form.locator('header a[href="/admin/activity"]').click();
     await form.locator('.line').filter({hasText:'Retry successful'}).waitFor();
     await form.locator('.line').filter({hasText:'Reminder sent'}).waitFor();
+    await form.locator('.mast button').click();
+    await checkAction('Reset demo');
+    await form.locator('.confirm .primary').click();
+    await form.locator('.line').filter({hasText:'Reminder sent'}).waitFor({state:'hidden'});
+    await form.locator('header a[href="/admin/reservations"]').click();
+    await search.fill('MR-3104');
+    await form.locator('.person').click();
+    await checkAction('Forward to resort');
+    await form.keyboard.press('Escape');
+    await form.locator('header a[href="/admin/activity"]').click();
     await language(form,/Español/);
     await form.getByRole('heading',{name:'Registro de actividad'}).waitFor();
     await capture('activity-es');

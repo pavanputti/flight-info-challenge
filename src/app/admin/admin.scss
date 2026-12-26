@@ -7,7 +7,7 @@ a {
   color: var(--accent);
   text-underline-offset: 4px;
 }
-button {
+button:where(:not(.primary)) {
   background: none;
 }
 .mast,
