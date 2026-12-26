@@ -33,10 +33,12 @@ STUB
 cat > bin/firebase <<'STUB'
 #!/bin/bash
 test "$*" = 'deploy --only hosting --project cala-guest-arrivals --non-interactive' || exit 1
+grep -q '"site": "monster-guest-arrivals"' firebase.json || exit 1
 echo deploy >> "$base/calls"
 STUB
 cat > bin/curl <<'STUB'
 #!/bin/bash
+[[ "$4" == https://monster-guest-arrivals.web.app/* ]] || exit 1
 asset=${4##*/}
 asset=${asset%%\?*}
 case "$asset" in flight|transport) asset=index.html;; esac

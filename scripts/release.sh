@@ -8,7 +8,8 @@ sha=${2:-}
 case "$mode" in --check|--verify|--deploy) ;; *) fail 'Choose --check, --verify or --deploy and a full commit SHA.';; esac
 [[ $# == 2 && "$sha" =~ ^[0-9a-f]{40}$ ]] || fail 'Expected a full commit SHA.'
 repo=pavanputti/flight-info-challenge
-site=cala-guest-arrivals
+project=cala-guest-arrivals
+site=monster-guest-arrivals
 current() {
   [[ "$(git rev-parse HEAD)" == "$sha" ]] || fail 'Local HEAD differs.'
   [[ "$(git branch --show-current)" == main ]] || fail 'Expected main.'
@@ -45,7 +46,7 @@ if [[ "$mode" == --deploy ]]; then
   if [[ -z "$cli" ]]; then cli="$PWD/../work/cli/node_modules/.bin/firebase"; fi
   [[ -x "$cli" ]] || fail 'Firebase CLI unavailable.'
   cp firebase.json "$tmp/"
-  (cd "$tmp" && "$cli" deploy --only hosting --project "$site" --non-interactive) || fail 'Deploy returned an error. Use --verify before retrying.'
+  (cd "$tmp" && "$cli" deploy --only hosting --project "$project" --non-interactive) || fail 'Deploy returned an error. Use --verify before retrying.'
 fi
 for attempt in 1 2 3; do
   ok=true

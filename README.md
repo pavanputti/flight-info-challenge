@@ -1,6 +1,6 @@
 # Monster Guest Arrivals
 
-[Open Monster](https://cala-guest-arrivals.web.app/) · [Sign in](https://cala-guest-arrivals.web.app/login) · [Build and test results](https://github.com/pavanputti/flight-info-challenge/actions)
+[Open Monster](https://monster-guest-arrivals.web.app/) · [Sign in](https://monster-guest-arrivals.web.app/login) · [Build and test results](https://github.com/pavanputti/flight-info-challenge/actions)
 
 Monster helps guests share the last flight of their trip so the resort knows when to expect them. The app uses Angular 19, TypeScript, Firebase Authentication, and Firebase Hosting.
 
@@ -14,9 +14,9 @@ Monster helps guests share the last flight of their trip so the resort knows whe
 
 ## Monster Guest
 
-Open [Sign in](https://cala-guest-arrivals.web.app/login) and choose **Continue with Google**. Firebase creates your Monster account the first time you sign in. No shared credentials are required.
+Open [Sign in](https://monster-guest-arrivals.web.app/login) and choose **Continue with Google**. Firebase creates your Monster account the first time you sign in. No shared credentials are required.
 
-You can also [create an account](https://cala-guest-arrivals.web.app/signup) with your email and a password of at least eight characters. Open the verification link in your inbox, return to the Monster tab, and select **I’ve verified my email**. If the message hasn’t arrived, check spam or request another link after one minute. Returning guests can [reset their password](https://cala-guest-arrivals.web.app/forgot-password).
+You can also [create an account](https://monster-guest-arrivals.web.app/signup) with your email and a password of at least eight characters. Open the verification link in your inbox, return to the Monster tab, and select **I’ve verified my email**. If the message hasn’t arrived, check spam or request another link after one minute. Returning guests can [reset their password](https://monster-guest-arrivals.web.app/forgot-password).
 
 Under **Profile → View profile**, you can edit your display name or add a second sign-in method. Choose **Connect Google** or **Set password** and confirm your existing sign-in. Select the Google account matching the email shown. The Google chooser can offer other accounts. Linked methods share a Firebase user ID, even when the display names differ.
 
@@ -24,7 +24,7 @@ When adding an itinerary, select an airline and enter 1–4 digits with an optio
 
 ## Try the guest experience
 
-1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Monster redirects you to sign-in.
+1. Open [Add itinerary](https://monster-guest-arrivals.web.app/flight) in a signed-out browser. Monster redirects you to sign-in.
 2. Choose **Continue with Google** or sign in with a verified email and password. After sign-in, choose **Add itinerary** on the welcome page.
 3. Enter the flight manually or try the sample below. Use the date and local time at the arrival airport. The guest count includes you and ranges from 1 to 15.
 4. Review the details. **Clear form** resets the draft. **Cancel** returns home.
@@ -50,7 +50,7 @@ Monster accepts one PDF, DOCX, TXT, JPG/JPEG, PNG, or WebP file up to 10 MB. It 
 
 ## Monster Admin demo
 
-Use the same [sign-in page](https://cala-guest-arrivals.web.app/login) with a designated demo admin account. The dashboard starts with 24 fictional reservations across three resorts from [dummy.json](public/dummy.json).
+Use the same [sign-in page](https://monster-guest-arrivals.web.app/login) with a designated demo admin account. The dashboard starts with 24 fictional reservations across three resorts from [dummy.json](public/dummy.json).
 
 A guest may still owe flight details, or the guest may have submitted them and the resort delivery failed. In the second case, staff can retry delivery without asking the guest to fill out the form again.
 
