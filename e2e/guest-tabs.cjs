@@ -21,7 +21,7 @@ async function account(action, body) {
 async function run() {
   const credentials = { email: randomUUID() + '@example.test', password: randomUUID() };
   const { localId } = await account('signUp', credentials);
-  await account('update', { localId, emailVerified: true });
+  await account('update', { localId, emailVerified: true, displayName: 'Alex' });
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
@@ -43,7 +43,8 @@ async function run() {
       await form.getByRole('button', { name: 'Sign in', exact: true }).click();
       await form.locator('#profile').or(form.locator('form [role=alert]')).waitFor();
       assert.deepEqual(await form.locator('form [role=alert]').allTextContents(), []);
-      await form.waitForURL(root + '/flight');
+      await form.waitForURL(root + '/');
+      await form.getByRole('heading', { name: 'Welcome, Alex!' }).waitFor();
     }
     await form.goto(root + '/login');
     async function capture(name) {
@@ -57,6 +58,7 @@ async function run() {
       await form.setViewportSize({width:1366,height:900});
     }
     await login();
+    await form.locator('.hero a[href="/flight"]').click();
     await form.locator('#airline').waitFor();
     assert.equal(await form.locator('header .brand sub').innerText(), 'guest');
     await capture('guest');
@@ -124,7 +126,7 @@ async function run() {
     await form.click('#profile');
     await form.getByRole('button', { name: 'Sign out' }).click();
     await form.waitForURL(root + '/login');
-    await form.goto(root + '/admin/guests');
+    await form.goto(root + '/admin/reservations');
     await form.waitForURL(root + '/login');
     const staff = { email: randomUUID() + '@example.test', password: randomUUID() };
     const created = await account('signUp', staff);
@@ -162,6 +164,7 @@ async function run() {
       });
       assert.ok(contrast >= 4.5, label + ' contrast ' + contrast);
     }
+    assert.equal(await form.locator('a[href="/admin/activity"]').count(), 0);
     await capture('dashboard');
     for (const theme of ['Dark', 'Light']) {
       await form.click('#appearance');
@@ -179,6 +182,7 @@ async function run() {
     await search.fill('MR-3103');
     await form.locator('.person').click();
     const drawer=form.locator('dialog[open]');
+    await drawer.getByRole('heading', {name:'Reservation history'}).waitFor();
     await checkAction('Retry delivery');
     await drawer.getByRole('button',{name:'Retry delivery'}).click();
     await drawer.getByRole('status').filter({hasText:'Retry successful'}).waitFor();
@@ -199,22 +203,23 @@ async function run() {
     await drawer.getByRole('button',{name:'Send reminder'}).click();
     await drawer.getByRole('status').filter({hasText:'Reminder sent'}).waitFor();
     await form.keyboard.press('Escape');
-    await form.locator('header a[href="/admin/activity"]').click();
-    await form.locator('.line').filter({hasText:'Retry successful'}).waitFor();
-    await form.locator('.line').filter({hasText:'Reminder sent'}).waitFor();
+    await form.locator('header a[href="/admin/dashboard"]').click();
+    const recent = form.locator('section').filter({hasText:'Recent activity'}).locator('.line');
+    await recent.filter({hasText:'Retry successful'}).waitFor();
+    await recent.filter({hasText:'Reminder sent'}).waitFor();
     await form.locator('.mast button').click();
     await checkAction('Reset demo');
     await form.locator('.confirm .primary').click();
-    await form.locator('.line').filter({hasText:'Reminder sent'}).waitFor({state:'hidden'});
+    await recent.filter({hasText:'Reminder sent'}).waitFor({state:'hidden'});
     await form.locator('header a[href="/admin/reservations"]').click();
     await search.fill('MR-3104');
     await form.locator('.person').click();
     await checkAction('Forward to resort');
     await form.keyboard.press('Escape');
-    await form.locator('header a[href="/admin/activity"]').click();
+    await form.locator('header a[href="/admin/dashboard"]').click();
     await language(form,/Español/);
-    await form.getByRole('heading',{name:'Registro de actividad'}).waitFor();
-    await capture('activity-es');
+    await form.getByRole('heading',{name:'Actividad reciente'}).waitFor();
+    await capture('dashboard-es');
     assert.deepEqual(submissions, ['AC 204A']);
   } finally {
     await browser.close();

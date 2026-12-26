@@ -32,8 +32,6 @@ export class Admin {
   filter = signal<string>(this.route.queryParams['filter'] || 'all');
   resort = signal<string>(this.route.queryParams['resort'] || '');
   term = signal('');
-  date = signal('');
-  event = signal('');
   order = signal<'name' | 'resort' | 'date' | 'status'>('date');
   reverse = signal(false);
   selected = signal('');
@@ -46,7 +44,7 @@ export class Admin {
       dashboard: t('Welcome, Admin!', '¡Hola, Admin!'),
       reservations: t('Reservations', 'Reservas'),
       partners: t('Resort Partners', 'Hoteles asociados'),
-      activity: t('Activity Log', 'Registro de actividad'),
+      history: t('Reservation history', 'Historial de la reserva'),
       profile: t('Admin profile', 'Perfil de administración'),
       all: t('All reservations', 'Todas las reservas'),
       received: t('Flight details received', 'Datos recibidos'),
@@ -166,15 +164,6 @@ export class Admin {
   history = computed(() =>
     this.log().filter((e) => e.row.id === this.selected()),
   );
-  entries = computed(() =>
-    this.log().filter(
-      (e) =>
-        this.fits(e.row) &&
-        (!this.event() || this.event() === e.kind) &&
-        (!this.date() ||
-          this.date() === new Date(e.at - 18000000).toISOString().slice(0, 10)),
-    ),
-  );
   stamp(at: number) {
     const iso = new Date(at - 18000000).toISOString();
     return (
@@ -186,8 +175,6 @@ export class Admin {
   resetFilters() {
     this.filter.set('all');
     this.resort.set('');
-    this.date.set('');
-    this.event.set('');
     this.term.set('');
   }
   show(r: Row) {

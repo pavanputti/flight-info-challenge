@@ -12,7 +12,6 @@ const adminRoutes: Routes = [
   'dashboard',
   'reservations',
   'partners',
-  'activity',
   'profile',
 ].map((path) => ({
   path: 'admin/' + path,

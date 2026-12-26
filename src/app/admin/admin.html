@@ -100,12 +100,6 @@
                 >{{ l[k] }}<strong>{{ count(k, p) }}</strong></a
               >
             }
-            <a
-              class="back"
-              routerLink="/admin/activity"
-              [queryParams]="{ resort: p }"
-              >{{ l['activity'] }} →</a
-            >
           </section>
         }
       </div>
@@ -132,133 +126,86 @@
             }
           </select></label
         >
-        @if (page === 'activity') {
-          <label
-            >{{ t('Event date', 'Fecha del evento')
-            }}<input
-              type="date"
-              [value]="date()"
-              (change)="date.set($any($event.target).value)"
-          /></label>
-          <label
-            >{{ t('Event', 'Evento')
-            }}<select (change)="event.set($any($event.target).value)">
-              <option value="" [selected]="!event()">
-                {{ t('All events', 'Todos los eventos') }}
-              </option>
-              @for (
-                k of [
-                  'invited',
-                  'received',
-                  'reminded',
-                  'failed',
-                  'delivered',
-                  'retried',
-                ];
-                track k
-              ) {
-                <option [value]="k" [selected]="event() === k">
-                  {{ l[k] }}
-                </option>
-              }
-            </select></label
-          >
-        }
         <button class="btn" (click)="resetFilters()">
           {{ t('Clear filters', 'Borrar filtros') }}
         </button>
       </div>
-      @if (page === 'activity') {
-        <section>
-          @for (e of entries(); track $index) {
-            <ng-container
-              *ngTemplateOutlet="entry; context: { $implicit: e }"
-            />
-          } @empty {
-            <p role="status">{{ l['empty'] }}</p>
-          }
-        </section>
-      } @else {
-        <div class="filters">
-          @for (k of filters; track k) {
-            <button
-              [attr.aria-pressed]="filter() === k"
-              (click)="filter.set(k)"
-            >
-              {{ l[k] }}
-            </button>
-          }
-        </div>
-        <div class="summary">
-          <span role="status"
-            >{{ l['reservations'] }} · {{ filtered().length }}</span
-          >
-          <label
-            >{{ t('Sort by', 'Ordenar por')
-            }}<select (change)="order.set($any($event.target).value)">
-              @for (k of ['name', 'date', 'resort', 'status']; track k) {
-                <option [value]="k" [selected]="order() === k">
-                  {{ l[k] }}
-                </option>
-              }
-            </select></label
-          >
-          <button class="btn" (click)="reverse.set(!reverse())">
-            {{
-              reverse()
-                ? t('Descending ↓', 'Descendente ↓')
-                : t('Ascending ↑', 'Ascendente ↑')
-            }}
+      <div class="filters">
+        @for (k of filters; track k) {
+          <button [attr.aria-pressed]="filter() === k" (click)="filter.set(k)">
+            {{ l[k] }}
           </button>
-        </div>
-        <table [attr.aria-label]="l['reservations']">
-          <thead>
-            <tr>
-              <th>{{ l['name'] }}</th>
-              <th>{{ l['resort'] }}</th>
-              <th>{{ l['date'] }}</th>
-              <th>{{ t('Flight details', 'Datos del vuelo') }}</th>
-              <th>{{ l['status'] }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of filtered(); track r.id) {
-              <tr (click)="show(r)">
-                <td>
-                  <button
-                    class="person"
-                    (click)="$event.stopPropagation(); show(r)"
-                  >
-                    {{ r.name }}<small>{{ r.id }}</small>
-                  </button>
-                </td>
-                <td>{{ r.resort }}</td>
-                <td>
-                  {{ lang.date(r.date)
-                  }}<small>{{ r.time ? lang.time(r.time) : '' }}</small>
-                </td>
-                <td>
-                  {{ r.flight || l['missing'] }}
-                  @if (r.flight) {
-                    <small>{{ l['received'] }}</small>
-                  }
-                </td>
-                <td>
-                  <span class="pill" [class.warn]="r.status === 'failed'">{{
-                    r.status === 'missing'
-                      ? t('Awaiting submission', 'Falta el envío')
-                      : l[r.status]
-                  }}</span>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5">{{ l['empty'] }}</td>
-              </tr>
+        }
+      </div>
+      <div class="summary">
+        <span role="status"
+          >{{ l['reservations'] }} · {{ filtered().length }}</span
+        >
+        <label
+          >{{ t('Sort by', 'Ordenar por')
+          }}<select (change)="order.set($any($event.target).value)">
+            @for (k of ['name', 'date', 'resort', 'status']; track k) {
+              <option [value]="k" [selected]="order() === k">
+                {{ l[k] }}
+              </option>
             }
-          </tbody>
-        </table>
-      }
+          </select></label
+        >
+        <button class="btn" (click)="reverse.set(!reverse())">
+          {{
+            reverse()
+              ? t('Descending ↓', 'Descendente ↓')
+              : t('Ascending ↑', 'Ascendente ↑')
+          }}
+        </button>
+      </div>
+      <table [attr.aria-label]="l['reservations']">
+        <thead>
+          <tr>
+            <th>{{ l['name'] }}</th>
+            <th>{{ l['resort'] }}</th>
+            <th>{{ l['date'] }}</th>
+            <th>{{ t('Flight details', 'Datos del vuelo') }}</th>
+            <th>{{ l['status'] }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filtered(); track r.id) {
+            <tr (click)="show(r)">
+              <td>
+                <button
+                  class="person"
+                  (click)="$event.stopPropagation(); show(r)"
+                >
+                  {{ r.name }}<small>{{ r.id }}</small>
+                </button>
+              </td>
+              <td>{{ r.resort }}</td>
+              <td>
+                {{ lang.date(r.date)
+                }}<small>{{ r.time ? lang.time(r.time) : '' }}</small>
+              </td>
+              <td>
+                {{ r.flight || l['missing'] }}
+                @if (r.flight) {
+                  <small>{{ l['received'] }}</small>
+                }
+              </td>
+              <td>
+                <span class="pill" [class.warn]="r.status === 'failed'">{{
+                  r.status === 'missing'
+                    ? t('Awaiting submission', 'Falta el envío')
+                    : l[r.status]
+                }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">{{ l['empty'] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     }
     <app-mochi #chat [staff]="true" (opened)="question.set(''); query.set('')">
       <div #chatBody class="assistant">
@@ -374,7 +321,7 @@
           {{ l[r.action] }}
         </button>
       }
-      <h3>{{ l['activity'] }}</h3>
+      <h3>{{ l['history'] }}</h3>
       @for (e of history(); track $index) {
         <p>
           {{ l[e.kind] }}<small>{{ stamp(e.at) }}</small>

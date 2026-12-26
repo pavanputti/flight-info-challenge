@@ -125,7 +125,7 @@ export class Session {
   private async finishLogin(user: User) {
     await this.resolveUser(await this.auth(), user);
     await this.router.navigateByUrl(
-      this.user() ? (this.admin() ? this.home() : '/flight') : this.entryRoute(),
+      this.user() ? this.home() : this.entryRoute(),
       { replaceUrl: true },
     );
   }

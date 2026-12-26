@@ -18,7 +18,7 @@ When adding an itinerary, select an airline and enter 1–4 digits with an optio
 
 Sign in through the same page with the privately supplied demo account. The admin dashboard uses 24 fictional reservations across three resorts in [dummy.json](public/dummy.json). Real guest submissions never enter this dataset.
 
-1. Select **Delivery failed** and open MR-3103. Choose **Retry delivery** and check the new event in **Activity Log**.
+1. Select **Delivery failed** and open MR-3103. Choose **Retry delivery** and check **Recent activity** on the dashboard.
 2. Ask Mochi who needs a reminder. Open MR-3102 and select **Send reminder**. The reservation still needs flight details.
 3. Open **Resort Partners** to review each resort's totals and filtered records. **Reset demo** restores the original examples.
 
@@ -35,14 +35,11 @@ These screenshots use the Firebase Auth emulator and fictional reservations. Sel
 | Desktop | Mobile |
 | --- | --- |
 | [<img src="docs/screenshots/monster-guest-1366.png" width="580" alt="Guest flight form at 1366 pixels">](docs/screenshots/monster-guest-1366.png) | [<img src="docs/screenshots/monster-guest-390.png" width="170" alt="Guest flight form at 390 pixels">](docs/screenshots/monster-guest-390.png) |
-| [<img src="docs/screenshots/monster-dashboard-1366.png" width="580" alt="Admin dashboard at 1366 pixels">](docs/screenshots/monster-dashboard-1366.png) | [<img src="docs/screenshots/monster-dashboard-390.png" width="170" alt="Admin dashboard at 390 pixels">](docs/screenshots/monster-dashboard-390.png) |
-| [<img src="docs/screenshots/monster-reservations-1366.png" width="580" alt="Reservations by resort at 1366 pixels">](docs/screenshots/monster-reservations-1366.png) | [<img src="docs/screenshots/monster-reservations-390.png" width="170" alt="Reservations by resort at 390 pixels">](docs/screenshots/monster-reservations-390.png) |
-| [<img src="docs/screenshots/monster-activity-es-1366.png" width="580" alt="Activity log in Spanish at 1366 pixels">](docs/screenshots/monster-activity-es-1366.png) | [<img src="docs/screenshots/monster-activity-es-390.png" width="170" alt="Activity log in Spanish at 390 pixels">](docs/screenshots/monster-activity-es-390.png) |
 
 ## Try the guest experience
 
 1. Open [Add itinerary](https://cala-guest-arrivals.web.app/flight) in a signed-out browser. Monster redirects you to sign-in.
-2. Choose **Continue with Google** or sign in with a verified email and password. After sign-in, the flight form opens directly.
+2. Choose **Continue with Google** or sign in with a verified email and password. After sign-in, choose **Add itinerary** on the welcome page.
 3. Enter the flight manually or try the sample below. Use the date and local time at the arrival airport. The guest count includes you and ranges from 1 to 15.
 4. Review the details. **Clear form** resets the draft. **Cancel** returns home.
 

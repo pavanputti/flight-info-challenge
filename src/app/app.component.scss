@@ -266,8 +266,8 @@ main#main:focus {
 }
 @media (max-width: 490px) {
   .left.staff {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    justify-content: space-between;
+    gap: 0 8px;
   }
 }
 
