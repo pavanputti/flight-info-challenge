@@ -144,6 +144,10 @@ async function run() {
       const button = form.locator('dialog[open] .primary');
       await button.waitFor();
       assert.equal(await button.innerText(), label);
+      if (label === 'Reset demo') {
+        const box = await form.locator('dialog.confirm').boundingBox();
+        assert.ok(box.y > 0 && box.height < form.viewportSize().height / 2);
+      }
       await form.mouse.move(0, 0);
       const contrast = await button.evaluate(el => {
         const style = getComputedStyle(el);

@@ -72,7 +72,9 @@ select {
 }
 dialog.confirm {
   margin: auto;
-  height: auto;
+  height: fit-content;
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 24px);
   padding: 26px;
 }
 .confirm form {
